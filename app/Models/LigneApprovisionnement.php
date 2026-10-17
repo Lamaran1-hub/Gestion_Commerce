@@ -10,7 +10,7 @@ class LigneApprovisionnement extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['produit_id', 'designation', 'quantite', 'quantite_retournee', 'facteur', 'unite', 'prix_achat_unitaire', 'total', 'date_peremption'];
+    protected $fillable = ['produit_id', 'designation', 'quantite', 'quantite_retournee', 'facteur', 'unite', 'prix_achat_unitaire', 'total', 'frais', 'date_peremption'];
 
     /** Quantité encore renvoyable au fournisseur (dans l'unité reçue : unité ou carton). */
     public function quantiteRetournable(): float
@@ -23,5 +23,5 @@ class LigneApprovisionnement extends Model
         return $this->belongsTo(Produit::class)->withTrashed();
     }
 
-    protected $casts = ['quantite' => 'float', 'quantite_retournee' => 'float', 'facteur' => 'float', 'prix_achat_unitaire' => 'integer', 'total' => 'integer', 'date_peremption' => 'date'];
+    protected $casts = ['quantite' => 'float', 'quantite_retournee' => 'float', 'facteur' => 'float', 'prix_achat_unitaire' => 'integer', 'total' => 'integer', 'frais' => 'integer', 'date_peremption' => 'date'];
 }

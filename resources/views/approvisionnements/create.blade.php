@@ -37,10 +37,35 @@
                     <thead><tr><th>Produit</th><th class="text-end">Stock actuel</th><th style="width:130px">Quantité reçue</th>
                         <th style="width:170px">Prix d'achat (de l'unité reçue)</th><th style="width:170px">Nouveau prix de vente (à l'unité)</th><th class="text-end">Total</th><th></th></tr></thead>
                     <tbody id="lignes"><tr id="vide"><td colspan="7" class="vide">Recherchez un produit ci-dessus pour l'ajouter à la réception.</td></tr></tbody>
-                    <tfoot><tr><td colspan="5" class="text-end fw-bold">Montant total</td><td class="text-end fw-bold montant" id="total">0 GNF</td><td></td></tr></tfoot>
+                    <tfoot><tr><td colspan="5" class="text-end fw-bold">Montant total</td><td class="text-end fw-bold montant" id="total">0 GNF</td><td></td></tr>
+                        <tr id="ligneFrais" class="d-none"><td colspan="5" class="text-end text-doux">+ Frais d'approche</td><td class="text-end montant text-doux" id="totalFrais">0 GNF</td><td></td></tr></tfoot>
                 </table>
             </div>
         </div>
+        <details class="bloc mt-3" id="blocFrais" @if (collect(old('frais', []))->contains(fn ($f) => ! empty($f['montant']))) open @endif>
+            <summary class="bloc-entete" style="cursor:pointer"><h2 class="h6 mb-0"><i class="bi bi-truck me-1"></i>Frais d'approche <span class="text-doux fw-normal small">(transport, dédouanement… facultatif)</span></h2></summary>
+            <div class="bloc-corps">
+                <datalist id="libellesFrais">@foreach (\App\Services\ApprovisionnementService::FRAIS as $lib)<option value="{{ $lib }}">@endforeach</datalist>
+                @for ($i = 0; $i < 3; $i++)
+                    <div class="row g-2 mb-2 frais-ligne">
+                        <div class="col-12 col-md-5"><input name="frais[{{ $i }}][libelle]" list="libellesFrais" value="{{ old('frais.'.$i.'.libelle', $i === 0 ? 'Transport' : '') }}" maxlength="80" class="form-control form-control-sm" placeholder="Ex. : Dédouanement" aria-label="Nature des frais {{ $i + 1 }}"></div>
+                        <div class="col-6 col-md-4"><input name="frais[{{ $i }}][montant]" data-montant inputmode="numeric" value="{{ old('frais.'.$i.'.montant') }}" class="form-control form-control-sm text-end frais-montant" placeholder="Montant" aria-label="Montant des frais {{ $i + 1 }}"></div>
+                        <div class="col-6 col-md-3"><select name="frais[{{ $i }}][mode]" class="form-select form-select-sm" aria-label="Frais {{ $i + 1 }} payés par">
+                            @foreach (config('gestion.modes_paiement') as $k => $lib)<option value="{{ $k }}" @selected(old('frais.'.$i.'.mode', 'especes') === $k)>{{ $lib }}</option>@endforeach
+                        </select></div>
+                    </div>
+                @endfor
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-5"><label class="form-label small mb-1" for="repartition_frais">Répartir sur les produits</label>
+                        <select name="repartition_frais" id="repartition_frais" class="form-select form-select-sm">
+                            <option value="valeur" @selected(old('repartition_frais', 'valeur') === 'valeur')>Selon la valeur</option>
+                            <option value="quantite" @selected(old('repartition_frais') === 'quantite')>Selon la quantité</option>
+                        </select></div>
+                    <div class="col-md-7 form-text mt-md-4">Payés au transporteur ou au transitaire, pas au fournisseur : ils sortent de la caisse (espèces) comme une dépense
+                        et entrent dans le coût d'achat des produits. Le « coût de revient » s'affiche sous chaque produit. Valeur : un produit deux fois plus cher reçoit deux fois plus de frais ; quantité : même part par unité.</div>
+                </div>
+            </div>
+        </details>
         <div class="bloc bloc-corps row g-3 mt-3">
             <div class="col-12"><h2 class="h6 mb-0"><i class="bi bi-cash-coin me-1"></i>Règlement du fournisseur</h2></div>
             <div class="col-md-4">
@@ -76,7 +101,7 @@
         const i = n++;
         tbody.insertAdjacentHTML('beforeend', `
           <tr data-produit="${p.id}">
-            <td class="fw-semibold">${p.designation}<input type="hidden" name="lignes[${i}][produit_id]" value="${p.id}">
+            <td class="fw-semibold">${p.designation}<input type="hidden" name="lignes[${i}][produit_id]" value="${p.id}"><div class="small fw-normal text-success ligne-revient"></div>
                 @if (fonction('peremptions'))<label class="d-flex align-items-center gap-1 small fw-normal text-doux mt-1">Périme le <input type="date" name="lignes[${i}][date_peremption]" class="form-control form-control-sm" style="max-width:150px" aria-label="Date de péremption (facultatif)"></label>@endif</td>
             <td class="text-end">${Number(p.stock).toLocaleString('fr-FR')} ${p.unite}</td>
             <td><input type="number" step="0.01" min="0.01" name="lignes[${i}][quantite]" value="${qte}" class="form-control form-control-sm text-end q" required aria-label="Quantité">
@@ -94,12 +119,28 @@
 
     function calculer() {
         let total = 0;
-        tbody.querySelectorAll('tr[data-produit]').forEach(tr => {
-            const t = Math.round((parseFloat(tr.querySelector('.q').value) || 0) * nombre(tr.querySelector('.pau').value));
+        const lignes = [...tbody.querySelectorAll('tr[data-produit]')].map(tr => {
+            const q = parseFloat(tr.querySelector('.q').value) || 0;
+            const t = Math.round(q * nombre(tr.querySelector('.pau').value));
+            const p = produits.find(x => x.id == tr.dataset.produit), carton = tr.querySelector('select.unite')?.value === '1';
             tr.querySelector('.ligne-total').textContent = gnf(t);
             total += t;
+            return { tr, q, t, base: q * (carton ? Number(p.qte_conditionnement) : 1), unite: carton ? p.conditionnement : p.unite };
         });
         document.getElementById('total').textContent = gnf(total);
+        // Frais d'approche : même répartition que le serveur (la dernière ligne prend l'arrondi)
+        const frais = [...document.querySelectorAll('.frais-montant')].reduce((s, el) => s + nombre(el.value), 0);
+        document.getElementById('ligneFrais').classList.toggle('d-none', !frais);
+        document.getElementById('totalFrais').textContent = gnf(frais);
+        let poids = lignes.map(l => document.getElementById('repartition_frais').value === 'quantite' ? l.base : l.t);
+        if (poids.reduce((a, b) => a + b, 0) <= 0) poids = lignes.map(l => l.base);
+        const somme = poids.reduce((a, b) => a + b, 0);
+        let reparti = 0;
+        lignes.forEach((l, i) => {
+            const part = !frais || !somme ? 0 : (i === lignes.length - 1 ? frais - reparti : Math.floor(frais * poids[i] / somme));
+            reparti += part;
+            l.tr.querySelector('.ligne-revient').textContent = frais && l.q > 0 ? `revient ${gnf(Math.round((l.t + part) / l.q))} / ${l.unite}` : '';
+        });
         document.getElementById('valider').disabled = !tbody.querySelector('tr[data-produit]');
     }
 
@@ -112,6 +153,8 @@
     });
     document.getElementById('choix').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.dispatchEvent(new Event('change')); } });
     tbody.addEventListener('input', calculer);
+    document.getElementById('blocFrais').addEventListener('input', calculer);
+    document.getElementById('blocFrais').addEventListener('change', calculer);
     // Réception au carton : le prix d'achat proposé devient celui d'un carton complet
     tbody.addEventListener('change', (e) => {
         if (!e.target.matches('select.unite')) return;

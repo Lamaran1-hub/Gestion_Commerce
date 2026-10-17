@@ -54,7 +54,13 @@ class ApprovisionnementController extends Controller
             'lignes.*.prix_vente' => ['nullable'],
             'lignes.*.conditionnement' => ['nullable', 'boolean'],
             'lignes.*.date_peremption' => ['nullable', 'date', 'after:date_appro'],
+            'frais' => ['nullable', 'array', 'max:5'],
+            'frais.*.libelle' => ['nullable', 'string', 'max:80'],
+            'frais.*.montant' => ['nullable'],
+            'frais.*.mode' => ['nullable', Rule::in(array_keys(config('gestion.modes_paiement')))],
+            'repartition_frais' => ['nullable', Rule::in(['valeur', 'quantite'])],
         ], ['lignes.required' => 'Ajoutez au moins un produit reçu.']);
+        $d['frais'] = array_map(fn ($f) => ['libelle' => $f['libelle'] ?? null, 'montant' => montant_saisi($f['montant'] ?? ''), 'mode' => $f['mode'] ?? 'especes'], $d['frais'] ?? []);
 
         $d['lignes'] = array_map(fn ($l) => [
             'produit_id' => $l['produit_id'],
@@ -62,6 +68,7 @@ class ApprovisionnementController extends Controller
             'prix_achat_unitaire' => montant_saisi($l['prix_achat_unitaire']),
             'prix_vente' => isset($l['prix_vente']) && $l['prix_vente'] !== '' ? montant_saisi($l['prix_vente']) : null,
             'conditionnement' => ! empty($l['conditionnement']),
+            'date_peremption' => $l['date_peremption'] ?? null,
         ], $d['lignes']);
 
         if (isset($d['montant_paye'])) {
@@ -69,11 +76,13 @@ class ApprovisionnementController extends Controller
         }
         $appro = $service->creer($d);
 
-        return redirect()->route('approvisionnements.show', $appro)->with('succes', "Approvisionnement {$appro->numero} enregistré : le stock est à jour.");
+        return redirect()->route('approvisionnements.show', $appro)->with('succes', "Approvisionnement {$appro->numero} enregistré : le stock est à jour."
+            .($appro->frais ? ' Frais d\'approche de '.gnf($appro->frais).' inclus dans le coût d\'achat des produits.' : ''));
     }
 
     public function show(Approvisionnement $approvisionnement)
     {
-        return view('approvisionnements.show', ['appro' => $approvisionnement->load(['lignes.produit', 'fournisseur', 'auteur', 'paiements.auteur', 'retours.lignes', 'retours.auteur'])]);
+        return view('approvisionnements.show', ['appro' => $approvisionnement->load(['lignes.produit', 'fournisseur', 'auteur', 'paiements.auteur', 'retours.lignes', 'retours.auteur']),
+            'depensesFrais' => \App\Models\Depense::where('approvisionnement_id', $approvisionnement->id)->orderBy('id')->get()]);
     }
 }

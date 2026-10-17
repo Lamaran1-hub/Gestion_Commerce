@@ -14,13 +14,21 @@
     @endif
     <div class="bloc">
         <table class="table">
-            <thead><tr><th>Produit</th><th class="text-end">Quantité</th><th class="text-end">Prix d'achat unitaire</th><th class="text-end">Total</th></tr></thead>
+            <thead><tr><th>Produit</th><th class="text-end">Quantité</th><th class="text-end">Prix d'achat unitaire</th><th class="text-end">Total</th>
+                @if ($appro->frais)<th class="text-end">Coût de revient</th>@endif</tr></thead>
             <tbody>
             @foreach ($appro->lignes as $l)
-                <tr><td>{{ $l->designation }}@if ($l->date_peremption)<div class="small {{ $l->date_peremption->isPast() ? 'text-danger' : 'text-doux' }}"><i class="bi bi-calendar-x"></i> Périme le {{ $l->date_peremption->format('d/m/Y') }}</div>@endif</td><td class="text-end">{{ qte($l->quantite) }}@if ($l->quantite_retournee > 0)<div class="small text-warning-emphasis text-nowrap"><i class="bi bi-arrow-return-left"></i> {{ qte($l->quantite_retournee) }} renvoyé(s)</div>@endif</td><td class="text-end montant">{{ gnf($l->prix_achat_unitaire) }}</td><td class="text-end montant">{{ gnf($l->total) }}</td></tr>
+                <tr><td>{{ $l->designation }}@if ($l->date_peremption)<div class="small {{ $l->date_peremption->isPast() ? 'text-danger' : 'text-doux' }}"><i class="bi bi-calendar-x"></i> Périme le {{ $l->date_peremption->format('d/m/Y') }}</div>@endif</td><td class="text-end">{{ qte($l->quantite) }}@if ($l->quantite_retournee > 0)<div class="small text-warning-emphasis text-nowrap"><i class="bi bi-arrow-return-left"></i> {{ qte($l->quantite_retournee) }} renvoyé(s)</div>@endif</td><td class="text-end montant">{{ gnf($l->prix_achat_unitaire) }}</td><td class="text-end montant">{{ gnf($l->total) }}</td>
+                    @if ($appro->frais)<td class="text-end montant text-nowrap"><strong>{{ gnf($l->quantite > 0 ? ($l->total + $l->frais) / $l->quantite : 0) }}</strong>
+                        <div class="small text-doux">dont frais {{ gnf($l->frais) }}</div></td>@endif</tr>
             @endforeach
             </tbody>
-            <tfoot><tr><td colspan="3" class="text-end fw-bold">Total</td><td class="text-end fw-bold montant">{{ gnf($appro->total) }}</td></tr>
+            <tfoot><tr><td colspan="3" class="text-end fw-bold">Total</td><td class="text-end fw-bold montant">{{ gnf($appro->total) }}</td>@if ($appro->frais)<td></td>@endif</tr>
+                @if ($appro->frais)
+                    <tr id="fraisApproche"><td colspan="3" class="text-end text-doux">Frais d'approche (répartis {{ $appro->repartition_frais === 'quantite' ? 'à la quantité' : 'à la valeur' }})</td>
+                        <td class="text-end montant">{{ gnf($appro->frais) }}</td><td></td></tr>
+                    <tr><td colspan="3" class="text-end fw-bold">Coût de revient total</td><td class="text-end fw-bold montant">{{ gnf($appro->total + $appro->frais) }}</td><td></td></tr>
+                @endif
                 @if ($appro->montant_retourne)
                     <tr><td colspan="3" class="text-end text-doux">Renvoyé au fournisseur</td><td class="text-end montant text-doux">− {{ gnf($appro->montant_retourne) }}</td></tr>
                     <tr><td colspan="3" class="text-end fw-bold">Net</td><td class="text-end fw-bold montant">{{ gnf($appro->netAPayer()) }}</td></tr>
@@ -28,6 +36,14 @@
         </table>
     </div>
     @if ($appro->note)<div class="bloc bloc-corps mt-3"><strong>Note :</strong> {{ $appro->note }}</div>@endif
+    @if ($depensesFrais->isNotEmpty())
+        <div class="bloc bloc-corps mt-3 small" id="depensesFrais"><strong><i class="bi bi-truck me-1"></i>Frais payés</strong>
+            <span class="text-doux">(au transporteur, au transitaire… : pas au fournisseur)</span>
+            @foreach ($depensesFrais as $df)
+                <div class="d-flex justify-content-between gap-2 py-1 border-bottom"><span>{{ \Illuminate\Support\Str::before($df->motif, ' — ') }} · {{ libelle_mode($df->mode) }}</span><strong class="montant text-nowrap">{{ gnf($df->montant) }}</strong></div>
+            @endforeach
+        </div>
+    @endif
     @can('produits.prix_achat')
         @php
             $hausses = \App\Support\Marges::apresReception($appro);

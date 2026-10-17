@@ -11,9 +11,9 @@ class Approvisionnement extends Model
 {
     use AppartientABoutique;
 
-    protected $fillable = ['numero', 'fournisseur_id', 'commande_fournisseur_id', 'date_appro', 'total', 'montant_paye', 'montant_retourne', 'echeance', 'note', 'user_id'];
+    protected $fillable = ['numero', 'fournisseur_id', 'commande_fournisseur_id', 'date_appro', 'total', 'frais', 'repartition_frais', 'montant_paye', 'montant_retourne', 'echeance', 'note', 'user_id'];
 
-    protected $casts = ['date_appro' => 'date', 'total' => 'integer', 'montant_paye' => 'integer', 'montant_retourne' => 'integer', 'echeance' => 'date'];
+    protected $casts = ['date_appro' => 'date', 'total' => 'integer', 'frais' => 'integer', 'montant_paye' => 'integer', 'montant_retourne' => 'integer', 'echeance' => 'date'];
 
     public function fournisseur(): BelongsTo
     {

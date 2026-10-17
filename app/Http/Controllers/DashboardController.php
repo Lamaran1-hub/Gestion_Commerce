@@ -36,7 +36,7 @@ class DashboardController extends Controller
             // Marge = chiffre d'affaires hors taxe (remise déduite) − coût d'achat : juste en prix HT comme en prix TTC
             + (int) (clone $ventes)->sum(DB::raw('total_ttc - total_tva'));
 
-        $depenses = (int) Depense::whereDate('date_depense', '>=', $du->toDateString())->whereDate('date_depense', '<=', $au->toDateString())->sum('montant');
+        $depenses = (int) Depense::charges()->whereDate('date_depense', '>=', $du->toDateString())->whereDate('date_depense', '<=', $au->toDateString())->sum('montant');
 
         $encaisse = (int) Paiement::whereBetween('date_paiement', [$du, $au])
             ->whereHas('vente', fn ($q) => $q->where('statut', 'validee'))->sum('montant');

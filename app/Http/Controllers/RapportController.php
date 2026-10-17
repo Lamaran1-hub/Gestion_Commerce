@@ -178,7 +178,7 @@ class RapportController extends Controller
         $tva = (int) (clone $ventes)->sum('total_tva');
         $cout = (int) LigneVente::join('ventes', 'ventes.id', '=', 'lignes_vente.vente_id')->where('ventes.boutique_id', boutique()->id)
             ->where('ventes.statut', 'validee')->whereBetween('ventes.date_vente', [$du, $au])->sum(DB::raw('lignes_vente.prix_achat * lignes_vente.quantite'));
-        $depenses = (int) Depense::whereDate('date_depense', '>=', $du->toDateString())->whereDate('date_depense', '<=', $au->toDateString())->sum('montant');
+        $depenses = (int) Depense::charges()->whereDate('date_depense', '>=', $du->toDateString())->whereDate('date_depense', '<=', $au->toDateString())->sum('montant');
         $marge = $ca - $tva - $cout;
         $pertes = $this->valeurPertes($du, $au);
         $points = (int) Paiement::where('mode', 'fidelite')->whereBetween('date_paiement', [$du, $au])
@@ -372,7 +372,8 @@ class RapportController extends Controller
         }
         foreach (Depense::whereDate('date_depense', '>=', $du->toDateString())->whereDate('date_depense', '<=', $au->toDateString())->orderBy('date_depense')->get() as $dep) {
             $libelle = 'Dépense : '.$dep->motif;
-            $ecrire($dep->date_depense->format('d/m/Y'), 'OD', 'DP'.$dep->id, $c['charges'][$dep->categorie] ?? $c['charges_defaut'], $libelle, (int) $dep->montant, 0);
+            $compteCharge = $dep->approvisionnement_id ? ($c['frais_achats'] ?? '6015') : ($c['charges'][$dep->categorie] ?? $c['charges_defaut']);
+            $ecrire($dep->date_depense->format('d/m/Y'), 'OD', 'DP'.$dep->id, $compteCharge, $libelle, (int) $dep->montant, 0);
             $ecrire($dep->date_depense->format('d/m/Y'), 'OD', 'DP'.$dep->id, $tresorerie($dep->mode), $libelle, 0, (int) $dep->montant);
         }
 

@@ -68,6 +68,7 @@ return [
             'Communication' => '628', 'Fournitures' => '604', 'Entretien' => '624', 'Taxes' => '641', 'Autre' => '638',
         ],
         'charges_defaut' => '638',
+        'frais_achats' => '6015',     // frais d'approche des réceptions (transport, dédouanement…), incorporés au coût d'achat
     ],
 
     // Limites chiffrées d'une formule (vide = illimité), modifiables par formule et par client

@@ -353,6 +353,18 @@ return [
                 'Produits périssables : saisissez le lot et la date de péremption.',
             ],
             'lien' => 'approvisionnements.create', 'permission' => 'approvisionnements.gerer'],
+        'frais-approche' => ['rubrique' => 'stock', 'titre' => 'Frais d\'approche : transport et dédouanement dans le coût d\'achat',
+            'mots' => 'frais approche transport dédouanement douane transitaire manutention chargement fret coût de revient prix de revient importation conteneur',
+            'resume' => 'Les frais payés pour faire venir la marchandise sont répartis sur les produits reçus : le prix d\'achat devient le vrai coût de revient.',
+            'etapes' => [
+                'Stock → Réception de marchandise : ajoutez les produits avec le prix payé au fournisseur, comme d\'habitude.',
+                'Ouvrez « Frais d\'approche » : jusqu\'à 3 frais (transport, dédouanement, manutention…), leur montant et comment ils ont été payés.',
+                'Répartition : « selon la valeur » (un produit qui coûte deux fois plus reçoit deux fois plus de frais) ou « selon la quantité » (même part pour chaque unité, pratique pour des sacs ou cartons de même poids).',
+                'Sous chaque ligne, le coût de revient s\'affiche en direct (prix fournisseur + part des frais). C\'est lui qui devient le prix d\'achat du produit : marges, valeur du stock et alertes de vente à perte deviennent justes.',
+                'Les frais ne sont pas dus au fournisseur : ils sortent de la caisse (ou du compte choisi) comme des dépenses « Frais d\'approche » rattachées à la réception. Ils ne comptent pas une seconde fois dans le bénéfice : ils sont déjà dans le coût des marchandises vendues.',
+                'La fiche de la réception montre les frais payés, la part de chaque produit et le coût de revient total. Ces dépenses ne se modifient pas depuis la page Dépenses.',
+            ],
+            'lien' => 'approvisionnements.create', 'permission' => 'approvisionnements.gerer'],
 
         'retour-fournisseur' => ['rubrique' => 'stock', 'titre' => 'Renvoyer une marchandise au fournisseur',
             'mots' => 'retour fournisseur défectueux périmé erreur livraison avoir fournisseur remboursement bon de retour renvoyer',

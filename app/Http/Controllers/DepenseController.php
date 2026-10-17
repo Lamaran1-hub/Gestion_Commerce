@@ -94,6 +94,10 @@ class DepenseController extends Controller
         if (\App\Models\CommissionVersee::where('depense_id', $depense->id)->exists()) {
             throw new OperationRefusee('Cette dépense est le versement d\'une commission : annulez-le depuis la page Commissions (la dépense suivra).');
         }
+        if ($depense->approvisionnement_id) {
+            throw new OperationRefusee('Ces frais d\'approche sont déjà comptés dans le coût d\'achat des produits de la réception '
+                .($depense->approvisionnement?->numero ?? '').' : ils ne se modifient pas.');
+        }
         boutique()->verifierPeriodeOuverte($depense->date_depense, 'modifier ou supprimer cette dépense');
         if ($depense->mode === 'especes' && $depense->auteur && $caisse->estCloturee($depense->auteur, $depense->created_at)) {
             throw new OperationRefusee('Cette dépense en espèces appartient à une caisse déjà clôturée (le '.$depense->created_at->format('d/m/Y')
