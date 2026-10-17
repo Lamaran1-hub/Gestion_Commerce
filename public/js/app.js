@@ -292,6 +292,40 @@ document.querySelectorAll('.contenu table.table').forEach((t) => {
   cadre.appendChild(t);
 });
 
+// Téléphone : un tableau trop large pour l'écran s'affiche en cartes (une carte par ligne, chaque valeur avec son titre de colonne),
+// au lieu de cacher le total et l'état hors de l'écran. Les tableaux de saisie (champs dans les lignes) gardent leur forme.
+(() => {
+  const telephone = window.matchMedia('(max-width: 575.98px)');
+  const tableaux = [...document.querySelectorAll('.contenu .table-responsive > table.table')]
+    .filter((t) => !t.matches('[data-cartes="non"]') && !t.tBodies[0]?.querySelector('input:not([type=hidden]):not([type=checkbox]), select, textarea'));
+  const etiqueter = (t) => {
+    const titres = [];
+    // Sans en-tête de colonnes : les valeurs s'empilent simplement, sans étiquette
+    [...(t.tHead?.rows[0]?.cells || [])].forEach((th) => { for (let i = 0; i < (th.colSpan || 1); i++) titres.push(th.textContent.trim()); });
+    [...t.tBodies].forEach((tb) => [...tb.rows].forEach((tr) => {
+      let col = 0;
+      let titre = null;
+      [...tr.cells].forEach((td) => {
+        if (titres[col] && td.colSpan === 1 && !td.hasAttribute('data-label')) td.setAttribute('data-label', titres[col]);
+        // Titre de la carte : la première colonne nommée (numéro, nom) ; une photo avant elle se place à sa gauche
+        if (!titre && td.colSpan === 1 && titres[col]) { titre = td; td.classList.add('carte-titre'); }
+        else if (!titre && !titres[col] && td.colSpan === 1) td.classList.add('carte-vignette');
+        col += td.colSpan || 1;
+      });
+    }));
+  };
+  const adapter = () => tableaux.forEach((t) => {
+    t.classList.remove('en-cartes');
+    if (!telephone.matches) return;
+    const cadre = t.parentElement;
+    if (cadre.scrollWidth > cadre.clientWidth + 4) { etiqueter(t); t.classList.add('en-cartes'); }
+  });
+  adapter();
+  telephone.addEventListener('change', adapter);
+  let attente;
+  window.addEventListener('resize', () => { clearTimeout(attente); attente = setTimeout(adapter, 200); });
+})();
+
 window.echapper = echapper;
 window.gnf = (n) => Math.round(n || 0).toLocaleString('fr-FR').replace(/ | /g, ' ') + ' GNF';
 window.nombre = (v) => Number(String(v ?? '').replace(/\D/g, '')) || 0;

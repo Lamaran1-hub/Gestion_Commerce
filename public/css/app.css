@@ -187,6 +187,13 @@ a:hover { color: var(--marque); }
   border: 1px solid var(--ligne); background: #fff; color: var(--texte); text-decoration: none; }
 .raccourci:hover { border-color: var(--marque); background: var(--marque-pale); color: var(--marque-fonce); }
 .raccourci i { color: var(--marque); }
+@media (max-width: 575.98px) {
+  /* Téléphone : une seule ligne qui défile au doigt, au lieu de plusieurs lignes avant le titre de la page */
+  .raccourcis { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1rem; padding-inline: 1rem; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .raccourcis::-webkit-scrollbar { display: none; }
+  .raccourci, .raccourcis-titre { flex-shrink: 0; white-space: nowrap; }
+  .raccourcis-titre { display: none; }
+}
 
 /* Logo des pages publiques */
 .public-logo { width: 40px; height: 40px; border-radius: 10px; background: #fff; object-fit: contain; padding: 3px; }
@@ -280,5 +287,52 @@ a.kpi:hover { background: var(--marque-pale); }
 @media (max-width: 575.98px) {
     .kpi .valeur { font-size: 1.05rem; }
     .kpi .valeur.montant { white-space: normal; overflow-wrap: anywhere; }
-    .kpi { min-width: 0; }
+    .kpi { min-width: 0; padding: .75rem .8rem; }
+    .kpi .etiquette { font-size: .75rem; }
 }
+
+/* Tableau de bord : rappels du jour regroupés en liste compacte (une ligne par sujet, couleur en marge) */
+.a-faire-liste .alert:first-child { border-top: 0; }
+.a-faire-liste .alert { margin: 0; border: 0; border-top: 1px solid var(--ligne); border-left: 4px solid var(--bs-alert-border-color, var(--ligne)); border-radius: 0;
+  background: transparent; color: var(--texte); padding: .6rem .9rem; font-size: .875rem; flex-wrap: nowrap !important; }
+.a-faire-liste .alert > .fs-5 { font-size: 1.1rem !important; color: var(--bs-alert-color, var(--doux)); flex-shrink: 0; }
+.a-faire-liste .alert > .flex-grow-1 { min-width: 0; }
+.a-faire-liste .alert > .btn { flex-shrink: 0; white-space: nowrap; }
+.a-faire-liste .alert-danger { border-left-color: var(--rouge); }
+.a-faire-liste .alert-warning { border-left-color: var(--ambre); }
+.a-faire-liste .alert-success, .a-faire-liste .alert-info { border-left-color: var(--marque); }
+.a-faire.replie .a-faire-liste .alert:nth-child(n+4) { display: none !important; }
+.a-faire-plus { border-top: 1px solid var(--ligne); border-radius: 0 0 12px 12px; text-decoration: none; }
+.a-faire.replie .si-deplie, .a-faire:not(.replie) .si-replie { display: none; }
+@media (max-width: 575.98px) {
+  /* Téléphone : trois lignes de texte au plus, le bouton reste à droite */
+  .a-faire-liste .alert > .flex-grow-1 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .a-faire-liste .alert { gap: .5rem !important; padding: .55rem .7rem; }
+}
+
+/* Téléphone : tableau trop large affiché en cartes (classe posée par app.js seulement s'il déborde) */
+@media (max-width: 575.98px) {
+  table.en-cartes { min-width: 0 !important; }
+  table.en-cartes thead { display: none; }
+  table.en-cartes, table.en-cartes > tbody, table.en-cartes > tbody > tr, table.en-cartes > tbody > tr > td { display: block; width: auto !important; }
+  table.en-cartes > tbody > tr { padding: .55rem .9rem; border-bottom: 1px solid var(--ligne); }
+  table.en-cartes > tbody > tr:last-child { border-bottom: 0; }
+  table.en-cartes > tbody > tr > td { border: 0 !important; padding: .15rem 0 .15rem 42% !important; position: relative; text-align: right !important;
+    white-space: normal !important; min-height: 1.5rem; background: transparent; box-shadow: none; }
+  table.en-cartes > tbody > tr > td[data-label]::before { content: attr(data-label); position: absolute; left: 0; top: .2rem; width: 40%;
+    text-align: left; color: var(--doux); font-size: .8rem; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Première colonne nommée (numéro, nom) : titre de la carte ; colonnes sans titre (photo, boutons) : sans étiquette */
+  table.en-cartes > tbody > tr > td.carte-titre, table.en-cartes > tbody > tr > td:not([data-label]) { padding-left: 0 !important; text-align: left !important; }
+  table.en-cartes > tbody > tr > td.carte-titre { font-weight: 600; font-size: .95rem; padding-bottom: .3rem !important; }
+  table.en-cartes > tbody > tr > td.carte-titre::before { display: none; }
+  table.en-cartes > tbody > tr > td.carte-vignette { float: left; padding: 0 .6rem 0 0 !important; min-height: 0; }
+  table.en-cartes > tbody > tr::after { content: ""; display: table; clear: both; }
+  table.en-cartes > tbody > tr > td:empty { display: none; }
+  table.en-cartes > tbody > tr > td { overflow-wrap: anywhere; }
+  table.en-cartes > tbody > tr > td * { white-space: normal; }
+  table.en-cartes > tbody > tr > td .d-flex { flex-wrap: wrap; }
+  table.en-cartes > tfoot > tr { display: flex; justify-content: space-between; gap: .5rem; padding: .55rem .9rem; border-top: 2px solid var(--ligne); }
+  table.en-cartes > tfoot > tr > td, table.en-cartes > tfoot > tr > th { border: 0; padding: 0; }
+}
+@media (max-width: 575.98px) { body:has(.contenu h1) .titre-haut { display: none; } }
+

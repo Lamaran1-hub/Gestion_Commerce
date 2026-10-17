@@ -43,21 +43,29 @@
                         <span class="small d-flex gap-2"><a href="{{ route('commissions.index') }}">Commissions à verser</a><a href="{{ route('utilisateurs.index') }}">Objectifs</a></span></div>
                     <div class="table-responsive">
                         <table class="table table-sm align-middle mb-0">
-                            <thead><tr><th>Vendeur</th><th class="text-end">Ventes</th><th class="text-end">CA TTC</th><th style="min-width:120px">Objectif</th><th class="text-end">Commission</th></tr></thead>
+                            <thead><tr><th>Vendeur</th><th class="text-end">Ventes</th><th class="text-end">CA TTC</th><th class="d-none d-md-table-cell" style="min-width:120px">Objectif</th><th class="text-end d-none d-md-table-cell">Commission</th></tr></thead>
                             <tbody>
                             @foreach ($equipe as $rang => $v)
-                                <tr><td class="text-nowrap">@if ($rang === 0 && $v['realise'] > 0)<i class="bi bi-trophy-fill text-warning" title="Meilleur vendeur du mois"></i> @endif{{ $v['user']->nomComplet() }}</td>
+                                <tr><td>@if ($rang === 0 && $v['realise'] > 0)<i class="bi bi-trophy-fill text-warning" title="Meilleur vendeur du mois"></i> @endif{{ $v['user']->nomComplet() }}
+                                        {{-- Téléphone : objectif et commission sous le nom, pour ne pas couper le tableau --}}
+                                        <div class="d-md-none small text-doux">
+                                            @if ($v['objectif'])
+                                                <div class="progress mt-1" style="height:5px"><div class="progress-bar {{ $couleur($v['pct'], $v['atteindra']) }}" style="width: {{ $barre($v['pct']) }}%"></div></div>
+                                                {{ $v['pct'] }} % de l'objectif
+                                            @endif
+                                            @if ($v['commission'])<span class="text-nowrap">· commission {{ gnf($v['commission']) }}</span>@endif
+                                        </div></td>
                                     <td class="text-end">{{ $v['nb_ventes'] }}</td>
                                     <td class="text-end montant text-nowrap">{{ gnf($v['realise']) }}</td>
-                                    <td>@if ($v['objectif'])
+                                    <td class="d-none d-md-table-cell">@if ($v['objectif'])
                                             <div class="progress" style="height:8px" title="{{ $v['pct'] }} % de {{ gnf($v['objectif']) }}"><div class="progress-bar {{ $couleur($v['pct'], $v['atteindra']) }}" style="width: {{ $barre($v['pct']) }}%"></div></div>
                                             <div class="small text-doux">{{ $v['pct'] }} % de {{ gnf($v['objectif']) }}</div>
                                         @else<span class="small text-doux">—</span>@endif</td>
-                                    <td class="text-end montant text-nowrap">{{ $v['commission'] ? gnf($v['commission']) : '—' }}</td></tr>
+                                    <td class="text-end montant text-nowrap d-none d-md-table-cell">{{ $v['commission'] ? gnf($v['commission']) : '—' }}</td></tr>
                             @endforeach
                             </tbody>
                             @if ($equipe->sum('commission'))
-                                <tfoot><tr class="fw-semibold"><td colspan="4" class="text-end">Commissions à verser</td><td class="text-end montant text-nowrap">{{ gnf($equipe->sum('commission')) }}</td></tr></tfoot>
+                                <tfoot><tr class="fw-semibold"><td colspan="2" class="text-end d-md-none">Commissions à verser</td><td colspan="4" class="text-end d-none d-md-table-cell">Commissions à verser</td><td class="text-end montant text-nowrap">{{ gnf($equipe->sum('commission')) }}</td></tr></tfoot>
                             @endif
                         </table>
                     </div>

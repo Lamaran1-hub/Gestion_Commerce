@@ -76,6 +76,9 @@ class CoherenceModulesTest extends TestCase
         $this->assertSame(50_000, $r['acomptes_expires']);
         $this->assertSame(1, $r['series_manquantes']);
 
-        $this->get('/tableau-de-bord')->assertSeeText("50 000 GNF d'acomptes clients", false)->assertSeeText('1 commande(s) fournisseur')->assertSeeText('dont 1 en retard');
+        $this->get('/tableau-de-bord')->assertSeeText("50 000 GNF d'acomptes clients", false)->assertSeeText('1 commande(s) fournisseur')->assertSeeText('dont 1 en retard')
+            // Rappels regroupés dans la liste « À faire » (compteur), sous l'en-tête et avant les chiffres ; au-delà de 3, le reste est replié
+            ->assertSeeInOrder(['<h1>Tableau de bord</h1>', 'À faire <span class="badge rounded-pill text-bg-warning">4</span>',
+                'livraison(s) à faire', "d'acomptes clients", 'commande(s) fournisseur', 'Comptage du jour', "Voir l'autre rappel", "Chiffre d'affaires"], false);
     }
 }
