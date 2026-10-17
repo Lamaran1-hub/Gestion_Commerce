@@ -152,6 +152,8 @@ Route::middleware(['auth', 'boutique'])->group(function () {
         Route::post('/devis/{devi}/annuler', [DevisController::class, 'annuler'])->name('devis.annuler');
         Route::post('/devis/{devi}/client', [DevisController::class, 'client'])->name('devis.client');
         Route::post('/devis/{devi}/acomptes', [DevisController::class, 'acompte'])->name('devis.acompte');
+        Route::post('/devis/{devi}/mise-de-cote', [DevisController::class, 'mettreDeCote'])->name('devis.mise-de-cote');
+        Route::delete('/devis/{devi}/mise-de-cote', [DevisController::class, 'libererMiseDeCote'])->name('devis.mise-de-cote.liberer');
         Route::get('/acomptes/{acompte}/recu', [DevisController::class, 'recuAcompte'])->name('acomptes.recu');
         Route::post('/devis/{devi}/renouveler', [DevisController::class, 'renouveler'])->name('devis.renouveler');
     });

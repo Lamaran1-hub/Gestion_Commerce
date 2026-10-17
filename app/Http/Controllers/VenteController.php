@@ -99,11 +99,13 @@ class VenteController extends Controller
     public function rechercheProduits(Request $request)
     {
         $promos = app(\App\Services\Promotions::class);
+        $reserves = app(\App\Services\MisesDeCote::class)->reserves();
 
         return Produit::where('actif', true)->recherche($request->q)->orderBy('designation')->limit(30)
             ->get(['id', 'categorie_id', 'designation', 'code_barre', 'prix_achat', 'prix_vente', 'taux_tva', 'prix_gros', 'quantite_gros', 'conditionnement', 'qte_conditionnement', 'prix_conditionnement', 'stock', 'unite', 'image'])
             ->map(fn (Produit $p) => collect($p->only(['id', 'designation', 'code_barre', 'prix_vente', 'prix_gros', 'quantite_gros', 'conditionnement', 'qte_conditionnement', 'prix_conditionnement', 'stock', 'unite']))->put('image', $p->imageUrl())
-                ->put('promo', $promos->prix($p))->put('tva', \App\Support\Tva::tauxProduit($p))->put('promo_cond', $p->aConditionnement() ? $promos->prix($p, true) : null));
+                ->put('promo', $promos->prix($p))->put('tva', \App\Support\Tva::tauxProduit($p))->put('promo_cond', $p->aConditionnement() ? $promos->prix($p, true) : null)
+                ->put('reserve', $reserves[$p->id] ?? 0));
     }
 
     public function store(Request $request)

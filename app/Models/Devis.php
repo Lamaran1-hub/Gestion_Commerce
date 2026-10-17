@@ -21,7 +21,7 @@ class Devis extends Model
 
     protected $casts = [
         'date_devis' => 'date', 'valable_jusqu_au' => 'date', 'total_ht' => 'integer', 'remise' => 'integer',
-        'total_tva' => 'integer', 'total_ttc' => 'integer', 'acompte' => 'integer', 'prix_ttc' => 'boolean',
+        'total_tva' => 'integer', 'total_ttc' => 'integer', 'acompte' => 'integer', 'prix_ttc' => 'boolean', 'mis_de_cote_le' => 'datetime',
     ];
 
     public function lignes(): HasMany
@@ -90,6 +90,12 @@ class Devis extends Model
     public function scopeCommandesATraiter($q)
     {
         return $q->where('origine', 'vitrine')->where('statut', 'en_cours')->whereDate('valable_jusqu_au', '>=', now()->toDateString());
+    }
+
+    /** Marchandise réservée pour le client (mise de côté en cours, date limite non dépassée) */
+    public function estMisDeCote(): bool
+    {
+        return $this->mis_de_cote_le !== null && $this->statut === 'en_cours' && ! $this->estExpire();
     }
 
     public function estExpire(): bool

@@ -156,6 +156,10 @@ class VenteService
                     'taux_tva' => $d['taux'],
                     'garantie_mois' => $d['produit']->garantie_mois,   // figée : changer la fiche produit ne modifie pas les garanties déjà données
                 ]);
+                // Marchandise mise de côté pour un autre client : pas vendable (sauf celle du devis qu'on transforme)
+                if (! $horsLigne) {
+                    app(MisesDeCote::class)->verifierDisponible($d['produit'], round($d['quantite'] * $d['facteur'], 2), $donnees['sauf_devis'] ?? null);
+                }
                 // Le stock est tenu en unités de base : 2 cartons de 12 = 24 unités
                 $this->stock->mouvement($d['produit'], 'vente', -round($d['quantite'] * $d['facteur'], 2), $vente,
                     'Vente '.$vente->numero.($horsLigne ? ' (hors connexion)' : ''), forcer: (bool) $horsLigne);

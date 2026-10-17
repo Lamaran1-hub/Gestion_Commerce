@@ -94,6 +94,7 @@ class DevisService
                 'mode' => $paiement['mode'] ?? 'especes',
                 'reference' => $paiement['reference'] ?? null,
                 'note' => "Devis {$d->numero}",
+                'sauf_devis' => $d->id,   // sa marchandise mise de côté lui revient
             ], true);
 
             $d->update(['statut' => 'converti', 'vente_id' => $vente->id]);

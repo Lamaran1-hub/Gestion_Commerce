@@ -9,7 +9,10 @@
         $responsables = app(\App\Services\AccordResponsable::class)->responsables();
         $promos = app(\App\Services\Promotions::class);
         $peutCreerClient = auth()->user()->aPermission('clients.gerer');
-        $catalogue = $produits->map(fn ($p) => ['id' => $p->id, 'nom' => $p->designation, 'code' => $p->code_barre, 'prix' => $p->prix_vente, 'gros' => $p->prix_gros, 'qteGros' => $p->quantite_gros ? (float) $p->quantite_gros : null, 'stock' => (float) $p->stock, 'unite' => $p->unite,
+        // Stock vendable : ce qui est mis de côté pour des clients (devis avec acompte) n'est pas proposé
+        $reserves = app(\App\Services\MisesDeCote::class)->reserves();
+        $catalogue = $produits->map(fn ($p) => ['id' => $p->id, 'nom' => $p->designation, 'code' => $p->code_barre, 'prix' => $p->prix_vente, 'gros' => $p->prix_gros, 'qteGros' => $p->quantite_gros ? (float) $p->quantite_gros : null,
+            'stock' => max(0, round((float) $p->stock - ($reserves[$p->id] ?? 0), 2)), 'reserve' => $reserves[$p->id] ?? 0, 'unite' => $p->unite,
             'cond' => $p->aConditionnement() ? $p->conditionnement : null, 'qteCond' => $p->aConditionnement() ? (float) $p->qte_conditionnement : null,
             'prixCond' => $p->aConditionnement() ? $p->prixConditionnement() : null, 'tva' => \App\Support\Tva::tauxProduit($p),
             'promo' => $promos->prix($p), 'promoCond' => $p->aConditionnement() ? $promos->prix($p, true) : null, 'img' => $p->imageUrl()]);
@@ -360,7 +363,7 @@
               <button type="button" class="produit-tuile" data-id="${p.id}" ${p.stock <= 0 ? 'disabled' : ''}>
                 <span class="nom">${echapper(p.nom)}</span>
                 <span class="fw-bold montant">${p.promo ? `<s class="text-doux fw-normal small">${gnf(p.prix)}</s> <span class="text-danger">${gnf(p.promo)}</span>` : gnf(p.prix)}</span>
-                <span class="small ${p.stock <= 0 ? 'text-danger' : 'text-doux'}">${p.stock <= 0 ? 'Rupture' : 'Stock : ' + formatQte(p.stock) + ' ' + echapper(p.unite)}</span>
+                <span class="small ${p.stock <= 0 ? 'text-danger' : 'text-doux'}">${p.stock <= 0 ? (p.reserve ? 'Tout est mis de côté' : 'Rupture') : 'Stock : ' + formatQte(p.stock) + ' ' + echapper(p.unite)}${p.reserve ? `<span class="d-block text-warning-emphasis"><i class="bi bi-bookmark-check"></i> ${formatQte(p.reserve)} mis de côté</span>` : ''}</span>
               </button>
             </div>`).join('');
         $('aucun').classList.toggle('d-none', liste.length > 0);
@@ -381,7 +384,7 @@
             attente = setTimeout(async () => {
                 const r = await fetch(`{{ route('ventes.produits') }}?q=${encodeURIComponent(e.target.value)}`, { headers: { Accept: 'application/json' } });
                 (await r.json()).forEach(p => {
-                    if (!catalogue.some(c => c.id === p.id)) catalogue.push({ id: p.id, nom: p.designation, code: p.code_barre, prix: p.prix_vente, gros: p.prix_gros, qteGros: p.quantite_gros ? Number(p.quantite_gros) : null, stock: Number(p.stock), unite: p.unite,
+                    if (!catalogue.some(c => c.id === p.id)) catalogue.push({ id: p.id, nom: p.designation, code: p.code_barre, prix: p.prix_vente, gros: p.prix_gros, qteGros: p.quantite_gros ? Number(p.quantite_gros) : null, stock: Math.max(0, Number(p.stock) - Number(p.reserve || 0)), reserve: Number(p.reserve || 0), unite: p.unite,
                         cond: p.conditionnement && Number(p.qte_conditionnement) > 1 ? p.conditionnement : null, qteCond: Number(p.qte_conditionnement) || null,
                         prixCond: p.prix_conditionnement ? Number(p.prix_conditionnement) : Math.round(p.prix_vente * Number(p.qte_conditionnement || 0)),
                         promo: p.promo, promoCond: p.promo_cond, tva: Number(p.tva || 0), img: p.image || null });

@@ -7,6 +7,7 @@ use App\Models\Client;
 use App\Models\Devis;
 use App\Services\Acomptes;
 use App\Services\DevisService;
+use App\Services\MisesDeCote;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -25,6 +26,8 @@ class DevisController extends Controller
             ->when($request->etat === 'expire', fn ($q) => $q->where('statut', 'en_cours')->whereDate('valable_jusqu_au', '<', now()->toDateString()))
             ->when(in_array($request->etat, ['converti', 'annule'], true), fn ($q) => $q->where('statut', $request->etat))
             ->when($request->etat === 'en_ligne', fn ($q) => $q->commandesATraiter())
+            ->when($request->etat === 'mis_de_cote', fn ($q) => $q->whereIn('id', \App\Services\MisesDeCote::actives()->select('id'))->reorder('valable_jusqu_au'))
+            ->when($request->integer('campagne'), fn ($q, $id) => $q->where('campagne_id', $id))
             ->latest('id')->paginate(25)->withQueryString();
 
         return view('devis.index', ['devis' => $devis,
@@ -119,6 +122,24 @@ class DevisController extends Controller
         session()->flash('recu_acompte', route('acomptes.recu', $a));
 
         return back()->with('succes', 'Acompte de '.gnf($a->montant).' encaissé. Reste à payer à la livraison : '.gnf($devi->fresh()->resteAPayer()).'.');
+    }
+
+    /** Mise de côté : la marchandise est réservée au client jusqu'à la date limite (ou cette date est prolongée). */
+    public function mettreDeCote(Request $request, Devis $devi, MisesDeCote $mises)
+    {
+        $d = $request->validate(['jusquau' => ['required', 'date']], ['jusquau.required' => 'Indiquez la date limite de retrait.']);
+        $deja = $devi->estMisDeCote();
+        $devi = $mises->mettreDeCote($devi, \Carbon\Carbon::parse($d['jusquau']), $request->user());
+
+        return back()->with('succes', ($deja ? 'Mise de côté prolongée' : 'Marchandise mise de côté pour '.$devi->nomClient())
+            .' jusqu\'au '.$devi->valable_jusqu_au->format('d/m/Y').' : la caisse ne peut plus la vendre à un autre client.');
+    }
+
+    public function libererMiseDeCote(Devis $devi, MisesDeCote $mises)
+    {
+        $mises->liberer($devi);
+
+        return back()->with('succes', 'La marchandise du devis '.$devi->numero.' est remise en vente. Le devis et ses acomptes restent en cours.');
     }
 
     /** Reçu d'acompte (ticket 80 mm), à remettre au client. */

@@ -10,7 +10,12 @@
         </div>
     </div>
     <div class="row g-3 mb-3">
-        <div class="col-md-3"><div class="bloc kpi"><div class="etiquette">{{ $produit->est_kit ? 'Kits formables' : 'Stock' }}</div><div class="valeur"><span class="etat etat-{{ $produit->etatStock() }} fs-6">{{ qte($produit->stock) }} {{ $produit->unite }}</span></div></div></div>
+        <div class="col-md-3"><div class="bloc kpi"><div class="etiquette">{{ $produit->est_kit ? 'Kits formables' : 'Stock' }}</div><div class="valeur"><span class="etat etat-{{ $produit->etatStock() }} fs-6">{{ qte($produit->stock) }} {{ $produit->unite }}</span></div>
+            @php
+                $misDeCote = $produit->est_kit ? 0 : app(\App\Services\MisesDeCote::class)->reserve($produit->id);
+            @endphp
+            @if ($misDeCote > 0)<a href="{{ route('devis.index', ['etat' => 'mis_de_cote']) }}" class="small d-block mt-1 text-warning-emphasis" id="stockMisDeCote">
+                <i class="bi bi-bookmark-check"></i> dont {{ qte($misDeCote) }} mis de côté · {{ qte(max(0, $produit->stock - $misDeCote)) }} à vendre</a>@endif</div></div>
         <div class="col-md-3"><div class="bloc kpi"><div class="etiquette">Prix de vente</div><div class="valeur montant">{{ gnf($produit->prix_vente) }}</div></div></div>
         @can('produits.prix_achat')
             <div class="col-md-3"><div class="bloc kpi"><div class="etiquette">Prix d'achat</div><div class="valeur montant">{{ gnf($produit->prix_achat) }}</div></div></div>

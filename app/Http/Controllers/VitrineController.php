@@ -35,18 +35,29 @@ class VitrineController extends Controller
     {
         $b = $this->boutique($slug);
         $produits = Produit::where('actif', true)->where('en_vitrine', true)->where('prix_vente', '>', 0)->with('categorie')->orderBy('designation')->get();
+        // Arrivée par le lien d'une campagne : visite comptée, bandeau et produits mis en avant en tête
+        $campagne = $campagnes->arrivee($request->query('c'), $b->id);
+        $aLaUne = $campagne ? $campagne->produits->pluck('id')->all() : [];
+        $produits = $produits->sortBy(fn (Produit $p) => in_array($p->id, $aLaUne, true) ? 0 : 1)->values();
+        // Ce qui est mis de côté pour des clients n'est plus disponible en ligne
+        $reserves = app(\App\Services\MisesDeCote::class)->reserves($produits->pluck('id')->all());
 
         return view('vitrine.index', [
             'b' => $b,
             'campagne' => $campagne,
             'categories' => Categorie::whereIn('id', $produits->pluck('categorie_id')->filter())->orderBy('nom')->get(),
-            'produits' => $produits->map(fn (Produit $p) => [
-                'id' => $p->id, 'nom' => $p->designation, 'categorie' => $p->categorie_id, 'unite' => $p->unite,
-                // Prix montrés au client : ceux qu'il paiera (TVA comprise si la boutique la facture)
-                'prix' => Tva::prixClient($p->prix_vente, $p), 'promo' => Tva::prixClient($promotions->prix($p), $p), 'image' => $p->imageUrl(),
-                'dispo' => $p->stock <= 0 ? 'rupture' : ($p->seuil_alerte > 0 && $p->stock <= $p->seuil_alerte ? 'limite' : 'ok'),
-                'stock' => $b->vitrine_stock_visible ? (float) $p->stock : null,
-            ])->values(),
+            'produits' => $produits->map(function (Produit $p) use ($b, $reserves, $promotions, $aLaUne) {
+                $libre = max(0, round($p->stock - ($reserves[$p->id] ?? 0), 2));
+
+                return [
+                    'id' => $p->id, 'nom' => $p->designation, 'categorie' => $p->categorie_id, 'unite' => $p->unite,
+                    // Prix montrés au client : ceux qu'il paiera (TVA comprise si la boutique la facture)
+                    'prix' => Tva::prixClient($p->prix_vente, $p), 'promo' => Tva::prixClient($promotions->prix($p), $p), 'image' => $p->imageUrl(),
+                    'dispo' => $libre <= 0 ? 'rupture' : ($p->seuil_alerte > 0 && $libre <= $p->seuil_alerte ? 'limite' : 'ok'),
+                    'stock' => $b->vitrine_stock_visible ? (float) $libre : null,
+                    'une' => in_array($p->id, $aLaUne, true),
+                ];
+            })->values(),
         ]);
     }
 

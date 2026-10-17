@@ -3,7 +3,11 @@
 @section('contenu')
     <div class="entete-page">
         <div><h1>Devis {{ $d->numero }} <span class="etat {{ $d->classeEtat() }} align-middle">{{ $d->libelleEtat() }}</span>
-            @if ($d->origine === 'vitrine')<span class="badge text-bg-success align-middle fs-6"><i class="bi bi-shop-window me-1"></i>Commande vitrine</span>@endif</h1>
+            @if ($d->origine === 'vitrine')<span class="badge text-bg-success align-middle fs-6"><i class="bi bi-shop-window me-1"></i>Commande vitrine</span>@endif
+            @if ($d->estMisDeCote())<span class="badge text-bg-warning align-middle fs-6"><i class="bi bi-bookmark-check me-1"></i>Mis de côté</span>@endif</h1>
+            @if ($d->campagne)<div class="small text-doux mt-1" id="origineCampagne"><i class="bi bi-megaphone me-1"></i>Venue de la campagne
+                @can('parametres.gerer')<a href="{{ route('campagnes.index') }}#campagne-{{ $d->campagne->id }}">« {{ $d->campagne->nom }} »</a>@else« {{ $d->campagne->nom }} »@endcan
+                ({{ $d->campagne->libelleCanal() }})</div>@endif
             <div class="text-doux">{{ $d->nomClient() }}@if ($d->client_telephone) · <a href="tel:{{ $d->client_telephone }}">{{ $d->client_telephone }}</a>@endif · du {{ $d->date_devis->format('d/m/Y') }}, valable jusqu'au {{ $d->valable_jusqu_au->format('d/m/Y') }}</div></div>
         <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('devis.pdf', $d) }}" target="_blank" class="btn btn-outline-primary"><i class="bi bi-file-earmark-pdf me-1"></i>Facture proforma</a>
@@ -105,6 +109,42 @@
                             <div class="col-12"><input name="reference" class="form-control form-control-sm" placeholder="N° de transaction (facultatif)" aria-label="Référence"></div>
                             <div class="col-12 d-grid"><button class="btn btn-outline-primary"><i class="bi bi-wallet2 me-1"></i>Encaisser l'acompte</button></div>
                         </form>
+                    @endif
+                    {{-- Mise de côté : la marchandise est réservée au client jusqu'à la date limite, il paie en plusieurs fois --}}
+                    @if ($d->estMisDeCote())
+                        <div class="bloc bloc-corps mt-3 border-success" id="miseDeCote">
+                            <h2 class="h6 mb-1 text-success"><i class="bi bi-bookmark-check-fill me-1"></i>Marchandise mise de côté</h2>
+                            <div class="small mb-2">Réservée à {{ $d->nomClient() }} jusqu'au <strong>{{ $d->valable_jusqu_au->format('d/m/Y') }}</strong>
+                                ({{ $d->valable_jusqu_au->isToday() ? 'aujourd\'hui' : 'dans '.(int) today()->diffInDays($d->valable_jusqu_au).' jour(s)' }}) : la caisse ne peut pas la vendre à quelqu'un d'autre.</div>
+                            @php
+                                $pctPaye = $d->total_ttc ? min(100, (int) floor($d->acompte * 100 / $d->total_ttc)) : 0;
+                            @endphp
+                            <div class="progress mb-1" style="height:8px" role="progressbar" aria-label="Part payée" aria-valuenow="{{ $pctPaye }}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar bg-success" style="width: {{ $pctPaye }}%"></div></div>
+                            <div class="small text-doux mb-2">{{ $pctPaye }} % payé · reste {{ gnf($d->resteAPayer()) }}</div>
+                            <form method="post" action="{{ route('devis.mise-de-cote', $d) }}" class="d-flex gap-2 align-items-end" data-sans-confirmation>@csrf
+                                <div class="flex-grow-1"><label class="form-label small mb-1" for="jusquau">Prolonger jusqu'au</label>
+                                    <input type="date" name="jusquau" id="jusquau" class="form-control form-control-sm" required min="{{ today()->toDateString() }}"
+                                        max="{{ today()->addDays(\App\Services\MisesDeCote::JOURS_MAX)->toDateString() }}" value="{{ $d->valable_jusqu_au->toDateString() }}"></div>
+                                <button class="btn btn-sm btn-outline-success">Prolonger</button></form>
+                            <form method="post" action="{{ route('devis.mise-de-cote.liberer', $d) }}" class="mt-2"
+                                data-confirmer="Remettre en vente la marchandise réservée à {{ $d->nomClient() }} ? Le devis et ses acomptes restent en cours.">@csrf @method('DELETE')
+                                <button class="btn btn-sm btn-link p-0">Remettre la marchandise en vente</button></form>
+                        </div>
+                    @elseif ($d->acompte > 0)
+                        <form method="post" action="{{ route('devis.mise-de-cote', $d) }}" class="bloc bloc-corps row g-2 mt-3" id="formMiseDeCote"
+                              data-confirmer="Mettre la marchandise de côté pour {{ $d->nomClient() }} ? Elle ne pourra plus être vendue à un autre client jusqu'à la date choisie."
+                              data-confirmer-titre="Mise de côté" data-confirmer-bouton="Oui, mettre de côté">@csrf
+                            <div class="col-12"><h2 class="h6 mb-1"><i class="bi bi-bookmark-plus me-1"></i>Mettre de côté</h2>
+                                <div class="small text-doux">Le client paie en plusieurs fois : ses articles lui sont réservés, il les emporte quand c'est soldé.</div></div>
+                            <div class="col-12"><label class="form-label small mb-1" for="jusquau">À retirer au plus tard le</label>
+                                <input type="date" name="jusquau" id="jusquau" class="form-control" required min="{{ today()->toDateString() }}"
+                                    max="{{ today()->addDays(\App\Services\MisesDeCote::JOURS_MAX)->toDateString() }}"
+                                    value="{{ max($d->valable_jusqu_au, today()->addDays(30))->toDateString() }}"></div>
+                            <div class="col-12 d-grid"><button class="btn btn-outline-success"><i class="bi bi-bookmark-plus me-1"></i>Mettre la marchandise de côté</button></div>
+                        </form>
+                    @elseif ($d->client_id || $d->client_nom)
+                        <div class="small text-doux mt-2"><i class="bi bi-bookmark me-1"></i>Après un premier acompte, vous pourrez <strong>mettre la marchandise de côté</strong> pour ce client.</div>
                     @endif
                 @endcan
             @endif
