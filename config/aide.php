@@ -430,6 +430,18 @@ return [
                 'Encaissez un règlement depuis la fiche client ; le relevé de compte se télécharge en PDF.',
             ],
             'lien' => 'credits.index', 'permission' => 'ventes.voir'],
+        'echeancier' => ['rubrique' => 'clients', 'titre' => 'Vente à tempérament : payer en plusieurs tranches',
+            'mots' => 'échéancier tranche tempérament mensualité versement plusieurs fois facilité de paiement moto téléphone crédit échéance',
+            'resume' => 'Le reste à payer d\'une vente à crédit découpé en tranches datées : chaque semaine, toutes les deux semaines ou chaque mois.',
+            'etapes' => [
+                'Faites la vente à crédit au nom du client (un échéancier n\'est possible que pour un client enregistré).',
+                'Sur la fiche de la vente, « Payer en plusieurs tranches » : nombre de tranches (2 à 24), fréquence et date de la première. Les tranches sont arrondies à 500 GNF, la dernière prend la différence.',
+                'Le reçu et la facture impriment les tranches avec leurs dates : remettez-les au client.',
+                'Encaisser un paiement propose d\'office le montant de la tranche due. Chaque paiement solde les tranches dans l\'ordre ; une tranche payée en partie affiche ce qu\'il en reste.',
+                'La date « à payer avant le » de la vente suit toujours la tranche en cours : la liste des crédits, les retards et la relance WhatsApp (« Prochaine tranche : … ») fonctionnent tranche par tranche.',
+                'Le client demande un délai : « Reporter l\'échéance » déplace la tranche en cours (pas au-delà de la suivante). Pour tout changer, « Refaire l\'échéancier » repart du reste à payer.',
+            ],
+            'lien' => 'credits.index', 'permission' => 'ventes.voir'],
 
         'doublons' => ['rubrique' => 'clients', 'titre' => 'Fusionner les fiches clients en double',
             'mots' => 'doublon double fusion fusionner fiche client même client recréé regrouper',

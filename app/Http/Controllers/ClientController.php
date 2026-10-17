@@ -254,8 +254,11 @@ class ClientController extends Controller
         $ancienne = $client->ventes()->avecReste()->orderBy('date_vente')->first();
         // Échéance la plus proche : dépassée (retard) ou à venir (rappel)
         $prochaine = $client->ventes()->avecReste()->whereNotNull('echeance')->orderBy('echeance')->first();
+        $tranche = $prochaine ? app(\App\Services\Echeanciers::class)->aPayer($prochaine) : null;
         $echeance = match (true) {
             ! $prochaine => '',
+            $tranche !== null => ($tranche['en_retard'] ? 'Tranche en retard : ' : 'Prochaine tranche : ').gnf($tranche['montant'])
+                .' (tranche '.$tranche['rang'].' sur '.$tranche['nombre'].'), à payer '.($tranche['en_retard'] ? 'dès que possible' : 'avant le '.$tranche['date']->format('d/m/Y')).".\n",
             $prochaine->creditEnRetard() => 'La date de paiement convenue ('.$prochaine->echeance->format('d/m/Y').") est dépassée.\n",
             default => 'Date de paiement convenue : avant le '.$prochaine->echeance->format('d/m/Y').".\n",
         };

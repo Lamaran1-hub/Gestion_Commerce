@@ -162,9 +162,15 @@
                         <p class="text-doux">Aucun paiement reçu.</p>
                     @endforelse
                     <div class="d-flex justify-content-between pt-3 fs-5"><span>Reste à payer</span><strong class="montant {{ $vente->resteAPayer() ? 'text-danger' : '' }}">{{ gnf($vente->resteAPayer()) }}</strong></div>
+                    @php
+                        $echeancierSvc = app(\App\Services\Echeanciers::class);
+                        $tranches = $vente->resteAPayer() > 0 || $vente->statut === 'validee' ? $echeancierSvc->tranches($vente) : collect();
+                        $aPayerTranche = $vente->resteAPayer() > 0 && $tranches->isNotEmpty() ? $echeancierSvc->aPayer($vente) : null;
+                    @endphp
+                    @include('partials.echeancier-vente')
                     @if ($vente->resteAPayer() > 0 && $vente->echeance)
                         <div class="d-flex justify-content-between align-items-center small mt-1" id="echeance">
-                            <span class="text-doux">À payer avant le</span>
+                            <span class="text-doux">{{ $aPayerTranche ? 'Tranche '.$aPayerTranche['rang'].' avant le' : 'À payer avant le' }}</span>
                             <span><strong>{{ $vente->echeance->format('d/m/Y') }}</strong>
                                 @if ($vente->creditEnRetard())<span class="etat etat-rupture ms-1">en retard de {{ (int) $vente->echeance->diffInDays(now()->startOfDay()) }} j</span>
                                 @elseif ($vente->echeance->lte(now()->addDays(7)))<span class="etat etat-alerte ms-1">{{ $vente->echeance->isToday() ? "aujourd'hui" : 'dans '.(int) now()->startOfDay()->diffInDays($vente->echeance).' j' }}</span>@endif</span>
@@ -188,12 +194,13 @@
                                     <div class="col-12 d-grid"><button class="btn btn-sm btn-outline-primary">Enregistrer la nouvelle date</button></div>
                                 </form>
                             </details>
+                            @include('partials.echeancier-form')
                         @endif
                         <form method="post" action="{{ route('ventes.paiement', $vente) }}" class="bloc-corps border-top row g-2"
                               data-confirmer="Enregistrer ce paiement pour la vente {{ $vente->numero }} ?" data-confirmer-titre="Confirmer l'encaissement" data-confirmer-bouton="Oui, encaisser">
                             @csrf
                             <div class="col-12"><h3 class="h6 mb-1">Encaisser un paiement</h3></div>
-                            <div class="col-6"><input name="montant" data-montant value="{{ number_format($vente->resteAPayer(), 0, ',', ' ') }}" class="form-control" aria-label="Montant" required></div>
+                            <div class="col-6"><input name="montant" data-montant value="{{ number_format($aPayerTranche['montant'] ?? $vente->resteAPayer(), 0, ',', ' ') }}" class="form-control" aria-label="Montant" required></div>
                             <div class="col-6">
                                 <select name="mode" class="form-select" aria-label="Mode de paiement" data-autre="autre" data-autre-placeholder="Précisez le mode (facultatif)">
                                     @foreach (config('gestion.modes_paiement') as $cle => $lib)<option value="{{ $cle }}">{{ $lib }}</option>@endforeach

@@ -183,6 +183,8 @@ Route::middleware(['auth', 'boutique'])->group(function () {
     Route::get('/credits', [CreditController::class, 'index'])->middleware('can:ventes.voir')->name('credits.index');
     Route::post('/credits/{client}', [CreditController::class, 'store'])->middleware('can:paiements.creer')->name('credits.store');
     Route::post('/ventes/{vente}/echeance', [CreditController::class, 'echeance'])->middleware('can:paiements.creer')->name('ventes.echeance');
+    Route::post('/ventes/{vente}/echeancier', [CreditController::class, 'echeancier'])->middleware('can:paiements.creer')->name('ventes.echeancier');
+    Route::delete('/ventes/{vente}/echeancier', [CreditController::class, 'supprimerEcheancier'])->middleware('can:paiements.creer')->name('ventes.echeancier.supprimer');
 
     // Produits et stock
     Route::middleware('can:produits.voir')->group(function () {

@@ -455,7 +455,9 @@ class VenteService
             throw new OperationRefusee('Cette vente est entièrement payée : il n\'y a pas d\'échéance à modifier.');
         }
         $ancienne = $vente->echeance;
-        $vente->update(['echeance' => $this->echeance($saisie, now(), boutique())]);
+        $nouvelle = $this->echeance($saisie, now(), boutique());
+        app(Echeanciers::class)->reporter($vente, $nouvelle);   // échéancier : la tranche en cours change de date
+        $vente->update(['echeance' => $nouvelle]);
         JournalActivite::noter('credit', "Échéance de {$vente->numero} : ".($ancienne?->format('d/m/Y') ?? '—').' → '.$vente->echeance->format('d/m/Y')
             .($motif ? " ({$motif})" : ''));
 

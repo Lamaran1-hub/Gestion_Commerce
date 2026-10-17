@@ -72,6 +72,9 @@
                     <tr><td>Déjà payé</td><td class="r">{{ gnf($vente->montant_paye) }}</td></tr>
                     <tr class="b"><td>Reste à payer</td><td class="r">{{ gnf($vente->resteAPayer()) }}</td></tr>
                     @if ($vente->echeance)<tr><td>À payer avant le</td><td class="r">{{ $vente->echeance->format('d/m/Y') }}</td></tr>@endif
+                    @foreach ($vente->resteAPayer() > 0 ? app(\App\Services\Echeanciers::class)->tranches($vente) : [] as $t)
+                        <tr><td>Tranche {{ $t['rang'] }} — {{ $t['date']->format('d/m/Y') }}</td><td class="r">{{ $t['reste'] ? gnf($t['montant']) : 'payée' }}</td></tr>
+                    @endforeach
                 </table>
             </td>
         </tr>

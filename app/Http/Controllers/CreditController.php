@@ -59,6 +59,28 @@ class CreditController extends Controller
         return back()->with('succes', 'Versement de '.gnf($montant).' enregistré pour '.$client->nomComplet().'.');
     }
 
+    /** Échéancier : le reste à payer en tranches datées (vente à tempérament). */
+    public function echeancier(Request $request, Vente $vente, \App\Services\Echeanciers $echeanciers)
+    {
+        $d = $request->validate([
+            'tranches' => ['required', 'integer', 'min:2', 'max:'.\App\Services\Echeanciers::MAX_TRANCHES],
+            'premiere' => ['required', 'date'],
+            'periode' => ['required', \Illuminate\Validation\Rule::in(array_keys(\App\Services\Echeanciers::PERIODES))],
+        ], ['premiere.required' => 'Choisissez la date de la première tranche.']);
+        $lignes = $echeanciers->etablir($vente, (int) $d['tranches'], \Illuminate\Support\Carbon::parse($d['premiere']), $d['periode']);
+
+        return redirect()->to(route('ventes.show', $vente).'#echeancier')->with('succes', "Échéancier établi : {$lignes->count()} tranches, la première de "
+            .gnf($lignes->first()->montant).' avant le '.$lignes->first()->date->format('d/m/Y').'.');
+    }
+
+    public function supprimerEcheancier(Vente $vente, \App\Services\Echeanciers $echeanciers)
+    {
+        $echeanciers->supprimer($vente);
+
+        return redirect()->to(route('ventes.show', $vente).'#echeance')->with('succes', 'Échéancier supprimé : la vente garde une seule date de paiement ('
+            .($vente->echeance?->format('d/m/Y') ?? '—').').');
+    }
+
     /** Le client demande un délai : nouvelle date de paiement promise. */
     public function echeance(Request $request, Vente $vente, VenteService $service)
     {

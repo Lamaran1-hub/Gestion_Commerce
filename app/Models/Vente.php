@@ -12,6 +12,21 @@ class Vente extends Model
 {
     use AppartientABoutique;
 
+    protected static function booted(): void
+    {
+        // Échéancier : après un paiement, un retour ou une annulation, l'échéance suit la première tranche non soldée
+        static::updated(function (Vente $v) {
+            if ($v->wasChanged(['montant_paye', 'total_ttc', 'statut'])) {
+                app(\App\Services\Echeanciers::class)->actualiser($v);
+            }
+        });
+    }
+
+    public function echeances(): HasMany
+    {
+        return $this->hasMany(EcheanceVente::class)->orderBy('rang');
+    }
+
     protected $fillable = [
         'numero', 'client_id', 'date_vente', 'total_ht', 'remise', 'tva_taux', 'total_tva',
         'total_ttc', 'montant_paye', 'montant_retourne', 'statut', 'note', 'user_id', 'annulee_le', 'annulee_par', 'motif_annulation',
