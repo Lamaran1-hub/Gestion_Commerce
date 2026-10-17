@@ -336,3 +336,7 @@ a.kpi:hover { background: var(--marque-pale); }
 }
 @media (max-width: 575.98px) { body:has(.contenu h1) .titre-haut { display: none; } }
 
+/* Campagnes : liste de produits à cocher, défilante */
+.choix-produits { max-height: 200px; overflow-y: auto; background: #fff; }
+.resultats-campagne .small { line-height: 1.25; }
+

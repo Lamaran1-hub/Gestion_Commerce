@@ -27,7 +27,8 @@ class DevisController extends Controller
             ->when($request->etat === 'en_ligne', fn ($q) => $q->commandesATraiter())
             ->latest('id')->paginate(25)->withQueryString();
 
-        return view('devis.index', ['devis' => $devis]);
+        return view('devis.index', ['devis' => $devis,
+            'campagne' => $request->integer('campagne') ? \App\Models\Campagne::find($request->integer('campagne')) : null]);
     }
 
     /** Enregistré depuis la caisse (même ticket, bouton « Enregistrer comme devis »). */

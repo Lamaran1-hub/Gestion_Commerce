@@ -7,6 +7,7 @@ use App\Models\Categorie;
 use App\Models\JournalActivite;
 use App\Models\Produit;
 use App\Models\User;
+use App\Services\Campagnes;
 use App\Services\DevisService;
 use App\Services\Promotions;
 use App\Support\BoutiqueCourante;
@@ -30,13 +31,14 @@ class VitrineController extends Controller
         return $b;
     }
 
-    public function index(string $slug, Promotions $promotions)
+    public function index(Request $request, string $slug, Promotions $promotions, Campagnes $campagnes)
     {
         $b = $this->boutique($slug);
         $produits = Produit::where('actif', true)->where('en_vitrine', true)->where('prix_vente', '>', 0)->with('categorie')->orderBy('designation')->get();
 
         return view('vitrine.index', [
             'b' => $b,
+            'campagne' => $campagne,
             'categories' => Categorie::whereIn('id', $produits->pluck('categorie_id')->filter())->orderBy('nom')->get(),
             'produits' => $produits->map(fn (Produit $p) => [
                 'id' => $p->id, 'nom' => $p->designation, 'categorie' => $p->categorie_id, 'unite' => $p->unite,
@@ -48,7 +50,7 @@ class VitrineController extends Controller
         ]);
     }
 
-    public function commander(Request $request, string $slug, DevisService $devis)
+    public function commander(Request $request, string $slug, DevisService $devis, Campagnes $campagnes)
     {
         $b = $this->boutique($slug);
         \App\Support\AntiRobot::verifier($request, 'vitrine');
@@ -71,6 +73,9 @@ class VitrineController extends Controller
 
         $commande = $devis->creer(['lignes' => $lignes, 'client_nom' => $d['nom'], 'client_telephone' => $d['telephone'],
             'note' => trim('Commande en ligne. '.($d['note'] ?? '')), 'origine' => 'vitrine'], false, null);
+        if ($idCampagne = $campagnes->pourCommande($b->id)) {
+            $commande->update(['campagne_id' => $idCampagne]);
+        }
         JournalActivite::noterPour($b->id, 'vitrine', "Commande en ligne {$commande->numero} de {$d['nom']} ({$d['telephone']}) : ".gnf($commande->total_ttc));
 
         // Le commerçant est prévenu dans le logiciel (et par e-mail)

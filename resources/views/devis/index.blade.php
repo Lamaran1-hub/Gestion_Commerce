@@ -13,6 +13,12 @@
             <a href="{{ route('devis.index', array_filter(['etat' => $k])) }}" class="btn btn-sm {{ request('etat', '') === $k ? 'btn-primary' : 'btn-outline-primary' }}">{{ $l }}</a>
         @endforeach
     </div>
+    @if ($campagne)
+        <div class="alert alert-info py-2 d-flex flex-wrap align-items-center gap-2">
+            <i class="bi bi-megaphone"></i><div class="flex-grow-1">Commandes venues de la campagne <strong>« {{ $campagne->nom }} »</strong>.</div>
+            <a href="{{ route('devis.index') }}" class="btn btn-sm btn-light border">Toutes les commandes</a>
+        </div>
+    @endif
     <div class="bloc"><div class="table-responsive"><table class="table table-hover">
         <thead><tr><th>N°</th><th>Date</th><th>Client</th><th class="text-end">Montant</th><th>Valable jusqu'au</th><th>État</th><th>Par</th></tr></thead>
         <tbody>

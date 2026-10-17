@@ -329,6 +329,14 @@ Route::middleware(['auth', 'boutique'])->group(function () {
     Route::middleware('can:parametres.gerer')->group(function () {
         Route::get('/parametres', [ParametreController::class, 'edit'])->name('parametres.edit');
         Route::put('/parametres', [ParametreController::class, 'update'])->name('parametres.update');
+        // Campagnes publicitaires (liens suivis vers la vitrine)
+        Route::middleware('fonction:vitrine')->group(function () {
+            Route::get('/campagnes', [\App\Http\Controllers\CampagneController::class, 'index'])->name('campagnes.index');
+            Route::post('/campagnes', [\App\Http\Controllers\CampagneController::class, 'store'])->name('campagnes.store');
+            Route::put('/campagnes/{campagne}', [\App\Http\Controllers\CampagneController::class, 'update'])->name('campagnes.update');
+            Route::post('/campagnes/{campagne}/basculer', [\App\Http\Controllers\CampagneController::class, 'basculer'])->name('campagnes.basculer');
+            Route::delete('/campagnes/{campagne}', [\App\Http\Controllers\CampagneController::class, 'destroy'])->name('campagnes.destroy');
+        });
     });
 });
 

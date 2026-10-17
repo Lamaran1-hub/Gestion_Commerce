@@ -612,5 +612,17 @@ return [
                 'Pour retirer un produit de la vitrine : fiche produit → décochez « Visible sur la vitrine ».',
             ],
             'lien' => 'parametres.edit', 'fonction' => 'vitrine', 'permission' => 'parametres.gerer'],
+        'campagnes' => ['rubrique' => 'vente_en_ligne', 'titre' => 'Campagnes publicitaires : savoir ce que rapporte une pub',
+            'mots' => 'campagne publicité pub sponsoriser booster facebook tiktok instagram statut whatsapp affiche flyer lien suivi visites rentabilité marketing',
+            'resume' => 'Un lien suivi vers votre vitrine pour chaque publicité : visites, commandes, ventes et rentabilité.',
+            'etapes' => [
+                'Ventes → Campagnes publicitaires : donnez un nom, où vous publiez (WhatsApp, Facebook, affiche…), les dates et, si vous payez la pub, le budget.',
+                'Choisissez jusqu\'à 12 produits à mettre en avant : ils passent en tête de la vitrine avec le badge « À la une ». Un bandeau peut annoncer l\'offre.',
+                'Copiez le lien de la campagne et mettez-le dans votre publication (ou partagez-le sur WhatsApp). Une campagne par publicité, pour les comparer.',
+                'Chaque personne qui ouvre le lien compte une visite ; sa commande sur la vitrine est rattachée à la campagne (visible sur la commande).',
+                'Résultats : visites, commandes, ventes conclues (commandes transformées en vente), chiffre d\'affaires et, avec un budget, ce que rapporte 1 GNF de pub.',
+                'Arrêtez une campagne finie : son lien ouvre toujours la vitrine, sans bandeau ni comptage. Une campagne qui a apporté des commandes ne se supprime pas.',
+            ],
+            'lien' => 'campagnes.index', 'fonction' => 'vitrine', 'permission' => 'parametres.gerer'],
     ],
 ];

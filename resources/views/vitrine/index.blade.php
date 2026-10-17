@@ -31,6 +31,7 @@
     </header>
     <main class="container py-3" style="max-width:1100px">
         @if ($errors->any())<div class="alert alert-danger py-2" role="alert">{{ $errors->first() }}</div>@endif
+        @if ($campagne?->message)<div class="alert alert-warning py-2 fw-semibold" id="bandeauCampagne"><i class="bi bi-megaphone me-1"></i>{{ $campagne->message }}</div>@endif
         @if ($b->vitrine_message)<div class="alert alert-success py-2">{{ $b->vitrine_message }}</div>@endif
         <div class="input-group mb-2">
             <span class="input-group-text"><i class="bi bi-search"></i></span>
@@ -88,7 +89,7 @@
             const dispo = { ok: ['Disponible', 'text-success'], limite: ['Plus que quelques-uns', 'text-warning-emphasis'], rupture: ['En rupture', 'text-danger'] }[p.dispo];
             const q = panier[p.id] || 0;
             return `<div class="col-6 col-md-4 col-lg-3"><article class="carte-produit">
-                <div class="photo">${p.image ? `<img src="${echapper(p.image)}" alt="" loading="lazy">` : '<i class="bi bi-box-seam"></i>'}</div>
+                <div class="photo position-relative">${p.une ? '<span class="badge text-bg-warning position-absolute top-0 start-0 m-2">À la une</span>' : ''}${p.image ? `<img src="${echapper(p.image)}" alt="" loading="lazy">` : '<i class="bi bi-box-seam"></i>'}</div>
                 <div class="p-2 d-flex flex-column flex-grow-1">
                     <h3 class="h6 mb-1">${echapper(p.nom)}</h3>
                     <div class="fw-bold">${p.promo && p.promo < p.prix ? `<s class="text-doux fw-normal small">${gnf(p.prix)}</s> <span class="text-danger">${gnf(p.promo)}</span>` : gnf(p.prix)}

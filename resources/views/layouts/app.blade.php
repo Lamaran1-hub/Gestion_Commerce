@@ -99,6 +99,7 @@
                         {!! $lien('ventes.index', 'receipt', 'Historique des ventes', 'ventes.index') !!}
                         {!! $lien('credits.index', 'hourglass-split', 'Crédits clients', 'credits.*') !!}
                         {!! $lien('devis.index', 'file-earmark-text', 'Devis / proforma', 'devis.*', $nbCommandesEnLigne ?: null) !!}
+                        @if (fonction('vitrine') && $user->aPermission('parametres.gerer')) {!! $lien('campagnes.index', 'megaphone', 'Campagnes publicitaires', 'campagnes.*') !!} @endif
                         {!! $lien('livraisons.index', 'truck', 'Livraisons', 'livraisons.*', $nbLivraisons ?: null) !!}
                         {!! $lien('garanties.index', 'shield-check', 'Garanties', 'garanties.*') !!}
                         {!! $lien('cartes-cadeaux.index', 'gift', 'Cartes cadeaux', 'cartes-cadeaux.*') !!}
