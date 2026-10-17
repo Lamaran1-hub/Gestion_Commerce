@@ -14,11 +14,11 @@
                         <span class="montant">{{ $bilan['fond_declare'] ? '+ '.gnf($bilan['fond']) : 'non déclaré (0)' }}</span></div>
                     <hr>
                     <table class="table table-sm mb-0">
-                        <thead><tr><th>Mode</th><th class="text-end">Encaissé</th><th class="text-end d-none d-sm-table-cell">Remboursé</th><th class="text-end">Net</th></tr></thead>
+                        <thead><tr><th>Mode</th><th class="text-end d-none d-sm-table-cell">Encaissé</th><th class="text-end d-none d-sm-table-cell">Remboursé</th><th class="text-end">Net</th></tr></thead>
                         <tbody>
                         @forelse ($bilan['net'] as $mode => $net)
                             <tr class="{{ $mode === 'especes' ? 'fw-semibold' : '' }}"><td>{{ libelle_mode($mode) }}@if (in_array($mode, \App\Models\ClotureCaisse::HORS_ARGENT, true)) <span class="small text-doux">(pas de l'argent)</span>@endif</td>
-                                <td class="text-end montant">{{ gnf($bilan['encaisse'][$mode] ?? 0) }}</td>
+                                <td class="text-end montant d-none d-sm-table-cell">{{ gnf($bilan['encaisse'][$mode] ?? 0) }}</td>
                                 <td class="text-end montant text-doux d-none d-sm-table-cell">{{ ($bilan['rembourse'][$mode] ?? 0) ? '− '.gnf($bilan['rembourse'][$mode]) : '—' }}</td>
                                 <td class="text-end montant">{{ gnf($net) }}</td></tr>
                         @empty
@@ -26,11 +26,12 @@
                         @endforelse
                         </tbody>
                     </table>
-                    @if ($bilan['depenses_especes'] || $bilan['fournisseurs_payes_especes'] || $bilan['fournisseurs_rembourses_especes'] || $bilan['tresorerie_especes'])
+                    @if ($bilan['depenses_especes'] || $bilan['fournisseurs_payes_especes'] || $bilan['fournisseurs_rembourses_especes'] || $bilan['tresorerie_especes'] || $bilan['prelevements'])
                         <div class="mt-2 small">
                             @if ($bilan['depenses_especes'])<div class="d-flex justify-content-between"><span class="text-doux">Dépenses payées en espèces</span><span class="montant">− {{ gnf($bilan['depenses_especes']) }}</span></div>@endif
                             @if ($bilan['fournisseurs_payes_especes'])<div class="d-flex justify-content-between"><span class="text-doux">Fournisseurs payés en espèces</span><span class="montant">− {{ gnf($bilan['fournisseurs_payes_especes']) }}</span></div>@endif
                             @if ($bilan['fournisseurs_rembourses_especes'])<div class="d-flex justify-content-between"><span class="text-doux">Remboursés par les fournisseurs (retours)</span><span class="montant">+ {{ gnf($bilan['fournisseurs_rembourses_especes']) }}</span></div>@endif
+                            @if ($bilan['prelevements'])<div class="d-flex justify-content-between" id="prelevementsBilan"><span class="text-doux">Prélèvements remis au responsable</span><span class="montant">− {{ gnf($bilan['prelevements']) }}</span></div>@endif
                             @if ($bilan['tresorerie_especes'])<div class="d-flex justify-content-between"><span class="text-doux">Transferts de trésorerie (banque, mobile money, apports)</span><span class="montant">{{ $bilan['tresorerie_especes'] > 0 ? '+' : '−' }} {{ gnf(abs($bilan['tresorerie_especes'])) }}</span></div>@endif
                         </div>
                     @endif
@@ -41,6 +42,7 @@
                     <div class="small text-doux mt-2">Seules les espèces se comptent dans le tiroir ; les paiements mobiles et cartes sont vérifiés sur les relevés des opérateurs.</div>
                 </div>
             </div>
+            @include('caisse._prelevements')
         </div>
         <div class="col-lg-6">
             <form method="post" action="{{ route('clotures.store') }}" class="bloc" id="formCloture"

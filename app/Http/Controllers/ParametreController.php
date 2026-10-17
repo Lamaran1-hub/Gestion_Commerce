@@ -23,6 +23,9 @@ class ParametreController extends Controller
         if ($request->has('objectif_mensuel')) {
             $request->merge(['objectif_mensuel' => $request->filled('objectif_mensuel') ? montant_saisi($request->objectif_mensuel) : null]);
         }
+        if ($request->has('plafond_tiroir')) {
+            $request->merge(['plafond_tiroir' => $request->filled('plafond_tiroir') ? montant_saisi($request->plafond_tiroir) : null]);
+        }
         if ($request->has('plafond_credit_defaut')) {
             $request->merge(['plafond_credit_defaut' => $request->filled('plafond_credit_defaut') ? montant_saisi($request->plafond_credit_defaut) : null]);
         }
@@ -45,6 +48,7 @@ class ParametreController extends Controller
             'plafond_credit_defaut' => ['nullable', 'integer', 'min:0'],
             'delai_credit_jours' => ['nullable', 'integer', 'min:1', 'max:365'],
             'delai_annulation_heures' => ['nullable', 'integer', 'min:1', 'max:720'],
+            'plafond_tiroir' => ['nullable', 'integer', 'min:0', 'max:10000000000'],
             'delai_retour_jours' => ['nullable', 'integer', 'min:1', 'max:365'],
             'validite_devis_jours' => ['nullable', 'integer', 'min:1', 'max:180'],
             'methode_cout' => ['nullable', 'in:dernier,cmp'],
@@ -98,6 +102,9 @@ class ParametreController extends Controller
             unset($d['objectif_mensuel']);
         } elseif (($d['objectif_mensuel'] ?? null) === 0) {
             $d['objectif_mensuel'] = null;   // 0 = pas d'objectif
+        }
+        if (($d['plafond_tiroir'] ?? null) === 0) {
+            $d['plafond_tiroir'] = null;   // 0 = pas de plafond
         }
         $d['methode_cout'] = $d['methode_cout'] ?? 'dernier';
         if ($request->has('taux_devises')) {

@@ -13,7 +13,7 @@ class Boutique extends Model
 {
     protected $fillable = [
         'entreprise_id', 'derogations', 'nom', 'responsable_nom', 'responsable_telephone', 'secteur', 'notes_internes', 'slug', 'logo', 'telephone', 'email', 'adresse', 'ville', 'rccm', 'nif',
-        'tva_active', 'tva_taux', 'prix_ttc', 'remise_max_pct', 'vente_a_perte', 'plafond_credit_defaut', 'delai_credit_jours', 'delai_annulation_heures', 'delai_retour_jours', 'validite_devis_jours', 'couverture_stock_jours', 'alerte_peremption_jours', 'fidelite_taux', 'fidelite_minimum', 'vitrine_active', 'vitrine_stock_visible', 'vitrine_message', 'objectif_mensuel', 'cadeau_anniversaire', 'periode_verrouillee_jusquau', 'methode_cout', 'resume_quotidien', 'pied_facture', 'taux_devises', 'couleur', 'couleur_2', 'couleur_3', 'plan_id', 'abonnement_expire_le', 'statut',
+        'tva_active', 'tva_taux', 'prix_ttc', 'remise_max_pct', 'vente_a_perte', 'plafond_credit_defaut', 'delai_credit_jours', 'delai_annulation_heures', 'plafond_tiroir', 'delai_retour_jours', 'validite_devis_jours', 'couverture_stock_jours', 'alerte_peremption_jours', 'fidelite_taux', 'fidelite_minimum', 'vitrine_active', 'vitrine_stock_visible', 'vitrine_message', 'objectif_mensuel', 'cadeau_anniversaire', 'periode_verrouillee_jusquau', 'methode_cout', 'resume_quotidien', 'pied_facture', 'taux_devises', 'couleur', 'couleur_2', 'couleur_3', 'plan_id', 'abonnement_expire_le', 'statut',
     ];
 
     protected $casts = [
@@ -30,6 +30,7 @@ class Boutique extends Model
         'vitrine_stock_visible' => 'boolean',
         'fidelite_taux' => 'float',
         'fidelite_minimum' => 'integer',
+        'plafond_tiroir' => 'integer',
     ];
 
     protected static function booted(): void

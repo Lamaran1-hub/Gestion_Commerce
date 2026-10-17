@@ -255,6 +255,19 @@ return [
             ],
             'lien' => 'clotures.index', 'permission' => 'ventes.voir'],
 
+        'prelevement' => ['rubrique' => 'caisse', 'titre' => 'Retirer l\'argent du tiroir en journée (prélèvement)',
+            'mots' => 'prélèvement retrait coffre surplus tiroir plein plafond banque vol sécurité espèces responsable',
+            'resume' => 'Quand le tiroir est trop rempli, le surplus est remis au responsable ; il sort des espèces attendues le soir.',
+            'etapes' => [
+                'Paramètres → Règles de gestion → « Plafond d\'espèces dans le tiroir » (ex. 5 000 000 GNF). Vide = pas de plafond.',
+                'Dès que les espèces attendues dépassent ce plafond, la caisse affiche un bandeau « Faire un prélèvement » avec le surplus.',
+                'Clôtures de caisse → Nouvelle clôture (ou le bandeau) → bloc « Prélèvements » : saisissez le montant retiré et une note (« mis au coffre »).',
+                'Le responsable qui prend l\'argent choisit son nom et tape son code d\'accord. Un responsable qui tient lui-même la caisse n\'a pas besoin de code.',
+                'Le prélèvement est retiré des espèces attendues : le soir, on compte seulement ce qui reste dans le tiroir. Il figure sur le rapport Z et dans le journal.',
+                'Une erreur ? Le responsable annule le prélèvement (croix rouge) tant que la caisse du jour n\'est pas clôturée.',
+            ],
+            'lien' => 'clotures.create', 'permission' => 'ventes.creer'],
+
         'accord-responsable' => ['rubrique' => 'caisse', 'titre' => 'Accorder une remise ou une annulation avec le code du responsable',
             'mots' => 'remise maximum accord responsable gérant code pin autoriser rabais réduction vendeur annuler annulation délai',
             'resume' => 'Une remise au-delà du maximum, ou l\'annulation d\'une vente par un vendeur, passe si un responsable choisit son nom et tape son code.',

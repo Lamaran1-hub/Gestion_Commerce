@@ -24,7 +24,7 @@ class Reseau
 {
     /** Réglages repris de la boutique d'origine pour un nouveau point de vente. */
     private const REGLAGES = ['email', 'rccm', 'nif', 'secteur', 'responsable_nom', 'responsable_telephone', 'tva_active', 'tva_taux', 'prix_ttc',
-        'remise_max_pct', 'vente_a_perte', 'plafond_credit_defaut', 'delai_credit_jours', 'delai_annulation_heures', 'delai_retour_jours',
+        'remise_max_pct', 'vente_a_perte', 'plafond_credit_defaut', 'delai_credit_jours', 'delai_annulation_heures', 'plafond_tiroir', 'delai_retour_jours',
         'validite_devis_jours', 'couverture_stock_jours', 'alerte_peremption_jours', 'fidelite_taux', 'fidelite_minimum', 'methode_cout',
         'resume_quotidien', 'pied_facture', 'couleur', 'couleur_2', 'couleur_3', 'derogations'];
 

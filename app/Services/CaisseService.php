@@ -6,6 +6,7 @@ use App\Exceptions\OperationRefusee;
 use App\Models\ClotureCaisse;
 use App\Models\Depense;
 use App\Models\FondCaisse;
+use App\Models\PrelevementCaisse;
 use App\Models\Acompte;
 use App\Models\PaiementFournisseur;
 use App\Models\JournalActivite;
@@ -23,7 +24,8 @@ use Illuminate\Support\Facades\DB;
  * - après clôture, ce caissier ne peut plus vendre ni encaisser ce jour-là (le rapport Z reste juste) ;
  *   seul l'administrateur de la boutique peut rouvrir la caisse ;
  * - espèces théoriques = espèces encaissées − remboursements − dépenses et règlements fournisseurs payés en espèces
- *   ± transferts de trésorerie touchant la caisse (versement à la banque, dépôt mobile money, apport) ;
+ *   ± transferts de trésorerie touchant la caisse (versement à la banque, dépôt mobile money, apport)
+ *   − prélèvements remis au responsable en cours de journée ;
  * - tout écart entre espèces comptées et théoriques doit être justifié.
  */
 class CaisseService
@@ -82,6 +84,67 @@ class CaisseService
             .($veille !== null && $veille !== $montant ? ' — laissé la veille : '.gnf($veille) : ''));
 
         return $fond;
+    }
+
+    /** Prélèvements du jour d'un caissier, du plus récent au plus ancien. */
+    public function prelevements(User $caissier, ?Carbon $jour = null)
+    {
+        return PrelevementCaisse::with('responsable')->where('user_id', $caissier->id)
+            ->whereDate('jour', ($jour ?? now())->toDateString())->latest('id')->get();
+    }
+
+    /**
+     * Prélèvement : le caissier remet une partie des espèces du tiroir au responsable (coffre, banque).
+     * Le responsable le confirme avec son code (ou le fait lui-même sur sa propre caisse) ; on ne prélève pas plus
+     * que les espèces attendues dans le tiroir.
+     */
+    public function prelever(User $caissier, int $montant, ?string $note, ?User $responsable): PrelevementCaisse
+    {
+        $responsable ??= AccordResponsable::estResponsable($caissier) ? $caissier : null;
+        if (! $responsable) {
+            throw new OperationRefusee("Le responsable qui prend l'argent doit confirmer le prélèvement avec son code.");
+        }
+        if ($montant <= 0) {
+            throw new OperationRefusee('Indiquez le montant prélevé.');
+        }
+
+        return DB::transaction(function () use ($caissier, $montant, $note, $responsable) {
+            $this->verifierOuverte($caissier);
+            $attendu = $this->bilan($caissier, now())['especes_theoriques'];
+            if ($montant > $attendu) {
+                throw new OperationRefusee('Le tiroir ne doit contenir que '.gnf(max(0, $attendu)).' : impossible de prélever '.gnf($montant).'.');
+            }
+            $p = PrelevementCaisse::create(['user_id' => $caissier->id, 'jour' => now()->toDateString(), 'montant' => $montant,
+                'recu_par' => $responsable->id, 'note' => $note ? trim($note) : null]);
+            JournalActivite::noter('caisse', 'Prélèvement de '.gnf($montant).' dans la caisse de '.$caissier->nomComplet()
+                .', remis à '.$responsable->nomComplet().($p->note ? " ({$p->note})" : ''));
+
+            return $p;
+        });
+    }
+
+    /** Un prélèvement saisi par erreur : le responsable l'annule tant que la caisse du jour est ouverte. */
+    public function annulerPrelevement(PrelevementCaisse $p, User $auteur): void
+    {
+        if (! AccordResponsable::estResponsable($auteur)) {
+            throw new OperationRefusee('Seul un responsable peut annuler un prélèvement.');
+        }
+        if (! $p->jour->isToday() || $this->estCloturee($p->caissier)) {
+            throw new OperationRefusee('Ce prélèvement figure sur un rapport Z : il ne peut plus être annulé.');
+        }
+        $p->delete();
+        JournalActivite::noter('caisse', 'Prélèvement de '.gnf($p->montant).' annulé (caisse de '.$p->caissier?->nomComplet().') par '.$auteur->nomComplet());
+    }
+
+    /** Espèces attendues au-delà du plafond du tiroir fixé par la boutique (0 si pas de plafond ou sous le plafond). */
+    public function depassementTiroir(User $caissier): int
+    {
+        $plafond = (int) boutique()?->plafond_tiroir;
+        if (! $plafond || $this->estCloturee($caissier)) {
+            return 0;
+        }
+
+        return max(0, $this->bilan($caissier, now())['especes_theoriques'] - $plafond);
     }
 
     public function bilan(User $caissier, Carbon $jour): array
@@ -147,6 +210,7 @@ class CaisseService
             ->mapWithKeys(fn ($d) => [$d->devise => ['attendu' => round((float) $d->recu, 2), 'contre_valeur' => (int) $d->contre]])->all();
         $contreValeur = array_sum(array_column($devises, 'contre_valeur'));
         $fond = (int) $this->fond($caissier, $jour)?->montant;
+        $prelevements = (int) PrelevementCaisse::where('user_id', $caissier->id)->whereDate('jour', $jour->toDateString())->sum('montant');
 
         return [
             'nb_ventes' => (clone $ventes)->count(),
@@ -164,7 +228,8 @@ class CaisseService
             'devises' => $devises,
             'fond' => $fond,
             'fond_declare' => $this->fond($caissier, $jour) !== null,
-            'especes_theoriques' => $fond + ($net['especes'] ?? 0) - $contreValeur - $depenses - $fournisseurs + $tresorerie,
+            'prelevements' => $prelevements,
+            'especes_theoriques' => $fond + ($net['especes'] ?? 0) - $contreValeur - $depenses - $fournisseurs + $tresorerie - $prelevements,
         ];
     }
 

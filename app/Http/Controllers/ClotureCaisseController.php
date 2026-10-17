@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ClotureCaisse;
+use App\Models\PrelevementCaisse;
 use App\Models\User;
 use App\Services\CaisseService;
 use Illuminate\Http\Request;
@@ -79,6 +80,26 @@ class ClotureCaisseController extends Controller
         $fond = $this->caisse->declarerFond($request->user(), $d['montant'], $request->user());
 
         return back()->with('succes', 'Fond de caisse : '.gnf($fond->montant).'. Il sera compté dans les espèces attendues à la clôture.');
+    }
+
+    /** Prélèvement en cours de journée : le surplus du tiroir est remis au responsable, qui confirme avec son code. */
+    public function prelever(Request $request)
+    {
+        $request->merge(['montant' => montant_saisi($request->montant)]);
+        $d = $request->validate([
+            'montant' => ['required', 'integer', 'min:1', 'max:10000000000'],
+            'note' => ['nullable', 'string', 'max:200'],
+        ], ['montant.required' => 'Indiquez le montant retiré du tiroir.', 'montant.min' => 'Indiquez le montant retiré du tiroir.']);
+        $p = $this->caisse->prelever($request->user(), $d['montant'], $d['note'] ?? null, accord_responsable($request));
+
+        return back()->with('succes', 'Prélèvement de '.gnf($p->montant).' remis à '.$p->responsable?->nomComplet().' : il est retiré des espèces attendues à la clôture.');
+    }
+
+    public function annulerPrelevement(Request $request, PrelevementCaisse $prelevement)
+    {
+        $this->caisse->annulerPrelevement($prelevement, $request->user());
+
+        return back()->with('succes', 'Prélèvement de '.gnf($prelevement->montant).' annulé.');
     }
 
     public function show(Request $request, ClotureCaisse $cloture)

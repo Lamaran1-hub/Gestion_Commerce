@@ -40,6 +40,12 @@
             </div>
         </form>
     @endif
+    @if (! $proforma && ($surplus = $caisseSvc->depassementTiroir(auth()->user())) > 0)
+        {{-- Plafond du tiroir dépassé : moins d'argent exposé, le surplus part chez le responsable --}}
+        <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" id="alertePlafondCaisse"><i class="bi bi-safe fs-5"></i>
+            <div class="flex-grow-1">Le tiroir dépasse le plafond de <strong>{{ gnf($surplus) }}</strong> : remettez ce surplus au responsable.</div>
+            <a href="{{ route('clotures.create') }}#prelevement" class="btn btn-sm btn-warning">Faire un prélèvement</a></div>
+    @endif
     <div class="caisse-grille">
         <section class="bloc">
             <div class="bloc-entete flex-wrap">

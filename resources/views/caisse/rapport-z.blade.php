@@ -39,6 +39,7 @@
                 <div class="small text-danger" id="fondDifferent"><i class="bi bi-exclamation-triangle"></i> Différent de ce qui a été laissé dans le tiroir la veille : {{ gnf($laisseVeille) }}</div>
             @endif
         @endif
+        @if ($c->prelevements)<div class="d-flex justify-content-between" id="prelevementsZ"><span>Prélèvements remis au responsable en cours de journée</span><span class="montant">− {{ gnf($c->prelevements) }}</span></div>@endif
         @if ($c->sorties_especes)<div class="d-flex justify-content-between"><span>{{ $c->sorties_especes > 0 ? 'Sorties' : 'Entrées' }} d'espèces hors ventes (dépenses, fournisseurs, transferts)</span><span class="montant">{{ $c->sorties_especes > 0 ? '−' : '+' }} {{ gnf(abs($c->sorties_especes)) }}</span></div>@endif
         <div class="d-flex justify-content-between"><span>Espèces attendues</span><span class="montant">{{ gnf($c->especes_theoriques) }}</span></div>
         <div class="d-flex justify-content-between"><span>Espèces comptées</span><span class="montant">{{ gnf($c->especes_comptees) }}</span></div>

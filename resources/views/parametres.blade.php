@@ -157,6 +157,9 @@
                     <div class="col-sm-6"><label class="form-label" for="delai_annulation_heures">Annulation d'une vente possible pendant (heures)</label>
                         <input type="number" min="1" max="720" name="delai_annulation_heures" id="delai_annulation_heures" value="{{ old('delai_annulation_heures', $boutique->delai_annulation_heures) }}" class="form-control">
                         <div class="form-text">Ensuite, seul l'administrateur peut annuler.</div></div>
+                    <div class="col-sm-6"><label class="form-label" for="plafond_tiroir">Plafond d'espèces dans le tiroir (GNF)</label>
+                        <input name="plafond_tiroir" id="plafond_tiroir" data-montant inputmode="numeric" value="{{ old('plafond_tiroir', $boutique->plafond_tiroir) }}" class="form-control text-end" placeholder="Ex. : 5 000 000">
+                        <div class="form-text">Au-delà, la caisse demande un prélèvement : le surplus est remis au responsable (coffre, banque).</div></div>
                     <div class="col-sm-6"><label class="form-label" for="delai_retour_jours">Retour de marchandise accepté pendant (jours)</label>
                         <input type="number" min="1" max="365" name="delai_retour_jours" id="delai_retour_jours" value="{{ old('delai_retour_jours', $boutique->delai_retour_jours) }}" class="form-control">
                         <div class="form-text">Ensuite, seul l'administrateur peut accepter un retour.</div></div>

@@ -20,7 +20,7 @@ class ClotureCaisse extends Model
 
     protected $casts = [
         'jour' => 'date', 'encaissements' => 'array', 'nb_ventes' => 'integer', 'total_ventes' => 'integer',
-        'especes_theoriques' => 'integer', 'especes_comptees' => 'integer', 'ecart' => 'integer', 'sorties_especes' => 'integer', 'fond_caisse' => 'integer', 'laisse_en_caisse' => 'integer',
+        'especes_theoriques' => 'integer', 'especes_comptees' => 'integer', 'ecart' => 'integer', 'sorties_especes' => 'integer', 'fond_caisse' => 'integer', 'prelevements' => 'integer', 'laisse_en_caisse' => 'integer',
         'billetage' => 'array', 'devises' => 'array',
     ];
 

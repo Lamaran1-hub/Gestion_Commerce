@@ -161,6 +161,8 @@ Route::middleware(['auth', 'boutique'])->group(function () {
         Route::get('/caisse/cloture', [ClotureCaisseController::class, 'create'])->name('clotures.create');
         Route::post('/caisse/cloture', [ClotureCaisseController::class, 'store'])->name('clotures.store');
         Route::post('/caisse/fond', [ClotureCaisseController::class, 'fond'])->name('clotures.fond');
+        Route::post('/caisse/prelevements', [ClotureCaisseController::class, 'prelever'])->name('clotures.prelever');
+        Route::delete('/caisse/prelevements/{prelevement}', [ClotureCaisseController::class, 'annulerPrelevement'])->name('clotures.prelevement.annuler');
     });
     Route::middleware('can:ventes.voir')->group(function () {
         Route::get('/clotures', [ClotureCaisseController::class, 'index'])->name('clotures.index');
