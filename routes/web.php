@@ -125,6 +125,9 @@ Route::middleware(['auth', 'boutique'])->group(function () {
         Route::get('/caisse/carte-cadeau', [\App\Http\Controllers\CarteCadeauController::class, 'verifier'])->middleware('throttle:30,1')->name('cartes-cadeaux.verifier');
         Route::post('/cartes-cadeaux', [\App\Http\Controllers\CarteCadeauController::class, 'store'])->name('cartes-cadeaux.store');
         Route::delete('/caisse/attente/{attente}', [VenteEnAttenteController::class, 'destroy'])->name('ventes.attente.destroy');
+        Route::post('/ventes/{vente}/consignes', [\App\Http\Controllers\ConsigneController::class, 'vente'])->name('consignes.vente');
+        Route::post('/consignes/retour', [\App\Http\Controllers\ConsigneController::class, 'retour'])->name('consignes.retour');
+        Route::post('/consignes/garde', [\App\Http\Controllers\ConsigneController::class, 'garde'])->name('consignes.garde');
     });
     Route::middleware('can:ventes.voir')->group(function () {
         Route::get('/ventes', [VenteController::class, 'index'])->name('ventes.index');
@@ -137,6 +140,7 @@ Route::middleware(['auth', 'boutique'])->group(function () {
         Route::get('/ventes/{vente}/bon-livraison', [\App\Http\Controllers\LivraisonController::class, 'bon'])->name('livraisons.bon');
         Route::get('/retours/{retour}/bon-avoir', [\App\Http\Controllers\AvoirController::class, 'bonRetour'])->name('retours.bon-avoir');
         Route::get('/cartes-cadeaux', [\App\Http\Controllers\CarteCadeauController::class, 'index'])->name('cartes-cadeaux.index');
+        Route::get('/consignes', [\App\Http\Controllers\ConsigneController::class, 'index'])->name('consignes.index');
         Route::get('/cartes-cadeaux/{carte}', [\App\Http\Controllers\CarteCadeauController::class, 'show'])->whereNumber('carte')->name('cartes-cadeaux.show');
         Route::get('/cartes-cadeaux/{carte}/imprimer', [\App\Http\Controllers\CarteCadeauController::class, 'imprimer'])->whereNumber('carte')->name('cartes-cadeaux.imprimer');
     });
@@ -190,6 +194,8 @@ Route::middleware(['auth', 'boutique'])->group(function () {
     });
     Route::middleware('can:produits.gerer')->group(function () {
         Route::get('/produits/nouveau', [ProduitController::class, 'create'])->name('produits.create');
+        Route::post('/emballages', [\App\Http\Controllers\ConsigneController::class, 'storeEmballage'])->name('emballages.store');
+        Route::put('/emballages/{emballage}', [\App\Http\Controllers\ConsigneController::class, 'updateEmballage'])->name('emballages.update');
         Route::patch('/produits/{produit}/prix-vente', [ProduitController::class, 'prixVente'])->name('produits.prix-vente');
         Route::get('/produits/import', [ImportProduitController::class, 'create'])->middleware('fonction:import_catalogue')->name('produits.import');
         Route::get('/produits/import/modele', [ImportProduitController::class, 'modele'])->middleware('fonction:import_catalogue')->name('produits.import.modele');

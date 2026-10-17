@@ -201,6 +201,7 @@ class ProduitController extends Controller
             'prix_conditionnement' => ['nullable', 'integer', 'min:1'],
             'seuil_alerte' => ['nullable', 'numeric', 'min:0'],
             'garantie_mois' => ['nullable', 'integer', 'min:1', 'max:120'],
+            'emballage_id' => ['nullable', Rule::exists('emballages', 'id')->where('boutique_id', boutique()->id)],
             'stock_initial' => ['nullable', 'numeric', 'min:0'],
             'image' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
         ]);
@@ -288,6 +289,7 @@ class ProduitController extends Controller
             'composables' => Produit::stockables()->where('suivi_serie', false)->when($produit->exists, fn ($q) => $q->whereKeyNot($produit->id))
                 ->orderBy('designation')->get(['id', 'designation', 'unite', 'prix_achat', 'stock']),
             'composition' => $produit->exists ? $produit->composants()->get(['composant_id', 'quantite']) : collect(),
+            'emballages' => \App\Models\Emballage::where('actif', true)->orWhere('id', $produit->emballage_id)->orderBy('nom')->get(),
         ];
     }
 

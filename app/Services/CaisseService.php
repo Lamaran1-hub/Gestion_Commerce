@@ -212,6 +212,18 @@ class CaisseService
             }
         }
 
+        // Consignes d'emballages encaissées (entrées) et rendues au retour des vides (sorties), au moyen de paiement réel
+        foreach (\App\Models\MouvementEmballage::where('user_id', $caissier->id)->whereNotNull('mode')->whereBetween('date_mouvement', [$debut, $fin])
+            ->selectRaw('mode, SUM(CASE WHEN montant > 0 THEN montant ELSE 0 END) as verse, SUM(CASE WHEN montant < 0 THEN -montant ELSE 0 END) as rendu')
+            ->groupBy('mode')->get() as $m) {
+            if ($m->verse) {
+                $encaisse[$m->mode] = ($encaisse[$m->mode] ?? 0) + (int) $m->verse;
+            }
+            if ($m->rendu) {
+                $rembourse[$m->mode] = ($rembourse[$m->mode] ?? 0) + (int) $m->rendu;
+            }
+        }
+
         $net = [];
         foreach (array_unique(array_merge(array_keys($encaisse), array_keys($rembourse))) as $mode) {
             $net[$mode] = ($encaisse[$mode] ?? 0) - ($rembourse[$mode] ?? 0);

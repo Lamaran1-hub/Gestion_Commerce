@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\DB;
 class FusionClients
 {
     /** Tables qui désignent un client. */
-    private const TABLES = ['ventes', 'paiements', 'devis', 'points_fidelite', 'ventes_en_attente', 'avoirs', 'cartes_cadeaux'];
+    private const TABLES = ['ventes', 'paiements', 'devis', 'points_fidelite', 'ventes_en_attente', 'avoirs', 'cartes_cadeaux', 'mouvements_emballage'];
 
     private const COORDONNEES = ['prenom', 'telephone', 'email', 'adresse', 'quartier', 'commune', 'ville', 'date_naissance', 'plafond_credit'];
 

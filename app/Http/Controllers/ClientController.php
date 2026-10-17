@@ -212,6 +212,7 @@ class ClientController extends Controller
             'du' => $client->soldeDu(),
             'totalAchats' => (int) $client->ventes()->validees()->sum('total_ttc'),
             'dernierAchat' => $client->ventes()->validees()->max('date_vente'),
+            'emballages' => app(\App\Services\Consignes::class)->chezLesClients($client),
             'avoirs' => \App\Models\Avoir::where('client_id', $client->id)->with(['vente', 'retour'])->latest('id')->limit(10)->get(),
             'prixNegocies' => \App\Models\PrixClient::where('client_id', $client->id)->with('produit')->get()->sortBy(fn ($p) => $p->produit?->designation)->values(),
             // Produits proposés pour un nouveau prix convenu (seulement pour qui peut accorder des remises)

@@ -101,6 +101,12 @@
                 <div class="col-md-4"><label class="form-label" for="garantie_mois">Garantie (mois)</label>
                     <input type="number" min="1" max="120" name="garantie_mois" id="garantie_mois" value="{{ old('garantie_mois', $produit->garantie_mois) }}" class="form-control" placeholder="Aucune">
                     <div class="form-text">Imprimée sur le reçu et la facture, avec la date de fin.</div></div>
+                <div class="col-md-4 hors-kit {{ $estKit ? 'd-none' : '' }}"><label class="form-label" for="emballage_id">Emballage consigné</label>
+                    <select name="emballage_id" id="emballage_id" class="form-select">
+                        <option value="">Aucun</option>
+                        @foreach ($emballages as $e)<option value="{{ $e->id }}" @selected(old('emballage_id', $produit->emballage_id) == $e->id)>{{ $e->nom }} — consigne {{ gnf($e->consigne) }}</option>@endforeach
+                    </select>
+                    <div class="form-text">Chaque {{ $produit->unite ?: 'unité' }} vendue part dans cet emballage : échange de vides, consigne ou prêt.@can('produits.gerer') <a href="{{ route('consignes.index') }}#emballages">Types d'emballage</a>@endcan</div></div>
                 <div class="col-md-8 d-flex align-items-center hors-kit {{ $estKit ? 'd-none' : '' }}"><div class="form-check form-switch">
                     <input type="hidden" name="suivi_serie" value="0">
                     <input type="checkbox" name="suivi_serie" value="1" id="suivi_serie" class="form-check-input" @checked(old('suivi_serie', $produit->suivi_serie))>

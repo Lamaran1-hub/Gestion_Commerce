@@ -90,6 +90,7 @@ class Tresorerie
             ->sum('paiements.montant');
         $total += (int) $entre($this->filtrerModes(\App\Models\Acompte::query(), $compte), 'date_versement')->sum('montant');
         $total += (int) $entre($this->filtrerModes(\App\Models\MouvementCarteCadeau::whereNotNull('mode'), $compte), 'date_mouvement')->sum('montant');
+        $total += (int) $entre($this->filtrerModes(\App\Models\MouvementEmballage::whereNotNull('mode'), $compte), 'date_mouvement')->sum('montant');
         $total -= (int) $entre($this->filtrerModes(Depense::query(), $compte), 'created_at')->sum('montant');
         $total -= (int) $entre($this->filtrerModes(PaiementFournisseur::query(), $compte), 'date_paiement')->sum('montant');   // remboursement : négatif
         // Opérations de trésorerie : entrées sur le compte de destination, sorties (avec frais) du compte source
@@ -124,6 +125,10 @@ class Tresorerie
         $cartes = $entre($this->filtrerModes(\App\Models\MouvementCarteCadeau::with('carte:id,code')->whereNotNull('mode'), $compte), 'date_mouvement')->get()
             ->map(fn ($m) => ['date' => $m->date_mouvement, 'libelle' => ($m->montant < 0 ? 'Carte cadeau remboursée ' : 'Carte cadeau vendue ').$m->carte?->codeMasque(),
                 'entree' => max(0, $m->montant), 'sortie' => max(0, -$m->montant)]);
+        // Consignes d'emballages : encaissées à la sortie de l'emballage, rendues au retour des vides
+        $consignes = $entre($this->filtrerModes(\App\Models\MouvementEmballage::with('emballage:id,nom')->whereNotNull('mode'), $compte), 'date_mouvement')->get()
+            ->map(fn ($m) => ['date' => $m->date_mouvement, 'libelle' => ($m->montant < 0 ? 'Consigne rendue : ' : 'Consigne encaissée : ').abs($m->quantite).' '.$m->emballage?->nom,
+                'entree' => max(0, $m->montant), 'sortie' => max(0, -$m->montant)]);
         $depenses = $entre($this->filtrerModes(Depense::query(), $compte), 'created_at')->get()
             ->map(fn (Depense $d) => ['date' => $d->created_at, 'libelle' => 'Dépense : '.$d->motif, 'entree' => 0, 'sortie' => $d->montant]);
         $fournisseurs = $entre($this->filtrerModes(PaiementFournisseur::with('fournisseur:id,nom'), $compte), 'date_paiement')->get()
@@ -140,7 +145,7 @@ class Tresorerie
                 'entree' => $o->compte_destination === $compte ? $o->montant : 0,
                 'sortie' => $o->compte_source === $compte ? $o->montant + $o->frais : 0]);
 
-        return $paiements->concat($annulations)->concat($acomptes)->concat($cartes)->concat($depenses)->concat($fournisseurs)->concat($operations)
+        return $paiements->concat($annulations)->concat($acomptes)->concat($cartes)->concat($consignes)->concat($depenses)->concat($fournisseurs)->concat($operations)
             ->sortBy(fn ($l) => $l['date']->timestamp)->values();
     }
 

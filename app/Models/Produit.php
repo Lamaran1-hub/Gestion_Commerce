@@ -55,7 +55,7 @@ class Produit extends Model
     // « stock » n'est volontairement pas modifiable en masse : il passe par StockService
     protected $fillable = [
         'categorie_id', 'fournisseur_id', 'designation', 'code_barre', 'unite', 'conditionnement', 'qte_conditionnement', 'prix_conditionnement',
-        'prix_achat', 'prix_vente', 'taux_tva', 'prix_gros', 'quantite_gros', 'seuil_alerte', 'image', 'actif', 'en_vitrine', 'garantie_mois', 'suivi_serie', 'est_kit',
+        'prix_achat', 'prix_vente', 'taux_tva', 'prix_gros', 'quantite_gros', 'seuil_alerte', 'image', 'actif', 'en_vitrine', 'garantie_mois', 'suivi_serie', 'est_kit', 'emballage_id',
     ];
 
     protected $casts = [
@@ -103,6 +103,12 @@ class Produit extends Model
     public function libelleConditionnement(): string
     {
         return $this->conditionnement.' de '.qte($this->qte_conditionnement).' '.$this->unite;
+    }
+
+    /** Emballage consigné dans lequel part chaque unité (casier, bouteille, bouteille de gaz…). */
+    public function emballage(): BelongsTo
+    {
+        return $this->belongsTo(Emballage::class);
     }
 
     public function categorie(): BelongsTo

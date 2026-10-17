@@ -300,6 +300,7 @@ class VenteService
             app(Avoirs::class)->annulerVente($v);
             app(Acomptes::class)->annulerVente($v);
             app(CartesCadeaux::class)->annulerVente($v);
+            app(Consignes::class)->annulerVente($v);
             app(Echanges::class)->annulerVente($v);
             app(Registre::class)->inscrire($v->boutique_id, 'annulation', $v->id,
                 ['vente_id' => $v->id, 'numero' => $v->numero, 'motif' => $motif, 'date' => now()->format('Y-m-d H:i:s'), 'user_id' => auth()->id()]

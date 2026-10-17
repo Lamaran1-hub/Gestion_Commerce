@@ -102,6 +102,7 @@
                         {!! $lien('livraisons.index', 'truck', 'Livraisons', 'livraisons.*', $nbLivraisons ?: null) !!}
                         {!! $lien('garanties.index', 'shield-check', 'Garanties', 'garanties.*') !!}
                         {!! $lien('cartes-cadeaux.index', 'gift', 'Cartes cadeaux', 'cartes-cadeaux.*') !!}
+                        {!! $lien('consignes.index', 'recycle', 'Consignes (emballages)', 'consignes.*') !!}
                         {!! $lien('clotures.index', 'lock', 'Clôtures de caisse', 'clotures.*') !!}
                     @endcan
                     @can('tresorerie.gerer') {!! $lien('pointage.index', 'phone-vibrate', 'Pointage mobile money', 'pointage.*') !!} @endcan

@@ -57,6 +57,7 @@ return [
         'avoirs_clients' => '4191',  // avoirs dus aux clients (retours rendus en bon d'achat)
         'acomptes_clients' => '4191', // avances et acomptes reçus des clients sur commandes
         'cartes_cadeaux' => '4191',   // cartes cadeaux vendues, pas encore dépensées
+        'consignes' => '4194',        // consignes d'emballages reçues des clients, à rendre au retour des vides
         'tresorerie' => [
             'especes' => '571', 'autre' => '571',
             'orange_money' => '552', 'mtn_momo' => '552', 'paycard' => '552', 'kulu' => '552', 'soutra_money' => '552',

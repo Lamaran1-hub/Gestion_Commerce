@@ -109,6 +109,21 @@
                     </div>
                 </div>
             @endif
+            @if ($emballages->isNotEmpty())
+                @php
+                    $typesEmballage = \App\Models\Emballage::whereIn('id', $emballages->pluck('emballage_id'))->pluck('nom', 'id');
+                @endphp
+                <div class="bloc mt-3" id="emballagesClient">
+                    <div class="bloc-entete"><h2 class="mb-0"><i class="bi bi-recycle me-1"></i>Emballages à rendre</h2><a href="{{ route('consignes.index', ['client' => $client->id]) }}#formRetour" class="small">Vides rapportés</a></div>
+                    <div class="bloc-corps">
+                        @foreach ($emballages as $r)
+                            <div class="d-flex justify-content-between gap-2 py-2 border-bottom small"><div><strong>{{ $r->chez_client }} {{ $typesEmballage[$r->emballage_id] ?? '' }}</strong>
+                                @if ($r->pretes)<div class="text-warning-emphasis">dont {{ $r->pretes }} prêté(s) sans consigne</div>@endif</div>
+                                <span class="text-nowrap">consigne versée <strong class="montant">{{ gnf($r->depot) }}</strong></span></div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
             @if ($prixNegocies->isNotEmpty() || $produitsPrix->isNotEmpty())
                 {{-- Prix convenus avec ce client : appliqués d'office à la caisse dès qu'il est sélectionné --}}
                 <div class="bloc mt-3" id="prixNegocies">

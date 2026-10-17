@@ -344,6 +344,17 @@ class RapportController extends Controller
                 ? [$ecrire($d, 'TR', $piece, $tresorerie($mc->mode), $libelle, $m, 0), $ecrire($d, 'TR', $piece, $avances, $libelle, 0, $m)]
                 : [$ecrire($d, 'TR', $piece, $avances, $libelle, $m, 0), $ecrire($d, 'TR', $piece, $tresorerie($mc->mode), $libelle, 0, $m)];
         }
+        // Consignes d'emballages encaissées (et rendues) : trésorerie ↔ clients, emballages consignés
+        foreach (\App\Models\MouvementEmballage::with('emballage:id,nom')->whereNotNull('mode')->where('montant', '!=', 0)->whereBetween('date_mouvement', [$du, $au])->orderBy('date_mouvement')->get() as $me) {
+            $d = $me->date_mouvement->format('d/m/Y');
+            $piece = 'CE'.$me->id;
+            $libelle = ($me->montant < 0 ? 'Consigne rendue ' : 'Consigne encaissée ').abs($me->quantite).' '.$me->emballage?->nom.' ('.libelle_mode($me->mode).')';
+            $m = abs((int) $me->montant);
+            $consignes = $c['consignes'] ?? '4194';
+            $me->montant >= 0
+                ? [$ecrire($d, 'TR', $piece, $tresorerie($me->mode), $libelle, $m, 0), $ecrire($d, 'TR', $piece, $consignes, $libelle, 0, $m)]
+                : [$ecrire($d, 'TR', $piece, $consignes, $libelle, $m, 0), $ecrire($d, 'TR', $piece, $tresorerie($me->mode), $libelle, 0, $m)];
+        }
         // Avoir fournisseur : aucun argent ne bouge, le compte fournisseur a déjà été soldé par l'écriture du retour
         foreach (\App\Models\PaiementFournisseur::with('fournisseur')->where('mode', '!=', \App\Models\PaiementFournisseur::MODE_AVOIR)
             ->whereBetween('date_paiement', [$du, $au])->orderBy('date_paiement')->get() as $pf) {

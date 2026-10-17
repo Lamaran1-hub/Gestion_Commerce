@@ -62,6 +62,7 @@
             </div>
             @if ($vente->note)<div class="bloc bloc-corps mt-3"><strong>Note :</strong> {{ $vente->note }}</div>@endif
             @include('partials.series-vente')
+            @include('partials.consignes-vente')
 
             @if ($vente->retours->isNotEmpty())
                 <div class="bloc mt-3">
