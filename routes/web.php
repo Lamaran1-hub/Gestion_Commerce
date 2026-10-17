@@ -80,6 +80,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/profil/rappel-mot-de-passe', [ProfilController::class, 'reporterRappel'])->name('profil.rappel-plus-tard');
     Route::post('/notifications/lues', [ProfilController::class, 'notificationsLues'])->name('notifications.lues');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/recherche', \App\Http\Controllers\RechercheController::class)->middleware('throttle:120,1')->name('recherche');
     Route::get('/notifications/{id}', [NotificationController::class, 'ouvrir'])->name('notifications.ouvrir');
 });
 

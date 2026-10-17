@@ -193,12 +193,18 @@
         @endif
         <header class="haut">
             <button class="btn btn-light d-lg-none" data-ouvrir-menu aria-label="Ouvrir le menu"><i class="bi bi-list"></i></button>
-            <div class="fw-semibold text-truncate">@yield('titre')</div>
+            {{-- Téléphone : masqué quand la page a déjà son titre (h1), pour laisser la place aux boutons --}}
+            <div class="fw-semibold text-truncate titre-haut">@yield('titre')</div>
+            @if (! $estAdmin && $b)
+                {{-- Recherche globale : produits, clients, ventes, devis, fournisseurs, numéros de série et pages du menu --}}
+                <button type="button" class="btn btn-light ouvrir-recherche ms-auto" data-ouvrir-recherche aria-label="Rechercher (Ctrl+K)" title="Rechercher (Ctrl+K)">
+                    <i class="bi bi-search"></i><span class="d-none d-md-inline ms-2 text-doux">Rechercher…</span><kbd class="d-none d-xl-inline ms-3">Ctrl K</kbd></button>
+            @endif
             @php($nbNotif = $nbAnnonces + $nbReponses + $nbDemandes + $nbNotifs)
             {{-- Pointage de l'employé : arrivée / départ en un clic --}}
             @if (! $estAdmin && $b && fonction('equipe'))
                 @php($pointageOuvert = \App\Models\Pointage::where('user_id', $user->id)->whereNull('depart')->latest('arrivee')->first())
-                <form method="post" action="{{ route('equipe.pointer') }}" class="ms-auto" data-sans-confirmation>@csrf
+                <form method="post" action="{{ route('equipe.pointer') }}" data-sans-confirmation>@csrf
                     <button class="btn btn-sm {{ $pointageOuvert ? 'btn-outline-secondary' : 'btn-outline-success' }}"
                             title="{{ $pointageOuvert ? 'Arrivé(e) à '.$pointageOuvert->arrivee->format('H:i') : 'Enregistrer mon heure d\'arrivée' }}">
                         <i class="bi bi-{{ $pointageOuvert ? 'box-arrow-right' : 'person-check' }}"></i>
@@ -206,7 +212,7 @@
                 </form>
             @endif
             <a href="{{ $nbNotifs ? route('notifications.index') : ($estAdmin ? ($nbCommandes ? route('admin.commandes.index') : route('admin.demandes.index')) : ($nbReponses ? route('assistance.index') : route('nouveautes.index'))) }}"
-               class="btn btn-light position-relative {{ ! $estAdmin && $b && fonction('equipe') ? '' : 'ms-auto' }}" title="Notifications" aria-label="Notifications ({{ $nbNotif }})">
+               class="btn btn-light position-relative {{ ! $estAdmin && $b ? '' : 'ms-auto' }}" title="Notifications" aria-label="Notifications ({{ $nbNotif }})">
                 <i class="bi bi-bell"></i>
                 @if ($nbNotif)<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ $nbNotif }}</span>@endif
             </a>
@@ -251,7 +257,32 @@
     </div>
 </div>
 <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ asset('js/app.js') }}?v=6"></script>
+
+@if (! $estAdmin && $b)
+    <div class="modal fade" id="modaleRecherche" tabindex="-1" aria-labelledby="titreRecherche" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down modal-lg recherche-dialogue">
+            <div class="modal-content">
+                <div class="modal-header gap-2 py-2">
+                    <h2 class="visually-hidden" id="titreRecherche">Recherche</h2>
+                    <i class="bi bi-search text-doux"></i>
+                    <input type="search" class="form-control border-0 shadow-none fs-5 px-1" id="champRecherche" autocomplete="off" data-url="{{ route('recherche') }}"
+                        placeholder="Produit, client, téléphone, n° de vente, IMEI, page…" aria-label="Rechercher" aria-controls="resultatsRecherche" role="combobox" aria-expanded="true">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div id="resultatsRecherche" role="listbox" aria-label="Résultats"></div>
+                    <div class="recherche-aide small text-doux px-3 py-3" id="aideRecherche">
+                        Tapez au moins 2 caractères : nom ou code-barres d'un produit, nom ou téléphone d'un client, numéro de vente ou de devis,
+                        numéro de série, ou le nom d'une page (« clôture », « dépenses »…).
+                        <div class="d-none d-md-block mt-2"><kbd>↑</kbd> <kbd>↓</kbd> pour choisir · <kbd>Entrée</kbd> pour ouvrir · <kbd>Échap</kbd> pour fermer ·
+                            <kbd>Ctrl K</kbd> ou <kbd>/</kbd> depuis n'importe quelle page</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+@endif
+<script src="{{ asset('js/app.js') }}?v=8"></script>
 <script src="{{ asset('js/hors-ligne.js') }}?v=1"></script>
 @stack('scripts')
 </body>

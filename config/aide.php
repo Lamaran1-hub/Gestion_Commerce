@@ -29,6 +29,17 @@ return [
                 'Créez un compte par vendeur : chacun a son code et sa caisse.',
             ],
             'lien' => 'parametres.edit', 'permission' => 'parametres.gerer'],
+        'recherche' => ['rubrique' => 'demarrer', 'titre' => 'Tout retrouver en un instant : la recherche (Ctrl+K)',
+            'mots' => 'recherche rechercher trouver chercher ctrl k raccourci clavier loupe téléphone numéro vente client produit imei série page menu',
+            'resume' => 'Depuis n\'importe quel écran : un produit, un client, une vente, un devis, un fournisseur, un numéro de série ou une page.',
+            'etapes' => [
+                'Ouvrez la recherche : bouton « Rechercher » en haut de l\'écran (la loupe sur téléphone), ou au clavier Ctrl+K ou la touche « / ».',
+                'Tapez au moins 2 lettres : nom ou code-barres d\'un produit, nom d\'un client (prénom et nom dans n\'importe quel ordre), son téléphone même sans espaces, un numéro de vente ou de devis, un IMEI.',
+                'Les pages du menu sont aussi proposées : tapez « clôture », « dépenses », « inventaire »…',
+                'Choisissez avec les flèches ↑ ↓ puis Entrée, ou touchez le résultat. Échap referme la fenêtre.',
+                'Chacun ne voit que ce que son rôle permet : un vendeur ne voit pas les fournisseurs, par exemple.',
+            ],
+            'lien' => 'dashboard'],
 
         'ajouter-produit' => ['rubrique' => 'demarrer', 'titre' => 'Ajouter un produit (prix, gros, code-barres)',
             'mots' => 'article produit prix achat vente gros carton code barre scanner',

@@ -73,7 +73,7 @@
     </div>
 
     <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
-    <script src="{{ asset('js/app.js') }}?v=6"></script>
+    <script src="{{ asset('js/app.js') }}?v=8"></script>
     <script>
     (() => {
         const produits = {{ Js::from($produits) }};

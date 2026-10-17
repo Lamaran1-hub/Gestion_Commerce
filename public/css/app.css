@@ -340,3 +340,12 @@ a.kpi:hover { background: var(--marque-pale); }
 .choix-produits { max-height: 200px; overflow-y: auto; background: #fff; }
 .resultats-campagne .small { line-height: 1.25; }
 
+/* Recherche globale */
+.ouvrir-recherche { display: inline-flex; align-items: center; }
+@media (min-width: 768px) { .ouvrir-recherche { min-width: 220px; border: 1px solid var(--ligne); background: var(--papier); } }
+.ouvrir-recherche kbd, .recherche-aide kbd { background: #fff; color: var(--doux); border: 1px solid var(--ligne); font-size: .72rem; padding: .05rem .35rem; }
+@media (min-width: 576px) { .recherche-dialogue { margin-top: 8vh; } }
+#resultatsRecherche:empty { display: none; }
+.recherche-groupe { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--doux); padding: .7rem 1rem .3rem; }
+.recherche-resultat { display: flex; flex-direction: column; padding: .5rem 1rem; color: var(--texte); text-decoration: none; border-left: 3px solid transparent; }
+.recherche-resultat[aria-selected="true"] { background: var(--marque-pale); border-left-color: var(--marque); }

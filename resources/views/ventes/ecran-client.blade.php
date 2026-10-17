@@ -106,7 +106,7 @@
 </div>
 
 
-<script src="{{ asset('js/app.js') }}?v=6"></script>
+<script src="{{ asset('js/app.js') }}?v=8"></script>
 <script>
 (() => {
     const $ = (id) => document.getElementById(id);

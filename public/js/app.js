@@ -326,6 +326,78 @@ document.querySelectorAll('.contenu table.table').forEach((t) => {
   window.addEventListener('resize', () => { clearTimeout(attente); attente = setTimeout(adapter, 200); });
 })();
 
+// Recherche globale (Ctrl+K, ⌘K ou « / ») : pages du menu (trouvées ici, selon les droits affichés) et données de la boutique (serveur)
+(() => {
+  const modale = document.getElementById('modaleRecherche');
+  const champ = document.getElementById('champRecherche');
+  if (!modale || !champ || !window.bootstrap) return;
+  const fenetre = bootstrap.Modal.getOrCreateInstance(modale);
+  const liste = document.getElementById('resultatsRecherche');
+  const aide = document.getElementById('aideRecherche');
+  const sansAccents = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const pages = [...document.querySelectorAll('.barre nav a[href], .barre a.nav-lien[href], aside a[href]')]
+    .map((a) => ({ libelle: a.textContent.replace(/\s+/g, ' ').trim().replace(/\s\d+$/, ''), url: a.href }))
+    .filter((p, i, t) => p.libelle && t.findIndex((x) => x.url === p.url) === i);
+  let choix = 0, attente, requete;
+
+  const afficher = (groupes) => {
+    const q = champ.value.trim();
+    aide.hidden = q.length >= 2;
+    if (q.length < 2) { liste.innerHTML = ''; return; }
+    const tous = groupes.filter((g) => g.resultats.length);
+    if (!tous.length) { liste.innerHTML = `<div class="px-3 py-4 text-doux">Aucun résultat pour « ${echapper(q)} ».</div>`; return; }
+    let n = 0;
+    liste.innerHTML = tous.map((g) => `<div class="recherche-groupe"><i class="bi bi-${echapper(g.icone)} me-1"></i>${echapper(g.titre)}</div>`
+      + g.resultats.map((r) => `<a href="${echapper(r.url)}" class="recherche-resultat" role="option" id="rr${n}" data-n="${n++}">
+          <span class="fw-semibold">${echapper(r.libelle)}</span>${r.detail ? `<span class="small text-doux">${echapper(r.detail)}</span>` : ''}</a>`).join('')).join('');
+    surligner(0);
+  };
+  const surligner = (n) => {
+    const items = liste.querySelectorAll('.recherche-resultat');
+    if (!items.length) return;
+    choix = (n + items.length) % items.length;
+    items.forEach((a, i) => a.setAttribute('aria-selected', i === choix ? 'true' : 'false'));
+    champ.setAttribute('aria-activedescendant', 'rr' + choix);
+    items[choix].scrollIntoView({ block: 'nearest' });
+  };
+  const chercher = () => {
+    const q = champ.value.trim();
+    const mot = sansAccents(q);
+    const pagesTrouvees = q.length >= 2 ? pages.filter((p) => sansAccents(p.libelle).includes(mot)).slice(0, 5) : [];
+    const groupePages = { titre: 'Pages', icone: 'signpost-split', resultats: pagesTrouvees.map((p) => ({ libelle: p.libelle, url: p.url })) };
+    afficher([groupePages]);
+    clearTimeout(attente);
+    requete?.abort();
+    if (q.length < 2) return;
+    attente = setTimeout(async () => {
+      requete = new AbortController();
+      try {
+        const r = await fetch(champ.dataset.url + '?q=' + encodeURIComponent(q), { headers: { Accept: 'application/json' }, signal: requete.signal });
+        if (!r.ok) return;
+        const { groupes } = await r.json();
+        if (champ.value.trim() === q) afficher([groupePages, ...groupes]);
+      } catch (e) { /* recherche annulée par une frappe plus récente, ou hors connexion */ }
+    }, 200);
+  };
+
+  champ.addEventListener('input', chercher);
+  champ.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); surligner(choix + 1); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); surligner(choix - 1); }
+    if (e.key === 'Enter') { const a = liste.querySelector('[aria-selected="true"]'); if (a) { e.preventDefault(); location.href = a.href; } }
+  });
+  liste.addEventListener('mousemove', (e) => { const a = e.target.closest('.recherche-resultat'); if (a) surligner(Number(a.dataset.n)); });
+  modale.addEventListener('shown.bs.modal', () => { champ.focus(); champ.select(); });
+  document.querySelectorAll('[data-ouvrir-recherche]').forEach((b) => b.addEventListener('click', () => fenetre.show()));
+  document.addEventListener('keydown', (e) => {
+    const saisie = e.target.closest?.('input, textarea, select, [contenteditable="true"]');
+    if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !saisie && !e.ctrlKey && !e.metaKey && !e.altKey)) {
+      e.preventDefault();
+      fenetre.show();
+    }
+  });
+})();
+
 window.echapper = echapper;
 window.gnf = (n) => Math.round(n || 0).toLocaleString('fr-FR').replace(/ | /g, ' ') + ' GNF';
 window.nombre = (v) => Number(String(v ?? '').replace(/\D/g, '')) || 0;

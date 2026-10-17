@@ -5,7 +5,7 @@
  * - Autres pages sans réseau : page d'explication avec un lien vers la caisse.
  * Rien d'autre n'est mis en cache (aucune donnée de gestion hors de la caisse).
  */
-const STATIQUE = 'gn-statique-v4';
+const STATIQUE = 'gn-statique-v6';
 const PAGES = 'gn-caisse-v1';
 const FICHIERS = [
     '/vendor/bootstrap/bootstrap.min.css', '/vendor/bootstrap/bootstrap.bundle.min.js',
