@@ -29,13 +29,17 @@
     @endphp
     @if (! $proforma && ! $caisseSvc->estCloturee(auth()->user()) && ! $caisseSvc->fond(auth()->user()))
         {{-- Fond de caisse : à déclarer avant la première vente du jour --}}
+        @php
+            $attendu = $caisseSvc->fondAttendu(auth()->user());
+        @endphp
         <form method="post" action="{{ route('clotures.fond') }}" class="alert alert-light border d-flex flex-wrap align-items-center gap-2" id="fondCaisse" data-sans-confirmation>
             @csrf
             <i class="bi bi-cash-coin fs-5"></i>
-            <label for="fond_montant" class="flex-grow-1 mb-0"><strong>Fond de caisse</strong> : combien de monnaie dans le tiroir ce matin ?
-                @if (($veille = $caisseSvc->laisseLaVeille(auth()->user())) !== null)<span class="small text-doux">Laissé hier soir : {{ gnf($veille) }}.</span>@endif</label>
+            <label for="fond_montant" class="flex-grow-1 mb-0"><strong>Fond de caisse</strong> : combien de monnaie dans le tiroir {{ ($attendu['de'] ?? null) ? 'maintenant' : 'ce matin' }} ?
+                @if ($attendu && $attendu['de'])<span class="small text-doux" id="fondReleve">Relève : {{ $attendu['de']->nomComplet() }} vous a remis {{ gnf($attendu['montant']) }} à {{ $attendu['heure']->format('H:i') }}.</span>
+                @elseif ($attendu)<span class="small text-doux">Laissé hier soir : {{ gnf($attendu['montant']) }}.</span>@endif</label>
             <div class="input-group" style="max-width:15rem">
-                <input name="montant" id="fond_montant" data-montant inputmode="numeric" class="form-control text-end" value="{{ old('montant', $veille ?? '') }}" placeholder="0" required>
+                <input name="montant" id="fond_montant" data-montant inputmode="numeric" class="form-control text-end" value="{{ old('montant', $attendu['montant'] ?? '') }}" placeholder="0" required>
                 <button class="btn btn-primary">Valider</button>
             </div>
         </form>

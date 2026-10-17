@@ -47,7 +47,9 @@ class ClotureCaisseController extends Controller
             return redirect()->route('clotures.show', $existante)->with('info', "Votre caisse est déjà clôturée aujourd'hui.");
         }
 
-        return view('caisse.cloturer', ['bilan' => $this->caisse->bilan($user, now())]);
+        return view('caisse.cloturer', ['bilan' => $this->caisse->bilan($user, now()), 'prelevements' => $this->caisse->prelevements($user),
+            'responsables' => app(\App\Services\AccordResponsable::class)->responsables(), 'plafond' => (int) boutique()->plafond_tiroir,
+            'releves' => $this->caisse->relevesPossibles($user)]);
     }
 
     public function store(Request $request)
@@ -59,6 +61,7 @@ class ClotureCaisseController extends Controller
             'billetage' => ['nullable', 'array'],
             'billetage.*' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'laisse_en_caisse' => ['nullable', 'integer', 'min:0'],
+            'remis_a' => ['nullable', 'integer'],
             'devises_comptees' => ['nullable', 'array'],
             'devises_comptees.*' => ['nullable', 'numeric', 'min:0', 'max:100000000'],
             'motif' => ['nullable', 'string', 'max:150'],
@@ -66,9 +69,10 @@ class ClotureCaisseController extends Controller
             'note' => ['nullable', 'string', 'max:500'],
         ], ['especes_comptees.required' => 'Indiquez le montant des espèces comptées dans le tiroir.']);
 
-        $cloture = $this->caisse->cloturer($request->user(), $d['especes_comptees'], choix_autre('motif'), $d['note'] ?? null, $request->user(), $d['billetage'] ?? null, $d['devises_comptees'] ?? null, $d['laisse_en_caisse'] ?? null);
+        $cloture = $this->caisse->cloturer($request->user(), $d['especes_comptees'], choix_autre('motif'), $d['note'] ?? null, $request->user(), $d['billetage'] ?? null, $d['devises_comptees'] ?? null, $d['laisse_en_caisse'] ?? null, $d['remis_a'] ?? null);
 
-        return redirect()->route('clotures.show', $cloture)->with('succes', 'Caisse clôturée : '.$cloture->libelleEcart().'.');
+        return redirect()->route('clotures.show', $cloture)->with('succes', 'Caisse clôturée : '.$cloture->libelleEcart().'.'
+            .($cloture->remis_a ? ' Tiroir remis à '.$cloture->releve?->nomComplet().' avec '.gnf($cloture->laisse_en_caisse).' : ce sera son fond de caisse.' : ''));
     }
 
     /** Fond de caisse du matin : la monnaie mise dans le tiroir avant la première vente. */
@@ -106,7 +110,8 @@ class ClotureCaisseController extends Controller
     {
         abort_unless($cloture->user_id === $request->user()->id || $request->user()->aPermission('rapports.voir'), 403);
 
-        return view('caisse.rapport-z', ['c' => $cloture->load(['caissier', 'auteur'])]);
+        return view('caisse.rapport-z', ['c' => $cloture->load(['caissier', 'auteur', 'releve']),
+            'fondAttendu' => $cloture->caissier ? $this->caisse->fondAttendu($cloture->caissier, $cloture->jour) : null]);
     }
 
     public function destroy(Request $request, ClotureCaisse $cloture)

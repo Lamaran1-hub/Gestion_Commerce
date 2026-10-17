@@ -14,7 +14,7 @@ class ClotureCaisse extends Model
     protected $table = 'clotures_caisse';
 
     protected $fillable = [
-        'boutique_id', 'user_id', 'jour', 'nb_ventes', 'total_ventes', 'encaissements', 'sorties_especes', 'fond_caisse', 'laisse_en_caisse', 'especes_theoriques',
+        'boutique_id', 'user_id', 'jour', 'nb_ventes', 'total_ventes', 'encaissements', 'sorties_especes', 'fond_caisse', 'prelevements', 'laisse_en_caisse', 'remis_a', 'especes_theoriques',
         'especes_comptees', 'billetage', 'devises', 'ecart', 'motif_ecart', 'note', 'cloturee_par',
     ];
 
@@ -46,6 +46,12 @@ class ClotureCaisse extends Model
     public function caissier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /** Collègue à qui le tiroir a été remis (relève du jour même). */
+    public function releve(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'remis_a');
     }
 
     public function auteur(): BelongsTo

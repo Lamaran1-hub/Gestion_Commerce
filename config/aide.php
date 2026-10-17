@@ -255,6 +255,19 @@ return [
             ],
             'lien' => 'clotures.index', 'permission' => 'ventes.voir'],
 
+        'releve-caisse' => ['rubrique' => 'caisse', 'titre' => 'Passer la caisse à un collègue (relève)',
+            'mots' => 'relève changement équipe service matin soir après-midi passer caisse tiroir collègue remettre fond',
+            'resume' => 'Le caissier qui part clôture et laisse le tiroir à celui qui arrive ; ce montant devient son fond de caisse.',
+            'etapes' => [
+                'Le caissier qui termine son service : Clôtures de caisse → Nouvelle clôture. Il compte le tiroir comme d\'habitude.',
+                'Il indique le montant laissé dans le tiroir, puis « Le tiroir est laissé pour » : il choisit le collègue qui prend la relève.',
+                'Seuls les collègues qui n\'ont pas encore ouvert leur caisse du jour sont proposés (pas de fond déclaré, pas de clôture).',
+                'Le collègue ouvre la caisse : le fond est déjà rempli avec « Relève : … vous a remis … ». Il recompte le tiroir et valide.',
+                'S\'il déclare un autre montant, la différence est notée au journal, sur son rapport Z et dans les écarts par caissier.',
+                'Chacun a son propre rapport Z : on sait qui était responsable de l\'argent à chaque moment.',
+            ],
+            'lien' => 'clotures.create', 'permission' => 'ventes.creer'],
+
         'prelevement' => ['rubrique' => 'caisse', 'titre' => 'Retirer l\'argent du tiroir en journée (prélèvement)',
             'mots' => 'prélèvement retrait coffre surplus tiroir plein plafond banque vol sécurité espèces responsable',
             'resume' => 'Quand le tiroir est trop rempli, le surplus est remis au responsable ; il sort des espèces attendues le soir.',

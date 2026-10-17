@@ -77,7 +77,9 @@ class Registre
             'especes_theoriques' => (int) $c->especes_theoriques, 'especes_comptees' => (int) $c->especes_comptees, 'ecart' => (int) $c->ecart]
             + ($c->devises ? ['devises' => self::devisesTriees($c->devises)] : [])
             + ($c->fond_caisse ? ['fond_caisse' => (int) $c->fond_caisse] : [])
-            + ($c->laisse_en_caisse !== null ? ['laisse_en_caisse' => (int) $c->laisse_en_caisse] : []);
+            + ($c->prelevements ? ['prelevements' => (int) $c->prelevements] : [])
+            + ($c->laisse_en_caisse !== null ? ['laisse_en_caisse' => (int) $c->laisse_en_caisse] : [])
+            + ($c->remis_a ? ['remis_a' => (int) $c->remis_a] : []);
     }
 
     /** Ordre fixe des clés : MySQL réordonne les objets JSON, l'empreinte doit rester la même à la relecture. */

@@ -30,13 +30,11 @@
             <tfoot><tr class="fw-bold"><td>Total</td><td class="text-end montant">{{ gnf($c->totalEncaisse()) }}</td></tr></tfoot>
         </table>
         <hr>
-        @php
-            $laisseVeille = \App\Models\ClotureCaisse::where('user_id', $c->user_id)->whereDate('jour', '<', $c->jour->toDateString())->latest('jour')->value('laisse_en_caisse');
-        @endphp
-        @if ($c->fond_caisse || $laisseVeille)
-            <div class="d-flex justify-content-between" id="fondZ"><span>Fond de caisse du matin</span><span class="montant">+ {{ gnf($c->fond_caisse) }}</span></div>
-            @if ($laisseVeille !== null && $laisseVeille !== $c->fond_caisse)
-                <div class="small text-danger" id="fondDifferent"><i class="bi bi-exclamation-triangle"></i> Différent de ce qui a été laissé dans le tiroir la veille : {{ gnf($laisseVeille) }}</div>
+        @if ($c->fond_caisse || $fondAttendu)
+            <div class="d-flex justify-content-between" id="fondZ"><span>Fond de caisse{{ $fondAttendu && $fondAttendu['de'] ? ' (relève de '.$fondAttendu['de']->nomComplet().')' : ' du matin' }}</span><span class="montant">+ {{ gnf($c->fond_caisse) }}</span></div>
+            @if ($fondAttendu && $fondAttendu['montant'] !== $c->fond_caisse)
+                <div class="small text-danger" id="fondDifferent"><i class="bi bi-exclamation-triangle"></i>
+                    {{ $fondAttendu['de'] ? 'Différent de ce que '.$fondAttendu['de']->nomComplet().' a remis à la relève' : 'Différent de ce qui a été laissé dans le tiroir la veille' }} : {{ gnf($fondAttendu['montant']) }}</div>
             @endif
         @endif
         @if ($c->prelevements)<div class="d-flex justify-content-between" id="prelevementsZ"><span>Prélèvements remis au responsable en cours de journée</span><span class="montant">− {{ gnf($c->prelevements) }}</span></div>@endif
@@ -55,7 +53,7 @@
         @endif
         <div class="d-flex justify-content-between fw-bold fs-5 mt-1 {{ $c->ecart < 0 ? 'text-danger' : '' }}"><span>Écart</span><span>{{ $c->libelleEcart() }}</span></div>
         @if ($c->laisse_en_caisse !== null)
-            <div class="d-flex justify-content-between small mt-1" id="laisseZ"><span>Laissé dans le tiroir pour demain</span><span class="montant">{{ gnf($c->laisse_en_caisse) }}</span></div>
+            <div class="d-flex justify-content-between small mt-1" id="laisseZ"><span>{{ $c->remis_a ? 'Tiroir remis à '.($c->releve?->nomComplet() ?? 'un collègue').' (relève)' : 'Laissé dans le tiroir pour demain' }}</span><span class="montant">{{ gnf($c->laisse_en_caisse) }}</span></div>
             <div class="d-flex justify-content-between small"><span>Espèces retirées (à mettre au coffre ou en banque)</span><span class="montant">{{ gnf($c->especes_comptees - $c->laisse_en_caisse) }}</span></div>
         @endif
         @foreach ($c->devises ?? [] as $code => $d)

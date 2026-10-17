@@ -54,11 +54,32 @@ class CaisseService
         return FondCaisse::where('user_id', $caissier->id)->whereDate('jour', ($jour ?? now())->toDateString())->first();
     }
 
-    /** Ce qui a été laissé dans le tiroir à la dernière clôture : c'est le fond attendu ce matin. */
-    public function laisseLaVeille(User $caissier): ?int
+    /**
+     * Fond attendu dans le tiroir d'un caissier ce jour-là : ce qu'un collègue lui a remis à la relève, sinon ce qu'il
+     * a laissé lui-même à sa dernière clôture (s'il ne l'a pas remis à quelqu'un d'autre).
+     *
+     * @return array{montant:int, de:?User, heure:?Carbon}|null
+     */
+    public function fondAttendu(User $caissier, ?Carbon $jour = null): ?array
     {
-        return ClotureCaisse::where('user_id', $caissier->id)->whereDate('jour', '<', now()->toDateString())
-            ->latest('jour')->value('laisse_en_caisse');
+        $jour ??= now();
+        $releve = ClotureCaisse::with('caissier')->where('remis_a', $caissier->id)->whereDate('jour', $jour->toDateString())
+            ->whereNotNull('laisse_en_caisse')->latest('id')->first();
+        if ($releve) {
+            return ['montant' => (int) $releve->laisse_en_caisse, 'de' => $releve->caissier, 'heure' => $releve->created_at];
+        }
+        $derniere = ClotureCaisse::where('user_id', $caissier->id)->whereDate('jour', '<', $jour->toDateString())->latest('jour')->first();
+
+        return $derniere && $derniere->laisse_en_caisse !== null && ! $derniere->remis_a
+            ? ['montant' => (int) $derniere->laisse_en_caisse, 'de' => null, 'heure' => null] : null;
+    }
+
+    /** Collègues qui peuvent prendre la relève aujourd'hui : caisse ni ouverte (pas de fond) ni clôturée. */
+    public function relevesPossibles(User $caissier)
+    {
+        return User::where('boutique_id', $caissier->boutique_id)->where('actif', true)->where('id', '!=', $caissier->id)
+            ->where('est_super_admin', false)->orderBy('prenom')->get()
+            ->filter(fn (User $u) => $u->aPermission('ventes.creer') && ! $this->fond($u) && ! $this->estCloturee($u))->values();
     }
 
     /**
@@ -78,10 +99,11 @@ class CaisseService
         $avant = $fond?->montant;
         $fond ??= new FondCaisse(['user_id' => $caissier->id, 'jour' => now()->toDateString()]);
         $fond->fill(['montant' => $montant])->save();
-        $veille = $this->laisseLaVeille($caissier);
+        $attendu = $this->fondAttendu($caissier);
         JournalActivite::noter('caisse', ($avant === null ? 'Fond de caisse déclaré : ' : 'Fond de caisse corrigé : '.gnf($avant).' → ').gnf($montant)
             .' ('.$caissier->nomComplet().($auteur->id !== $caissier->id ? ', par '.$auteur->nomComplet() : '').')'
-            .($veille !== null && $veille !== $montant ? ' — laissé la veille : '.gnf($veille) : ''));
+            .($attendu && $attendu['montant'] !== $montant
+                ? ($attendu['de'] ? ' — remis par '.$attendu['de']->nomComplet().' : ' : ' — laissé la veille : ').gnf($attendu['montant']) : ''));
 
         return $fond;
     }
@@ -235,20 +257,37 @@ class CaisseService
 
     /** @param  array<int,int>|null  $billetage  comptage billet par billet (coupure => nombre) ; s'il est donné, il fait foi */
     /** @param  array<string,float>|null  $devisesComptees  billets en devises comptés (code => montant) */
-    public function cloturer(User $caissier, int $especesComptees, ?string $motif, ?string $note, User $auteur, ?array $billetage = null, ?array $devisesComptees = null, ?int $laisse = null): ClotureCaisse
+    /** @param  int|null  $remisA  collègue qui prend la relève aujourd'hui : il reçoit le tiroir avec ce qui y est laissé */
+    public function cloturer(User $caissier, int $especesComptees, ?string $motif, ?string $note, User $auteur, ?array $billetage = null, ?array $devisesComptees = null, ?int $laisse = null, ?int $remisA = null): ClotureCaisse
     {
         [$billetage, $totalBillets] = ClotureCaisse::compterBillets($billetage ?? []);
         if ($billetage) {
             $especesComptees = $totalBillets;
         }
 
-        return DB::transaction(function () use ($caissier, $especesComptees, $motif, $note, $auteur, $billetage, $devisesComptees, $laisse) {
+        return DB::transaction(function () use ($caissier, $especesComptees, $motif, $note, $auteur, $billetage, $devisesComptees, $laisse, $remisA) {
             if ($this->estCloturee($caissier)) {
                 throw new OperationRefusee("La caisse de {$caissier->nomComplet()} est déjà clôturée aujourd'hui.");
             }
             $bilan = $this->bilan($caissier, now());
             if ($laisse !== null && $laisse > $especesComptees) {
                 throw new OperationRefusee('Vous ne pouvez pas laisser dans le tiroir plus que les espèces comptées ('.gnf($especesComptees).').');
+            }
+            $releve = null;
+            if ($remisA) {
+                $releve = User::where('boutique_id', $caissier->boutique_id)->where('actif', true)->find($remisA);
+                if (! $releve || $releve->id === $caissier->id || $releve->est_super_admin || ! $releve->aPermission('ventes.creer')) {
+                    throw new OperationRefusee('Choisissez le collègue qui prend la relève.');
+                }
+                if ($laisse === null) {
+                    throw new OperationRefusee("Indiquez le montant laissé dans le tiroir pour {$releve->nomComplet()}.");
+                }
+                if ($this->estCloturee($releve)) {
+                    throw new OperationRefusee("La caisse de {$releve->nomComplet()} est déjà clôturée aujourd'hui : elle ne peut pas prendre la relève.");
+                }
+                if ($this->fond($releve)) {
+                    throw new OperationRefusee("{$releve->nomComplet()} a déjà déclaré son fond de caisse aujourd'hui : son tiroir est déjà ouvert.");
+                }
             }
             $ecart = $especesComptees - $bilan['especes_theoriques'];
             if ($ecart !== 0 && ! trim((string) $motif)) {
@@ -268,14 +307,15 @@ class CaisseService
             $cloture = ClotureCaisse::create([
                 'user_id' => $caissier->id, 'jour' => now()->toDateString(),
                 'nb_ventes' => $bilan['nb_ventes'], 'total_ventes' => $bilan['total_ventes'], 'encaissements' => $bilan['net'],
-                'sorties_especes' => $bilan['sorties_especes'], 'fond_caisse' => $bilan['fond'], 'laisse_en_caisse' => $laisse,
+                'sorties_especes' => $bilan['sorties_especes'], 'fond_caisse' => $bilan['fond'], 'prelevements' => $bilan['prelevements'], 'laisse_en_caisse' => $laisse, 'remis_a' => $releve?->id,
                 'especes_theoriques' => $bilan['especes_theoriques'], 'especes_comptees' => $especesComptees, 'billetage' => $billetage ?: null, 'devises' => $devises ?: null, 'ecart' => $ecart,
                 'motif_ecart' => $avecEcart ? trim($motif) : null, 'note' => $note, 'cloturee_par' => $auteur->id,
             ]);
             // Rapport Z signé dans le registre inaltérable ; son empreinte est imprimée sur le rapport
             $cloture->forceFill(['empreinte' => app(Registre::class)->inscrire($cloture->boutique_id, 'cloture', $cloture->id, Registre::donneesCloture($cloture))])->saveQuietly();
             JournalActivite::noter('caisse', "Clôture de caisse de {$caissier->nomComplet()} : ".gnf($cloture->totalEncaisse())
-                .' encaissés, '.$cloture->libelleEcart().($cloture->motif_ecart ? " ({$cloture->motif_ecart})" : ''));
+                .' encaissés, '.$cloture->libelleEcart().($cloture->motif_ecart ? " ({$cloture->motif_ecart})" : '')
+                .($releve ? ' — tiroir remis à '.$releve->nomComplet().' avec '.gnf($laisse) : ''));
 
             return $cloture;
         });

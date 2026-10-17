@@ -25,15 +25,13 @@ class SuiviEcarts
 
         return $clotures->groupBy('user_id')->map(function (Collection $liste, $userId) use ($du, $au) {
             $caissier = $liste->first()->caissier;
-            // Fond déclaré différent de ce qui avait été laissé dans le tiroir à la clôture précédente
-            $laisse = ClotureCaisse::where('user_id', $userId)->whereDate('jour', '<', $du)->latest('jour')->value('laisse_en_caisse');
-            $fondsDifferents = 0;
-            foreach ($liste as $c) {
-                if ($laisse !== null && (int) $c->fond_caisse !== (int) $laisse) {
-                    $fondsDifferents++;
-                }
-                $laisse = $c->laisse_en_caisse;
-            }
+            // Fond déclaré différent de ce qui avait été laissé dans le tiroir la veille, ou remis par un collègue à la relève
+            $caisse = app(CaisseService::class);
+            $fondsDifferents = $caissier ? $liste->filter(function (ClotureCaisse $c) use ($caisse, $caissier) {
+                $attendu = $caisse->fondAttendu($caissier, $c->jour);
+
+                return $attendu && (int) $c->fond_caisse !== $attendu['montant'];
+            })->count() : 0;
             $manques = $liste->where('ecart', '<', 0);
             $excedents = $liste->where('ecart', '>', 0);
             $reouvertures = $caissier ? JournalActivite::where('action', 'caisse')

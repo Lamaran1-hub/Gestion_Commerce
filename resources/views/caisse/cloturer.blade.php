@@ -86,7 +86,16 @@
                     <div class="col-12"><div class="alert mb-0 py-2 d-none" id="ecart" role="status"></div></div>
                     <div class="col-12"><label class="form-label" for="laisse_en_caisse">Laissé dans le tiroir pour demain (GNF)</label>
                         <input name="laisse_en_caisse" id="laisse_en_caisse" data-montant inputmode="numeric" value="{{ old('laisse_en_caisse') }}" class="form-control text-end" placeholder="facultatif">
-                        <div class="form-text">La monnaie gardée pour rendre la monnaie demain ; elle sera proposée comme fond de caisse. Le reste part au coffre ou en banque.</div></div>
+                        <div class="form-text" id="aideLaisse">La monnaie gardée pour rendre la monnaie demain ; elle sera proposée comme fond de caisse. Le reste part au coffre ou en banque.</div></div>
+                    @if ($releves->isNotEmpty())
+                        {{-- Relève : un collègue reprend le tiroir aujourd'hui, ce qui est laissé devient son fond de caisse --}}
+                        <div class="col-12"><label class="form-label" for="remis_a">Le tiroir est laissé pour</label>
+                            <select name="remis_a" id="remis_a" class="form-select">
+                                <option value="">Moi, demain matin</option>
+                                @foreach ($releves as $r)<option value="{{ $r->id }}" @selected((int) old('remis_a') === $r->id)>{{ $r->nomComplet() }} — relève aujourd'hui</option>@endforeach
+                            </select>
+                            <div class="form-text">Relève : le collègue choisi retrouve ce montant proposé comme fond de caisse ; un fond différent sera signalé.</div></div>
+                    @endif
                     <div class="col-12 d-none" id="blocMotif"><label class="form-label" for="motif">Motif de l'écart</label>
                         <select name="motif" id="motif" class="form-select" data-autre>
                             <option value="">Choisir…</option>
@@ -113,6 +122,23 @@
         };
         verifier();
         setInterval(verifier, 3000);
+    })();
+</script>
+<script>
+    // Relève : le montant laissé devient obligatoire et le texte s'adapte au collègue choisi
+    (() => {
+        const releve = document.getElementById('remis_a'), laisse = document.getElementById('laisse_en_caisse');
+        if (!releve) return;
+        const label = document.querySelector('label[for=laisse_en_caisse]'), aide = document.getElementById('aideLaisse'), aideDemain = aide.textContent;
+        const maj = () => {
+            const choisi = releve.value !== '';
+            laisse.required = choisi;
+            laisse.placeholder = choisi ? 'obligatoire' : 'facultatif';
+            const nom = releve.selectedOptions[0].text.split(' — ')[0];
+            label.textContent = choisi ? `Laissé dans le tiroir pour ${nom} (GNF)` : 'Laissé dans le tiroir pour demain (GNF)';
+            aide.textContent = choisi ? `Ce qui reste dans le tiroir pour ${nom} : ce sera son fond de caisse. Le reste part au coffre ou en banque.` : aideDemain;
+        };
+        releve.addEventListener('change', maj); maj();
     })();
 </script>
 <script>
