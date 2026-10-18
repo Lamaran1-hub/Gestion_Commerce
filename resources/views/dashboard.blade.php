@@ -9,9 +9,10 @@
     @endphp
     <div class="entete-page">
         <h1>Tableau de bord</h1>
-        <div class="btn-group" role="group" aria-label="Période">
+        <div class="btn-group choix-periode" role="group" aria-label="Période">
             @foreach ($periodes as $cle => $libelle)
-                <a href="{{ route('dashboard', ['periode' => $cle]) }}" class="btn btn-sm {{ $periode === $cle ? 'btn-primary' : 'btn-outline-primary' }}">{{ $libelle }}</a>
+                <a href="{{ route('dashboard', ['periode' => $cle]) }}" class="btn btn-sm {{ $periode === $cle ? 'btn-primary' : 'btn-outline-primary' }}" @if ($periode === $cle) aria-current="page" @endif>
+                    <span class="d-sm-none">{{ str_replace('7 derniers jours', '7 jours', $libelle) }}</span><span class="d-none d-sm-inline">{{ $libelle }}</span></a>
             @endforeach
         </div>
     </div>

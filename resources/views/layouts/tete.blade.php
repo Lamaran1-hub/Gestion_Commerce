@@ -4,7 +4,7 @@
     $logoOnglet = $marque?->logoUrl() ?? logo_plateforme();
 @endphp
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="theme-color" content="{{ $marque?->couleur ?? '#1F6F54' }}">
 {{-- Interface conçue en clair, aux couleurs de la boutique : pas d'assombrissement forcé par le navigateur (lisibilité, contrastes) --}}
@@ -18,5 +18,5 @@
 <link href="{{ asset('vendor/public-sans/public-sans.css') }}" rel="stylesheet">
 <link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
 <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
-<link href="{{ asset('css/app.css') }}?v=16" rel="stylesheet">
+<link href="{{ asset('css/app.css') }}?v=21" rel="stylesheet">
 @if ($marque)<style>:root { {{ $marque->variablesCss() }} }</style>@endif

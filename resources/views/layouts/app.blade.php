@@ -19,6 +19,8 @@
     $mesBoutiques = $estAdmin ? collect() : $user->boutiquesAccessibles();
     $nbTransfertsAttente = (! $estAdmin && $b?->entreprise_id && $user->aPermission('approvisionnements.gerer'))
         ? \App\Models\Transfert::where('boutique_destination_id', $b->id)->where('statut', 'envoye')->count() : 0;
+    // Téléphone et tablette : barre de navigation fixe en bas (sauf à la caisse, qui a sa propre barre du ticket)
+    $barreBas = ! $estAdmin && $b && ! request()->routeIs('ventes.create');
     $lien = fn (string $route, string $icone, string $texte, ?string $motif = null, $pastille = null) =>
         '<a class="lien '.(request()->routeIs($motif ?? $route) ? 'actif' : '').'" href="'.route($route).'"><i class="bi bi-'.$icone.'"></i>'.e($texte)
         .($pastille ? '<span class="pastille">'.$pastille.'</span>' : '').'</a>';
@@ -86,82 +88,7 @@
                 {!! $lien('admin.emails.index', 'envelope-paper', 'E-mails', 'admin.emails.*') !!}
                 {!! $lien('admin.sauvegardes.index', 'database-check', 'Sauvegardes', 'admin.sauvegardes.*') !!}
             @else
-                @can('ventes.creer')
-                    <a href="{{ route('ventes.create') }}" class="btn btn-primary caisse d-flex align-items-center justify-content-center gap-2">
-                        <i class="bi bi-cart-plus"></i> Nouvelle vente
-                    </a>
-                @endcan
-                @can('dashboard.voir') {!! $lien('dashboard', 'grid-1x2', 'Tableau de bord') !!} @endcan
-
-                @canany(['ventes.voir', 'clients.voir'])
-                    <div class="groupe">Ventes</div>
-                    @can('ventes.voir')
-                        {!! $lien('ventes.index', 'receipt', 'Historique des ventes', 'ventes.index') !!}
-                        {!! $lien('credits.index', 'hourglass-split', 'Crédits clients', 'credits.*') !!}
-                        {!! $lien('devis.index', 'file-earmark-text', 'Devis / proforma', 'devis.*', $nbCommandesEnLigne ?: null) !!}
-                        @if (fonction('vitrine') && $user->aPermission('parametres.gerer')) {!! $lien('campagnes.index', 'megaphone', 'Campagnes publicitaires', 'campagnes.*') !!} @endif
-                        {!! $lien('livraisons.index', 'truck', 'Livraisons', 'livraisons.*', $nbLivraisons ?: null) !!}
-                        {!! $lien('garanties.index', 'shield-check', 'Garanties', 'garanties.*') !!}
-                        {!! $lien('cartes-cadeaux.index', 'gift', 'Cartes cadeaux', 'cartes-cadeaux.*') !!}
-                        {!! $lien('consignes.index', 'recycle', 'Consignes (emballages)', 'consignes.*') !!}
-                        {!! $lien('clotures.index', 'lock', 'Clôtures de caisse', 'clotures.*') !!}
-                    @endcan
-                    @can('tresorerie.gerer') {!! $lien('pointage.index', 'phone-vibrate', 'Pointage mobile money', 'pointage.*') !!} @endcan
-                    @can('clients.voir') {!! $lien('clients.index', 'people', 'Clients', 'clients.*') !!} @endcan
-                @endcanany
-
-                @can('produits.voir')
-                    <div class="groupe">Stock</div>
-                    {!! $lien('produits.index', 'box-seam', 'Produits', 'produits.*', $nbAlertes ?: null) !!}
-                    @if (fonction('promotions') && $user->aPermission('produits.gerer'))
-                        @php($nbPromos = \App\Models\Promotion::enCours()->count())
-                        {!! $lien('promotions.index', 'percent', 'Promotions', 'promotions.*', $nbPromos ?: null) !!}
-                    @endif
-                    @can('approvisionnements.gerer')
-                        {!! $lien('stock.a-commander', 'cart-check', 'À commander', 'stock.a-commander') !!}
-                        {!! $lien('commandes-fournisseur.index', 'clipboard-check', 'Commandes fournisseurs', 'commandes-fournisseur.*') !!}
-                        {!! $lien('approvisionnements.index', 'truck', 'Approvisionnements', 'approvisionnements.*') !!}
-                        @if ($b?->entreprise_id)
-                            {!! $lien('transferts.index', 'arrow-left-right', 'Transferts', 'transferts.*', $nbTransfertsAttente ?: null) !!}
-                        @endif
-                        @php($nbDettesRetard = \App\Models\Approvisionnement::avecReste()->whereNotNull('echeance')->whereDate('echeance', '<', now()->toDateString())->count())
-                        {!! $lien('fournisseurs.dettes', 'journal-minus', 'Dettes fournisseurs', 'fournisseurs.dettes', $nbDettesRetard ?: null) !!}
-                    @endcan
-                    @if (fonction('peremptions'))
-                        @php($nbPerimes = app(\App\Services\Peremption::class)->lots(0)->count())
-                        {!! $lien('stock.peremptions', 'calendar-x', 'Péremptions', 'stock.peremptions', $nbPerimes ?: null) !!}
-                    @endif
-                    {!! $lien('stock.mouvements', 'arrow-left-right', 'Mouvements de stock') !!}
-                    @can('stock.ajuster') {!! $lien('stock.inventaire', 'clipboard-check', 'Inventaire') !!} @endcan
-                    @can('fournisseurs.gerer') {!! $lien('fournisseurs.index', 'building', 'Fournisseurs', 'fournisseurs.*') !!} @endcan
-                @endcan
-
-                @canany(['depenses.gerer', 'rapports.voir'])
-                    <div class="groupe">Finances</div>
-                    @can('depenses.gerer') {!! $lien('depenses.index', 'wallet2', 'Dépenses', 'depenses.*') !!} @endcan
-                    @if (fonction('tresorerie') && $user->aPermission('tresorerie.gerer')) {!! $lien('tresorerie.index', 'bank', 'Trésorerie', 'tresorerie.*') !!} @endif
-                    @can('rapports.voir') {!! $lien('rapports.index', 'file-earmark-bar-graph', 'Rapports', 'rapports.*') !!} @endcan
-                @endcanany
-
-                @canany(['utilisateurs.gerer', 'parametres.gerer'])
-                    <div class="groupe">Boutique</div>
-                    @if (fonction('equipe')) {!! $lien('equipe.index', 'person-check', 'Équipe et présences', 'equipe.*') !!} @endif
-                    @if (fonction('equipe') && $user->aPermission('utilisateurs.gerer')) {!! $lien('commissions.index', 'cash-stack', 'Commissions', 'commissions.*') !!} @endif
-                    @if ($user->role?->systeme)
-                        {!! $lien('reseau.index', 'shop-window', $mesBoutiques->count() > 1 ? 'Mes boutiques' : 'Ajouter une boutique', 'reseau.*') !!}
-                    @endif
-                    @can('utilisateurs.gerer')
-                        {!! $lien('utilisateurs.index', 'person-badge', 'Utilisateurs', 'utilisateurs.*') !!}
-                        {!! $lien('roles.index', 'shield-lock', 'Rôles et droits', 'roles.*') !!}
-                    @endcan
-                    @can('parametres.gerer') {!! $lien('parametres.edit', 'gear', 'Paramètres', 'parametres.*') !!} @endcan
-                @endcanany
-
-                <div class="groupe">Aide</div>
-                {!! $lien('aide.index', 'question-circle', "Centre d'aide", 'aide.*') !!}
-                {!! $lien('nouveautes.index', 'megaphone', 'Nouveautés', 'nouveautes.*', $nbAnnonces ?: null) !!}
-                {!! $lien('assistance.index', 'life-preserver', 'Assistance', 'assistance.*', $nbReponses ?: null) !!}
-                {!! $lien('abonnement', 'patch-check', 'Ma licence') !!}
+                @include('layouts._menu-boutique')
             @endif
         </nav>
     </aside>
@@ -173,7 +100,8 @@
                 <strong>{{ $b->dateCoupure()->format('d/m/Y') }}</strong>. <a href="{{ route('abonnement') }}">Renouveler maintenant</a></div>
         @elseif ($b && $b->statut === 'essai' && $b->estActive())
             <div class="bandeau-essai"><i class="bi bi-info-circle"></i>
-                Période d'essai : encore {{ $b->joursRestants() }} jour(s). <a href="{{ route('abonnement') }}">Activer ma licence</a></div>
+                <span class="d-none d-sm-inline">Période d'essai : encore {{ $b->joursRestants() }} jour(s).</span><span class="d-sm-none">Essai : {{ $b->joursRestants() }} j restants.</span>
+                <a href="{{ route('abonnement') }}">Activer ma licence</a></div>
         @elseif ($b && $b->estActive() && $b->joursRestants() !== null && $b->joursRestants() <= 5)
             <div class="bandeau-essai"><i class="bi bi-exclamation-triangle"></i>
                 Votre licence expire le {{ $b->abonnement_expire_le->format('d/m/Y') }}. <a href="{{ route('abonnement') }}">La renouveler</a></div>
@@ -192,7 +120,12 @@
             </div>
         @endif
         <header class="haut">
-            <button class="btn btn-light d-lg-none" data-ouvrir-menu aria-label="Ouvrir le menu"><i class="bi bi-list"></i></button>
+            {{-- Avec la barre du bas (téléphone), le menu s'ouvre depuis son bouton « Menu » --}}
+            @unless ($barreBas)<button class="btn btn-light d-lg-none" data-ouvrir-menu aria-label="Ouvrir le menu"><i class="bi bi-list"></i></button>@endunless
+            @if ($barreBas)
+                <a href="{{ $user->aPermission('dashboard.voir') ? route('dashboard') : route('ventes.create') }}" class="marque-haut d-lg-none" aria-label="{{ $b->nom }} : accueil">
+                    @if ($b->logoUrl())<img src="{{ $b->logoUrl() }}" alt="">@else<span>{{ $b->initiales() }}</span>@endif</a>
+            @endif
             {{-- Téléphone : masqué quand la page a déjà son titre (h1), pour laisser la place aux boutons --}}
             <div class="fw-semibold text-truncate titre-haut">@yield('titre')</div>
             @if (! $estAdmin && $b)
@@ -223,7 +156,7 @@
                         <span class="d-block fw-semibold">{{ $user->nomComplet() }}</span>
                         <small class="text-doux">{{ $estAdmin ? 'Propriétaire' : $user->role?->nom }}</small>
                     </span>
-                    <i class="bi bi-chevron-down small"></i>
+                    <i class="bi bi-chevron-down small d-none d-sm-inline"></i>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li><a class="dropdown-item" href="{{ route('profil.edit') }}"><i class="bi bi-person me-2"></i>Mon profil</a></li>
@@ -256,6 +189,7 @@
         </main>
     </div>
 </div>
+@includeWhen($barreBas, 'layouts._barre-bas')
 <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
 
 @if (! $estAdmin && $b)
@@ -282,7 +216,7 @@
         </div>
     </div>
 @endif
-<script src="{{ asset('js/app.js') }}?v=8"></script>
+<script src="{{ asset('js/app.js') }}?v=10"></script>
 <script src="{{ asset('js/hors-ligne.js') }}?v=1"></script>
 @stack('scripts')
 </body>

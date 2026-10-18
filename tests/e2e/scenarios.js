@@ -232,9 +232,15 @@ async function confirmer(page) {
     await page.waitForTimeout(400);
     if (await page.evaluate(() => document.body.classList.contains('menu-ouvert'))) throw new Error('Échap ne ferme pas le menu');
     await page.click('[data-ouvrir-menu]');
+    // Menu en rubriques repliables : on ouvre « Clients », puis son lien
+    await menu.locator('summary', { hasText: 'Clients' }).click();
     await menu.locator('a[href$="/clients"]').click();
     await page.waitForURL(/\/clients/);
-    return 'ouverture, voile, Échap et navigation OK';
+    // Barre du bas : « Ventes » mène à l'historique et devient l'onglet actif
+    await page.locator('.barre-bas a[href$="/ventes"]').click();
+    await page.waitForURL(/\/ventes$/);
+    if (!(await page.locator('.barre-bas a[href$="/ventes"]').evaluate((a) => a.classList.contains('actif')))) throw new Error('onglet Ventes non signalé');
+    return 'ouverture, voile, Échap, rubrique et barre du bas OK';
   });
 
   await scenario('Téléphone : vente complète à la caisse (Orange Money)', page, async () => {

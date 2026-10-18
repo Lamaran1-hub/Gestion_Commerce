@@ -272,7 +272,11 @@ document.querySelectorAll('[data-montant]').forEach(formaterMontant);
     barre.classList.toggle('ouverte', ouvert);
     document.body.classList.toggle('menu-ouvert', ouvert);
     bouton.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
-    if (ouvert) fermer.focus(); else bouton.focus();
+    if (ouvert) {
+      fermer.focus();
+      // La page en cours est visible dès l'ouverture, même tout en bas du menu
+      barre.querySelector('.lien.actif')?.scrollIntoView({ block: 'center' });
+    } else bouton.focus();
   };
   bouton.setAttribute('aria-expanded', 'false');
   bouton.addEventListener('click', () => basculer(!barre.classList.contains('ouverte')));
@@ -280,6 +284,61 @@ document.querySelectorAll('[data-montant]').forEach(formaterMontant);
   fermer.addEventListener('click', () => basculer(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && barre.classList.contains('ouverte')) basculer(false); });
   window.matchMedia('(min-width: 992px)').addEventListener('change', (m) => { if (m.matches) basculer(false); });
+})();
+
+// Téléphone : l'en-tête d'une page garde son action principale ; les autres (Excel, PDF, Importer…) passent dans « Plus »
+(() => {
+  if (!window.matchMedia('(max-width: 575.98px)').matches) return;
+  document.querySelectorAll('.contenu > .entete-page > div:last-child').forEach((zone) => {
+    const actions = [...zone.children].filter((el) => el.matches('a.btn, button.btn, form') && !el.querySelector('.dropdown-toggle') && !el.matches('.dropdown-toggle'));
+    const secondaires = actions.filter((el) => !el.matches('.btn-primary') && !el.querySelector('.btn-primary'));
+    if (actions.length < 3 || secondaires.length < 2) return;
+    const menu = document.createElement('div');
+    menu.className = 'dropdown';
+    menu.innerHTML = '<button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">'
+      + '<i class="bi bi-three-dots me-1"></i>Plus</button><ul class="dropdown-menu dropdown-menu-end"></ul>';
+    const liste = menu.querySelector('ul');
+    secondaires.forEach((el) => {
+      const li = document.createElement('li');
+      const bouton = el.matches('form') ? el.querySelector('button, a') : el;
+      if (bouton) bouton.className = 'dropdown-item';
+      el.classList.remove('d-inline', 'd-inline-block');
+      li.appendChild(el);
+      liste.appendChild(li);
+    });
+    zone.insertBefore(menu, zone.firstChild);
+  });
+})();
+
+// Téléphone : un formulaire de filtres garde la recherche et « Filtrer » ; les autres critères se déplient à la demande
+(() => {
+  if (!window.matchMedia('(max-width: 575.98px)').matches) return;
+  const parametres = new URLSearchParams(location.search);
+  document.querySelectorAll('.contenu form.bloc').forEach((form) => {
+    if ((form.getAttribute('method') || 'get').toLowerCase() !== 'get') return;
+    const colonnes = [...form.children].filter((c) => c.querySelector('input:not([type=hidden]), select, button'));
+    const champs = [...form.querySelectorAll('input:not([type=hidden]):not([type=submit]), select')];
+    if (champs.length < 3) return;
+    const recherche = champs.find((c) => c.matches('input[type=search], input[type=text], input:not([type])'));
+    const garder = (c) => (recherche && c.contains(recherche)) || (c.querySelector('button, .btn') && !c.querySelector('input, select'));
+    const repliables = colonnes.filter((c) => !garder(c));
+    if (repliables.length < 2) return;
+    const actifs = repliables.filter((c) => [...c.querySelectorAll('input, select')].some((ch) => ch.name && parametres.get(ch.name))).length;
+    repliables.forEach((c) => c.classList.add('filtre-repliable'));
+    form.classList.add('filtres-replies');
+    const bascule = document.createElement('div');
+    bascule.className = 'col-12 filtres-bascule-zone';
+    bascule.innerHTML = '<button type="button" class="btn btn-sm btn-light w-100 d-flex align-items-center justify-content-center gap-1" aria-expanded="false">'
+      + '<i class="bi bi-sliders"></i><span>Plus de filtres</span>' + (actifs ? ' <span class="badge rounded-pill text-bg-primary">' + actifs + '</span>' : '')
+      + '<i class="bi bi-chevron-down ms-1 small"></i></button>';
+    const bouton = bascule.querySelector('button');
+    bouton.addEventListener('click', () => {
+      const ouvert = form.classList.toggle('filtres-replies');
+      bouton.setAttribute('aria-expanded', ouvert ? 'false' : 'true');
+      bouton.querySelector('span').textContent = ouvert ? 'Plus de filtres' : 'Moins de filtres';
+    });
+    form.appendChild(bascule);
+  });
 })();
 
 // Responsivité : tout tableau qui n'est pas déjà dans un cadre défilant y est placé,

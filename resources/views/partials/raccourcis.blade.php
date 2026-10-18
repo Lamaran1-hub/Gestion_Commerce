@@ -64,7 +64,7 @@
     <nav class="raccourcis no-print" aria-label="Accès rapide aux autres sections">
         <span class="raccourcis-titre"><i class="bi bi-signpost-split"></i> Accès rapide</span>
         @foreach ($raccourcis as [$route, $icone, $texte])
-            <a href="{{ route($route) }}" class="raccourci"><i class="bi bi-{{ $icone }}"></i>{{ $texte }}</a>
+            <a href="{{ route($route) }}" class="raccourci {{ in_array($route, ['dashboard', 'ventes.index', 'ventes.create', 'produits.index'], true) ? 'dans-barre-bas' : '' }}"><i class="bi bi-{{ $icone }}"></i>{{ $texte }}</a>
         @endforeach
     </nav>
 @endif

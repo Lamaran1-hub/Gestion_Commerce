@@ -9,7 +9,7 @@
             @can('clients.gerer')<a href="{{ route('clients.create') }}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Nouveau client</a>@endcan
         </div>
     </div>
-    <div class="d-flex flex-wrap gap-2 mb-2" role="group" aria-label="Segments de clientèle">
+    <div class="d-flex flex-wrap gap-2 mb-2 defile-telephone" role="group" aria-label="Segments de clientèle">
         <a href="{{ route('clients.index', array_filter(['q' => request('q')])) }}" class="btn btn-sm {{ $segment ? 'btn-outline-primary' : 'btn-primary' }}">Tous</a>
         @foreach (\App\Http\Controllers\ClientController::SEGMENTS as $cle => $libelle)
             <a href="{{ route('clients.index', array_filter(['segment' => $cle, 'jours' => $cle === 'a_relancer' ? $jours : null, 'q' => request('q')])) }}"
