@@ -617,6 +617,19 @@ return [
             ],
             'lien' => 'depenses.index', 'permission' => 'depenses.gerer'],
 
+        'avances-salaire' => ['rubrique' => 'argent', 'titre' => 'Avances sur salaire des employés',
+            'mots' => 'avance salaire acompte employé personnel retenue paie bon signature prêt',
+            'resume' => 'Un employé demande une partie de son salaire en cours de mois : notez l\'avance, elle est retenue automatiquement sur son salaire.',
+            'etapes' => [
+                'Déclarez d\'abord le salaire en charge fixe (Dépenses → Charges fixes) en choisissant l\'employé dans « Salaire de ».',
+                'Dépenses → « Avances sur salaire » → « Remettre une avance » : employé, montant, moyen de remise, motif. En espèces, l\'argent sort de votre caisse du jour.',
+                'Imprimez le bon d\'avance et faites-le signer par l\'employé : c\'est sa reconnaissance de l\'argent reçu.',
+                'Les avances d\'un mois ne peuvent pas dépasser le salaire. Le bloc indique ce qu\'il reste à toucher à chaque employé.',
+                'Au paiement du salaire, « Payer » propose le net (salaire − avances) et retient les avances : le total des dépenses « Salaires » reste égal au salaire, sans double comptage.',
+                'Une avance pas encore retenue peut être annulée (l\'argent revient en caisse). Supprimer le paiement du salaire remet ses avances à retenir.',
+            ],
+            'lien' => 'depenses.index', 'permission' => 'depenses.gerer'],
+
         'integrite' => ['rubrique' => 'equipe', 'titre' => 'Registre anti-fraude et intégrité',
             'mots' => 'fraude sécurité registre intégrité empreinte modification suppression contrôle',
             'resume' => 'Chaque vente, annulation et clôture est signée : toute modification est détectée.',

@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AvanceSalaire;
 use App\Models\Depense;
 use App\Models\JournalActivite;
+use App\Models\User;
 use App\Exceptions\OperationRefusee;
+use App\Services\AvancesSalaire;
 use App\Services\CaisseService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class DepenseController extends Controller
@@ -18,9 +22,16 @@ class DepenseController extends Controller
         $requete = Depense::whereDate('date_depense', '>=', $du)->whereDate('date_depense', '<=', $au)
             ->when($request->categorie, fn ($q) => $q->where('categorie', $request->categorie));
 
+        $avances = app(AvancesSalaire::class)->suivi();
+
         return view('depenses.index', [
             // Dépenses nées d'un versement de commission : gérées depuis la page Commissions
             'issuesDeCommission' => \App\Models\CommissionVersee::whereNotNull('depense_id')->pluck('depense_id')->flip(),
+            // Sorties d'argent des avances sur salaire : gérées depuis le bloc « Avances sur salaire »
+            'issuesDAvance' => AvanceSalaire::pluck('depense_id')->flip(),
+            'avances' => $avances,
+            'avancesParEmploye' => $avances->mapWithKeys(fn ($l) => [$l['employe']?->id => $l['total']]),
+            'employes' => User::where('boutique_id', boutique()->id)->where('est_super_admin', false)->where('actif', true)->orderBy('prenom')->get(),
             'depenses' => (clone $requete)->with('auteur')->latest('date_depense')->latest('id')->paginate(25)->withQueryString(),
             'total' => (int) (clone $requete)->sum('montant'),
             'parCategorie' => (clone $requete)->selectRaw("COALESCE(categorie, 'Autre') as cat, SUM(montant) as total")->groupBy('cat')->orderByDesc('total')->pluck('total', 'cat'),
@@ -35,26 +46,41 @@ class DepenseController extends Controller
         ]);
     }
 
-    public function store(Request $request, CaisseService $caisse)
+    public function store(Request $request, CaisseService $caisse, AvancesSalaire $avances)
     {
-        $donnees = $this->valider($request);
+        $charge = $request->filled('charge_fixe_id') ? \App\Models\ChargeFixe::findOrFail($request->integer('charge_fixe_id')) : null;
+        // Salaire entièrement versé en avances : le paiement du mois peut être de 0 (il ne fait que retenir les avances)
+        $aRetenir = $charge?->employe_id ? $avances->totalEnCours($charge->employe_id) : 0;
+        $donnees = $this->valider($request, $aRetenir > 0 ? 0 : 1);
         boutique()->verifierPeriodeOuverte($donnees['date_depense'], 'enregistrer une dépense à cette date');
         // Une dépense en espèces sort du tiroir : la caisse de l'utilisateur doit être ouverte
-        if ($donnees['mode'] === 'especes') {
+        if ($donnees['mode'] === 'especes' && $donnees['montant'] > 0) {
             $caisse->verifierOuverte($request->user());
         }
         // Paiement d'une charge fixe : rattaché à la charge, jamais deux fois pour le même mois
-        if ($request->filled('charge_fixe_id')) {
-            $charge = \App\Models\ChargeFixe::findOrFail($request->integer('charge_fixe_id'));
+        if ($charge) {
             if ($deja = app(\App\Services\ChargesFixes::class)->dejaPayee($charge, \Carbon\Carbon::parse($donnees['date_depense']))) {
                 throw new OperationRefusee("« {$charge->motif} » est déjà payée pour ce mois (le ".$deja->date_depense->format('d/m/Y').', '.gnf($deja->montant).').');
             }
             $donnees['charge_fixe_id'] = $charge->id;
+            if ($aRetenir) {
+                $donnees['note'] = trim(($donnees['note'] ?? '')."\nNet versé après ".gnf($aRetenir).' d\'avance(s) déjà remise(s) dans le mois.');
+            }
         }
-        $d = Depense::create($donnees + ['user_id' => auth()->id()]);
-        JournalActivite::noter('depense', "Dépense « {$d->motif} » de ".gnf($d->montant));
+        $d = DB::transaction(function () use ($donnees, $charge, $avances) {
+            $d = Depense::create($donnees + ['user_id' => auth()->id()]);
+            // Salaire d'un employé : ses avances en cours sont retenues (déjà sorties de la caisse, comptées une seule fois)
+            if ($charge) {
+                $avances->retenir($d, $charge);
+            }
 
-        return back()->with('succes', 'Dépense de '.gnf($d->montant).' enregistrée.');
+            return $d;
+        });
+        JournalActivite::noter('depense', "Dépense « {$d->motif} » de ".gnf($d->montant).($aRetenir ? ' (avances retenues : '.gnf($aRetenir).')' : ''));
+
+        return back()->with('succes', $aRetenir
+            ? 'Salaire payé : '.gnf($d->montant).' versé, '.gnf($aRetenir).' d\'avances retenues (total '.gnf($d->montant + $aRetenir).').'
+            : 'Dépense de '.gnf($d->montant).' enregistrée.');
     }
 
     public function edit(Depense $depense)
@@ -65,7 +91,7 @@ class DepenseController extends Controller
     public function update(Request $request, Depense $depense, CaisseService $caisse)
     {
         $this->verifierModifiable($depense, $caisse);
-        $donnees = $this->valider($request);
+        $donnees = $this->valider($request, AvanceSalaire::where('retenue_depense_id', $depense->id)->exists() ? 0 : 1);
         boutique()->verifierPeriodeOuverte($donnees['date_depense'], 'déplacer une dépense dans une période clôturée');
         if ($donnees['mode'] === 'especes' && ($depense->mode !== 'especes' || $depense->montant !== $donnees['montant'])) {
             $caisse->verifierOuverte($request->user());
@@ -76,10 +102,14 @@ class DepenseController extends Controller
         return redirect()->route('depenses.index')->with('succes', 'Dépense modifiée.');
     }
 
-    public function destroy(Depense $depense, CaisseService $caisse)
+    public function destroy(Depense $depense, CaisseService $caisse, AvancesSalaire $avances)
     {
         $this->verifierModifiable($depense, $caisse);
-        $depense->delete();
+        // Paiement de salaire supprimé : les avances qu'il retenait sont de nouveau à retenir
+        DB::transaction(function () use ($depense, $avances) {
+            $avances->liberer($depense);
+            $depense->delete();
+        });
         JournalActivite::noter('depense', "Suppression de la dépense « {$depense->motif} »");
 
         return back()->with('succes', 'Dépense supprimée.');
@@ -94,6 +124,9 @@ class DepenseController extends Controller
         if (\App\Models\CommissionVersee::where('depense_id', $depense->id)->exists()) {
             throw new OperationRefusee('Cette dépense est le versement d\'une commission : annulez-le depuis la page Commissions (la dépense suivra).');
         }
+        if (AvanceSalaire::where('depense_id', $depense->id)->exists()) {
+            throw new OperationRefusee('Cette dépense est une avance sur salaire : annulez-la depuis le bloc « Avances sur salaire » (la dépense suivra).');
+        }
         if ($depense->approvisionnement_id) {
             throw new OperationRefusee('Ces frais d\'approche sont déjà comptés dans le coût d\'achat des produits de la réception '
                 .($depense->approvisionnement?->numero ?? '').' : ils ne se modifient pas.');
@@ -105,14 +138,14 @@ class DepenseController extends Controller
         }
     }
 
-    private function valider(Request $request): array
+    private function valider(Request $request, int $minimum = 1): array
     {
         $request->merge(['montant' => montant_saisi($request->montant), 'categorie' => choix_autre('categorie'), 'mode' => $request->mode ?: 'especes']);
 
         return $request->validate([
             'motif' => ['required', 'string', 'max:150'],
             'categorie' => ['nullable', 'string', 'max:60'],
-            'montant' => ['required', 'integer', 'min:1'],
+            'montant' => ['required', 'integer', 'min:'.$minimum],
             'mode' => ['required', Rule::in(array_keys(config('gestion.modes_paiement')))],
             'date_depense' => ['required', 'date', 'before_or_equal:today'],
             'note' => ['nullable', 'string', 'max:500'],

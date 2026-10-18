@@ -265,6 +265,9 @@ Route::middleware(['auth', 'boutique'])->group(function () {
 
     // Dépenses et rapports
     Route::resource('depenses', DepenseController::class)->except(['show', 'create'])->middleware('can:depenses.gerer');
+    Route::post('/avances-salaire', [\App\Http\Controllers\AvanceSalaireController::class, 'store'])->middleware('can:depenses.gerer')->name('avances-salaire.store');
+    Route::delete('/avances-salaire/{avance}', [\App\Http\Controllers\AvanceSalaireController::class, 'destroy'])->whereNumber('avance')->middleware('can:depenses.gerer')->name('avances-salaire.destroy');
+    Route::get('/avances-salaire/{avance}/bon', [\App\Http\Controllers\AvanceSalaireController::class, 'bon'])->whereNumber('avance')->middleware('can:depenses.gerer')->name('avances-salaire.bon');
     Route::resource('charges-fixes', \App\Http\Controllers\ChargeFixeController::class)->only(['store', 'update', 'destroy'])->parameters(['charges-fixes' => 'charge'])->middleware('can:depenses.gerer');
     // Guide de démarrage du tableau de bord : masqué pour la session
     Route::post('/demarrage/masquer', function () {

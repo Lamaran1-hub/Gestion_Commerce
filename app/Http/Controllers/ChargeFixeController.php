@@ -46,6 +46,7 @@ class ChargeFixeController extends Controller
         return $request->validate([
             'motif' => ['required', 'string', 'max:150'],
             'categorie' => ['nullable', 'string', 'max:60'],
+            'employe_id' => ['nullable', Rule::exists('users', 'id')->where('boutique_id', boutique()->id)->where('est_super_admin', 0)],
             'montant' => ['required', 'integer', 'min:1'],
             'mode' => ['required', Rule::in(array_keys(config('gestion.modes_paiement')))],
             'jour' => ['required', 'integer', 'between:1,28'],
