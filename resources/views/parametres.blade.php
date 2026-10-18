@@ -9,20 +9,16 @@
                 <div class="bloc-entete"><h2 class="mb-0">Logo et couleurs</h2></div>
                 <div class="bloc-corps">
                     <div class="d-flex align-items-center gap-3 mb-3">
-                        @if ($boutique->logoTeleverseUrl())
-                            <img src="{{ $boutique->logoTeleverseUrl() }}" alt="Logo actuel" style="width:88px;height:88px;object-fit:contain" class="border rounded p-1 bg-white">
-                        @else
-                            <div class="barre-initiales" style="width:88px;height:88px;font-size:1.6rem">{{ $boutique->initiales() }}</div>
-                        @endif
-                        <div class="small text-doux">Le logo apparaît dans le menu, l'onglet du navigateur, l'écran de connexion, les factures, les reçus et tous les documents exportés (PDF et Excel).</div>
+                        <img src="{{ $boutique->logoTeleverseUrl() }}" alt="Logo actuel" id="apercuLogo" style="width:88px;height:88px;object-fit:contain"
+                             class="border rounded p-1 bg-white flex-shrink-0 {{ $boutique->logoTeleverseUrl() ? '' : 'd-none' }}">
+                        @unless ($boutique->logoTeleverseUrl())
+                            <div class="barre-initiales flex-shrink-0" id="initialesLogo" style="width:88px;height:88px;font-size:1.6rem">{{ $boutique->initiales() }}</div>
+                        @endunless
+                        <div class="small text-doux" id="texteLogo">Le logo apparaît aussitôt enregistré dans le menu, l'onglet du navigateur, l'écran de connexion, les factures, les reçus et tous les documents exportés (PDF et Excel).</div>
                     </div>
-                    @if ($boutique->logo && ! $boutique->licencePayee())
-                        <div class="alert alert-warning small py-2"><i class="bi bi-lock me-1"></i>
-                            Votre logo est bien enregistré. Il s'affichera partout (menu, onglet, connexion, factures, exports)
-                            dès que votre licence sera payée. État actuel : <strong>{{ $boutique->libelleStatut() }}</strong>.</div>
-                    @endif
                     <label class="form-label" for="logo">Nouveau logo (PNG ou JPG, 1 Mo max)</label>
-                    <input type="file" name="logo" id="logo" accept="image/png,image/jpeg,image/webp" class="form-control">
+                    <input type="file" name="logo" id="logo" accept="image/png,image/jpeg,image/webp" class="form-control @error('logo') is-invalid @enderror">
+                    @error('logo')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     @if ($boutique->logo)
                         <div class="form-check mt-2">
                             <input type="checkbox" name="supprimer_logo" value="1" id="supprimer_logo" class="form-check-input">
@@ -314,6 +310,20 @@
             });
         });
         maj();
+    })();
+    // Le logo choisi s'affiche tout de suite, avant même d'enregistrer
+    (() => {
+        const champ = document.getElementById('logo'), img = document.getElementById('apercuLogo');
+        champ?.addEventListener('change', () => {
+            const f = champ.files[0];
+            if (!f || !f.type.startsWith('image/')) return;
+            img.src = URL.createObjectURL(f);
+            img.classList.remove('d-none');
+            document.getElementById('initialesLogo')?.classList.add('d-none');
+            document.getElementById('texteLogo').innerHTML = '<strong>Aperçu du nouveau logo</strong> — cliquez sur « Enregistrer » : il apparaîtra aussitôt partout.';
+            const retirer = document.getElementById('supprimer_logo');
+            if (retirer) retirer.checked = false;
+        });
     })();
 </script>
 @endpush

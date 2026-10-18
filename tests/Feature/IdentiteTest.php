@@ -123,19 +123,21 @@ class IdentiteTest extends TestCase
             ->assertSee(route('categories.index'), false)->assertSee(route('stock.inventaire'), false);
     }
 
-    public function test_le_logo_personnalise_n_apparait_que_si_la_licence_est_payee(): void
+    public function test_le_logo_apparait_des_qu_il_est_ajoute_meme_en_essai(): void
     {
         Storage::fake('public');
         [$b, $admin] = $this->creerBoutique();
-        $b->update(['logo' => UploadedFile::fake()->image('logo.png')->store('boutiques/'.$b->id, 'public'), 'statut' => 'essai']);
+        $b->update(['statut' => 'essai']);
+        $this->actingAs($admin)->put('/parametres', ['nom' => $b->nom, 'tva_taux' => 18, 'couleur' => '#1F6FEB',
+            'logo' => UploadedFile::fake()->image('logo.png', 200, 200)])->assertSessionHas('succes');
+        $b->refresh();
         $url = $b->logoTeleverseUrl();
+        $this->assertNotNull($url, 'le logo est enregistré');
 
-        $this->actingAs($admin)->get('/tableau-de-bord')->assertDontSee($url, false)->assertSee(config('gestion.logo'), false);
-        $this->get('/parametres')->assertSee($url, false)->assertSee('dès que votre licence sera payée');
-
-        $b->update(['statut' => 'actif']); // paiement reçu : l'éditeur active la licence
-        $this->actingAs($admin->fresh());
-        $this->get('/tableau-de-bord')->assertSee('<link rel="icon" href="'.$url.'"', false);
+        // Aussitôt visible partout : menu, onglet, documents — sans attendre le paiement de la licence
+        $this->get('/tableau-de-bord')->assertSee('<link rel="icon" href="'.$url.'"', false)->assertSee($url, false);
+        $this->get('/parametres')->assertSee($url, false)->assertDontSee('dès que votre licence sera payée');
+        $this->assertNotNull($b->logoChemin(), 'les PDF et Excel portent le logo');
         $this->assertStringStartsWith(url('/storage/'), $url, "l'adresse suit l'hôte utilisé, pas APP_URL");
     }
 

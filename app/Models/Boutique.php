@@ -278,16 +278,16 @@ class Boutique extends Model
     }
 
     /**
-     * Logo affiché (menu, onglet, connexion, documents) : celui de la boutique si la licence
-     * est payée, sinon aucun (le logo du logiciel prend le relais).
+     * Logo affiché (menu, onglet, connexion, documents) : celui de la boutique dès qu'il est
+     * téléversé, essai compris ; sans logo, celui du logiciel prend le relais.
      * L'adresse suit l'hôte réellement utilisé (localhost, 127.0.0.1, domaine…), pas APP_URL.
      */
     public function logoUrl(): ?string
     {
-        return $this->licencePayee() ? $this->logoTeleverseUrl() : null;
+        return $this->logoTeleverseUrl();
     }
 
-    /** Logo téléversé, qu'il soit affiché ou non (aperçu dans les paramètres). */
+    /** Logo téléversé (aperçu dans les paramètres, fiche boutique de l'éditeur). */
     public function logoTeleverseUrl(): ?string
     {
         return $this->logo && Storage::disk('public')->exists($this->logo) ? asset('storage/'.$this->logo) : null;
@@ -296,7 +296,7 @@ class Boutique extends Model
     /** Chemin absolu du logo, utilisé par dompdf et l'export Excel. */
     public function logoChemin(): ?string
     {
-        return $this->licencePayee() && $this->logo && Storage::disk('public')->exists($this->logo)
+        return $this->logo && Storage::disk('public')->exists($this->logo)
             ? Storage::disk('public')->path($this->logo) : null;
     }
 

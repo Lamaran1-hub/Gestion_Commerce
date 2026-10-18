@@ -13,7 +13,6 @@
                 @elseif ($b->estActive())
                     <i class="bi bi-hourglass-split fs-1 text-warning"></i>
                     <h2 class="h4 mt-2 mb-1">Période d'essai</h2>
-                    <p class="text-doux mb-1">Votre logo personnalisé s'affichera dès l'activation de votre licence.</p>
                 @else
                     <i class="bi bi-lock fs-1 text-danger"></i>
                     <h2 class="h4 mt-2 mb-1">{{ $b->statut === 'suspendu' ? 'Votre boutique est suspendue' : 'Votre licence a expiré' }}</h2>
