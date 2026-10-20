@@ -1,7 +1,6 @@
 @extends('layouts.app')
 @section('titre', 'Tableau de bord')
 @section('contenu')
-    @include('partials.demarrage')
     @php
         // Les rappels du jour sont regroupés dans une liste compacte : sur téléphone, les chiffres restent visibles sans défiler
         $aFaire = trim(view('partials.a-faire', compact('chargesAPayer', 'caissesASurveiller', 'aPointer', 'aCompter'))->render());
@@ -16,6 +15,7 @@
             @endforeach
         </div>
     </div>
+    @include('partials.demarrage')
 
     @if ($nbAFaire)
         <section class="bloc a-faire mb-3 {{ $nbAFaire > 3 ? 'replie' : '' }}" id="aFaire" aria-labelledby="titreAFaire">
@@ -33,7 +33,9 @@
         </section>
     @endif
 
-    @php($voirMarge = auth()->user()->aPermission('produits.prix_achat'))
+    @php
+        $voirMarge = auth()->user()->aPermission('produits.prix_achat');
+    @endphp
     <div class="row g-3 mb-3">
         <div class="col-lg-5">
             <div class="kpi-principal d-flex flex-column justify-content-between">
@@ -87,9 +89,14 @@
             <div class="bloc h-100">
                 <div class="bloc-entete"><h2 class="mb-0">Encaissements par mode</h2></div>
                 <div class="bloc-corps">
+                    @php
+                        $totalModes = max(1, (int) collect($parMode)->sum());
+                    @endphp
                     @forelse ($parMode as $mode => $total)
-                        <div class="d-flex justify-content-between py-2 border-bottom">
-                            <span>{{ libelle_mode($mode) }}</span><span class="fw-semibold montant">{{ gnf($total) }}</span>
+                        <div class="repartition">
+                            <div class="d-flex justify-content-between gap-2"><span>{{ libelle_mode($mode) }}</span>
+                                <span><span class="fw-semibold montant">{{ gnf($total) }}</span> <span class="text-doux small">{{ round($total / $totalModes * 100) }} %</span></span></div>
+                            <div class="repartition-barre" aria-hidden="true"><span style="width: {{ round($total / $totalModes * 100, 1) }}%"></span></div>
                         </div>
                     @empty
                         <p class="text-doux mb-0">Aucun encaissement sur la période.</p>
@@ -119,9 +126,7 @@
             <div class="bloc h-100">
                 <div class="bloc-entete">
                     <h2 class="mb-0">Stock à surveiller</h2>
-                    @if ($nbAlertes)<a href="{{ route('produits.index', ['etat' => 'alerte']) }}" class="small">Voir les {{ $nbAlertes }}</a>
-                        @can('approvisionnements.gerer')<a href="{{ route('stock.a-commander') }}" class="small ms-2"><i class="bi bi-cart-check"></i> Quoi commander ?</a>@endcan
-                    @endif
+                    @if ($nbAlertes)<span class="badge rounded-pill text-bg-warning">{{ $nbAlertes }}</span>@endif
                 </div>
                 <table class="table">
                     <tbody>
@@ -133,6 +138,12 @@
                     @endforelse
                     </tbody>
                 </table>
+                @if ($nbAlertes)
+                    <div class="bloc-pied">
+                        <a href="{{ route('produits.index', ['etat' => 'alerte']) }}" class="btn btn-sm btn-light">Voir les {{ $nbAlertes }}</a>
+                        @can('approvisionnements.gerer')<a href="{{ route('stock.a-commander') }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-cart-check me-1"></i>Quoi commander ?</a>@endcan
+                    </div>
+                @endif
             </div>
         </div>
         <div class="col-xl-4">

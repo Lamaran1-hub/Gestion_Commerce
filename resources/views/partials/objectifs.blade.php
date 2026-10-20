@@ -30,8 +30,11 @@
                             @endif
                         </div>
                     @else
-                        <p class="text-doux mb-0">Aucun objectif pour la boutique ce mois-ci.
-                            @can('parametres.gerer')<a href="{{ route('parametres.edit') }}#objectif_mensuel">Fixer un objectif</a>@endcan</p>
+                        <div class="etat-vide">
+                            <i class="bi bi-bullseye"></i>
+                            <p class="mb-2">Aucun objectif ce mois-ci. Fixez un montant à atteindre : la progression et le rythme à tenir s'affichent ici chaque jour.</p>
+                            @can('parametres.gerer')<a href="{{ route('parametres.edit') }}#objectif_mensuel" class="btn btn-sm btn-outline-primary">Fixer un objectif</a>@endcan
+                        </div>
                     @endif
                 </div>
             </div>
@@ -46,7 +49,7 @@
                             <thead><tr><th>Vendeur</th><th class="text-end">Ventes</th><th class="text-end">CA TTC</th><th class="d-none d-md-table-cell" style="min-width:120px">Objectif</th><th class="text-end d-none d-md-table-cell">Commission</th></tr></thead>
                             <tbody>
                             @foreach ($equipe as $rang => $v)
-                                <tr><td>@if ($rang === 0 && $v['realise'] > 0)<i class="bi bi-trophy-fill text-warning" title="Meilleur vendeur du mois"></i> @endif{{ $v['user']->nomComplet() }}
+                                <tr><td class="nom-ligne">@if ($rang === 0 && $v['realise'] > 0)<i class="bi bi-trophy-fill text-warning" title="Meilleur vendeur du mois"></i> @endif{{ $v['user']->nomComplet() }}
                                         {{-- Téléphone : objectif et commission sous le nom, pour ne pas couper le tableau --}}
                                         <div class="d-md-none small text-doux">
                                             @if ($v['objectif'])

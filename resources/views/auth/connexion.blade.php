@@ -17,6 +17,7 @@
                 @if ($marqueAccueil?->ville)<div class="ecran-accueil-sous">{{ $marqueAccueil->ville }}</div>@endif
                 <div class="ecran-accueil-barre"><span></span></div>
                 <div class="ecran-accueil-sous mt-3">Chargement de l'espace de connexion…</div>
+                <div class="ecran-accueil-passer">Touchez l'écran pour continuer</div>
             </div>
         </div>
         <script>
@@ -63,11 +64,17 @@
         (() => {
             const ecran = document.getElementById('ecranAccueil');
             if (!ecran) { document.getElementById('email')?.focus(); return; }
+            let ferme = false;
             const fermer = () => {
+                if (ferme) return;
+                ferme = true;
                 ecran.classList.add('fini');
                 setTimeout(() => { ecran.remove(); document.getElementById('email')?.focus(); }, 400);
             };
             setTimeout(fermer, {{ $duree * 1000 }});
+            // Pressé de se connecter : un toucher, un clic ou une touche passe directement au formulaire
+            ecran.addEventListener('click', fermer);
+            document.addEventListener('keydown', fermer, { once: true });
         })();
     </script>
     @endpush

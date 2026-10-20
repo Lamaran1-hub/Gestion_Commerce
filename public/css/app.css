@@ -332,6 +332,7 @@ a.kpi:hover { background: var(--marque-pale); }
   table.en-cartes > tbody > tr > td { overflow-wrap: anywhere; }
   table.en-cartes > tbody > tr > td * { white-space: normal; }
   table.en-cartes > tbody > tr > td .d-flex { flex-wrap: wrap; }
+  table.en-cartes > tfoot { display: block; }
   table.en-cartes > tfoot > tr { display: flex; justify-content: space-between; gap: .5rem; padding: .55rem .9rem; border-top: 2px solid var(--ligne); }
   table.en-cartes > tfoot > tr > td, table.en-cartes > tfoot > tr > th { border: 0; padding: 0; }
 }
@@ -423,3 +424,28 @@ a.kpi:hover { background: var(--marque-pale); }
 .nav-pills { --bs-nav-pills-link-active-bg: var(--marque); --bs-nav-link-color: var(--marque-fonce); --bs-nav-link-hover-color: var(--marque); }
 /* Téléphone : en-tête plus serré pour que le titre (ex. « Nouvelle vente » à la caisse) reste lisible */
 @media (max-width: 575.98px) { .haut { gap: .45rem; } .haut .titre-haut { min-width: 0; flex: 1 1 auto; } }
+
+/* Pied de bloc : actions liées au contenu, calées en bas quand les blocs d'une rangée ont la même hauteur */
+.bloc:has(> .bloc-pied) { display: flex; flex-direction: column; }
+.bloc-pied { margin-top: auto; padding: .7rem 1.1rem; border-top: 1px solid var(--ligne); display: flex; flex-wrap: wrap; gap: .5rem; }
+/* État vide qui invite à agir (au lieu d'une phrase perdue dans un grand bloc blanc) */
+.etat-vide { text-align: center; color: var(--doux); padding: 1.25rem .5rem; max-width: 34ch; margin-inline: auto; }
+.etat-vide > i { display: grid; place-items: center; width: 3rem; height: 3rem; margin: 0 auto .75rem; border-radius: 50%;
+  background: var(--marque-pale); color: var(--marque); font-size: 1.35rem; }
+/* Répartition (ex. encaissements par mode) : montant, part et barre proportionnelle */
+.repartition + .repartition { margin-top: .9rem; }
+.repartition-barre { height: 6px; border-radius: 99px; background: var(--papier); margin-top: .35rem; overflow: hidden; }
+.repartition-barre > span { display: block; height: 100%; border-radius: inherit; background: var(--marque); }
+/* Étiquettes d'état et noms en tableau : jamais coupés en deux lignes */
+.etat { white-space: nowrap; }
+@media (min-width: 768px) { .nom-ligne { white-space: nowrap; } }
+/* Caisse : tuiles de même hauteur sur une rangée, nom sur deux lignes équilibrées, prix alignés, retour visuel au toucher */
+#tuiles > [class*="col-"] { display: flex; }
+.produit-tuile { height: 100%; transition: border-color .15s, background-color .15s, transform .12s cubic-bezier(.16, 1, .3, 1); }
+.produit-tuile .nom { text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.5em; }
+.produit-tuile > .small:last-child { margin-top: auto; }
+.produit-tuile:active:not(:disabled) { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) { .produit-tuile:active:not(:disabled) { transform: none; } }
+/* Produit en rupture : lisible (contraste suffisant) mais visiblement indisponible */
+.produit-tuile:disabled { opacity: 1; background: var(--papier); border-style: dashed; color: var(--doux); cursor: not-allowed; }
+.produit-tuile:disabled .montant { color: var(--doux); }
