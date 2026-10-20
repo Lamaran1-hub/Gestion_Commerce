@@ -61,7 +61,7 @@
                 <div class="col-md-6"><label class="form-label" for="site">Site web</label>
                     <input name="site" id="site" value="{{ $v('site') }}" class="form-control"></div>
                 <div class="col-md-4"><label class="form-label" for="telephone">Téléphone</label>
-                    <input name="telephone" id="telephone" value="{{ $v('telephone') }}" class="form-control"></div>
+                    <input type="tel" autocomplete="tel" name="telephone" id="telephone" value="{{ $v('telephone') }}" class="form-control"></div>
                 <div class="col-md-4"><label class="form-label" for="whatsapp">WhatsApp</label>
                     <input name="whatsapp" id="whatsapp" value="{{ $v('whatsapp') }}" class="form-control" placeholder="+224…"></div>
                 <div class="col-md-4"><label class="form-label" for="email">E-mail</label>

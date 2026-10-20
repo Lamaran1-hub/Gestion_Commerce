@@ -63,7 +63,7 @@
                     <div class="col-6"><label class="form-label small" for="ville">Ville</label>
                         <input name="ville" id="ville" value="{{ old('ville', auth()->user()->boutique->ville) }}" class="form-control"></div>
                     <div class="col-6"><label class="form-label small" for="telephone">Téléphone</label>
-                        <input name="telephone" id="telephone" value="{{ old('telephone') }}" class="form-control"></div>
+                        <input type="tel" autocomplete="tel" name="telephone" id="telephone" value="{{ old('telephone') }}" class="form-control"></div>
                     <div class="col-12"><label class="form-label small" for="adresse">Adresse</label>
                         <input name="adresse" id="adresse" value="{{ old('adresse') }}" class="form-control" placeholder="Quartier, commune"></div>
                     <div class="col-12"><div class="form-check">

@@ -36,7 +36,7 @@
         'clotures.*' => ['caisse', 'ventes', 'rapports'],
         'credits.*' => ['ventes', 'clients', 'rapports'],
         'clients.*' => ['caisse', 'credits', 'ventes'],
-        'produits.*' => ['commander', 'peremptions', 'promotions', 'categories', 'appro', 'inventaire', 'mouvements', 'fournisseurs'],
+        'produits.*' => ['commander', 'appro', 'inventaire', 'categories', 'peremptions'],
         'categories.*' => ['produits', 'appro', 'fournisseurs'],
         'approvisionnements.*' => ['commander', 'produits', 'fournisseurs', 'dettes', 'mouvements'],
         'stock.a-commander' => ['appro', 'fournisseurs', 'dettes', 'produits'],

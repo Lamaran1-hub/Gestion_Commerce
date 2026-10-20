@@ -191,6 +191,8 @@
 </div>
 @includeWhen($barreBas, 'layouts._barre-bas')
 <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+{{-- Erreurs de saisie : app.js les place sous chaque champ concerné --}}
+@if ($errors->any())<script>window.erreursFormulaire = @json($errors->getMessages());</script>@endif
 
 @if (! $estAdmin && $b)
     <div class="modal fade" id="modaleRecherche" tabindex="-1" aria-labelledby="titreRecherche" aria-hidden="true">
@@ -216,7 +218,7 @@
         </div>
     </div>
 @endif
-<script src="{{ asset('js/app.js') }}?v=10"></script>
+<script src="{{ asset('js/app.js') }}?v=12"></script>
 <script src="{{ asset('js/hors-ligne.js') }}?v=1"></script>
 @stack('scripts')
 </body>

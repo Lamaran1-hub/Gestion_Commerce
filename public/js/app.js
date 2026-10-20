@@ -104,6 +104,60 @@ document.addEventListener('click', (e) => {
     .then((ok) => { if (ok) window.location.href = lien.href; });
 });
 
+/* ---------- Formulaires : erreurs à côté des champs, pas de double envoi ---------- */
+
+// Les erreurs renvoyées par le serveur s'affichent sous chaque champ concerné, et le premier champ fautif est mis en vue
+(() => {
+  const erreurs = window.erreursFormulaire || {};
+  let premier = null;
+  Object.entries(erreurs).forEach(([cle, messages]) => {
+    // « composants.0.quantite » → name="composants[0][quantite]"
+    const nom = cle.split('.').map((p, i) => (i ? `[${p}]` : p)).join('');
+    const champ = document.querySelector(`.contenu [name="${CSS.escape(nom)}"]:not([type=hidden]), .contenu [name="${CSS.escape(nom)}[]"]:not([type=hidden])`);
+    if (!champ) return;
+    premier ??= champ;
+    if (champ.classList.contains('is-invalid')) return;   // déjà signalé par la page
+    champ.classList.add('is-invalid');
+    champ.setAttribute('aria-invalid', 'true');
+    const message = document.createElement('div');
+    message.className = 'invalid-feedback d-block';
+    message.id = 'erreur-' + nom.replace(/\W+/g, '-');
+    message.textContent = messages[0];
+    champ.setAttribute('aria-describedby', [champ.getAttribute('aria-describedby'), message.id].filter(Boolean).join(' '));
+    (champ.closest('.input-group, .form-check, .champ-mdp') || champ).insertAdjacentElement('afterend', message);
+    champ.addEventListener('input', () => { champ.classList.remove('is-invalid'); message.remove(); }, { once: true });
+  });
+  premier ??= document.querySelector('.contenu .is-invalid');
+  if (premier) {
+    premier.scrollIntoView({ block: 'center' });
+    premier.focus({ preventScroll: true });
+  }
+})();
+
+// Un clic sur « Enregistrer » ne part qu'une fois : le bouton passe en « Envoi… » le temps que la page suivante arrive
+document.addEventListener('submit', (e) => {
+  const form = e.target;
+  if (e.defaultPrevented || !(form instanceof HTMLFormElement) || 'sansBlocage' in form.dataset) return;
+  if ((form.getAttribute('method') || 'get').toLowerCase() !== 'post' || form.target === '_blank') return;
+  const bouton = e.submitter;
+  if (!bouton || bouton.matches('.dropdown-item')) return;
+  // Après l'envoi (le nom et la valeur du bouton sont déjà partis avec le formulaire)
+  setTimeout(() => {
+    bouton.disabled = true;
+    bouton.dataset.texte = bouton.innerHTML;
+    bouton.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Envoi…';
+  }, 0);
+  // Téléchargement ou envoi sans changement de page : le bouton revient de lui-même
+  setTimeout(() => { bouton.disabled = false; if (bouton.dataset.texte) bouton.innerHTML = bouton.dataset.texte; }, 8000);
+});
+// Retour arrière du navigateur : la page restaurée retrouve des boutons actifs
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) document.querySelectorAll('button[data-texte]').forEach((b) => { b.disabled = false; b.innerHTML = b.dataset.texte; });
+});
+
+// Adresses e-mail : pas de correcteur orthographique ni de majuscule automatique
+document.querySelectorAll('input[type=email]').forEach((i) => { i.spellcheck = false; i.autocapitalize = 'none'; });
+
 /* ---------- Œil pour voir le mot de passe saisi ---------- */
 
 function ajouterOeil(input) {
@@ -460,3 +514,15 @@ document.querySelectorAll('.contenu table.table').forEach((t) => {
 window.echapper = echapper;
 window.gnf = (n) => Math.round(n || 0).toLocaleString('fr-FR').replace(/ | /g, ' ') + ' GNF';
 window.nombre = (v) => Number(String(v ?? '').replace(/\D/g, '')) || 0;
+
+// Focus automatique seulement sur ordinateur : sur téléphone, le clavier qui surgit cache le formulaire
+if (window.matchMedia('(min-width: 992px)').matches && !document.querySelector('.contenu .is-invalid')) {
+  document.querySelector('[data-focus-ordinateur]')?.focus();
+}
+
+// Champs obligatoires : un astérisque discret après le libellé (les autres champs sont facultatifs)
+document.querySelectorAll('.contenu [required]:not([type=checkbox]):not([type=radio]):not([type=hidden])').forEach((champ) => {
+  const libelle = champ.id && document.querySelector(`.contenu label[for="${CSS.escape(champ.id)}"]`);
+  if (!libelle || libelle.querySelector('.requis') || libelle.classList.contains('visually-hidden')) return;
+  libelle.insertAdjacentHTML('beforeend', '<span class="requis" title="Obligatoire" aria-hidden="true"> *</span>');
+});

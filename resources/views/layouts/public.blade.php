@@ -36,7 +36,7 @@
     </section>
 </div>
 <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ asset('js/app.js') }}?v=10"></script>
+<script src="{{ asset('js/app.js') }}?v=12"></script>
 @stack('scripts')
 </body>
 </html>

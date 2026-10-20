@@ -316,7 +316,7 @@
                     <div class="modal-body row g-3">
                         <div class="col-6"><label class="form-label" for="nc_prenom">Prénom</label><input id="nc_prenom" name="prenom" class="form-control"></div>
                         <div class="col-6"><label class="form-label" for="nc_nom">Nom</label><input id="nc_nom" name="nom" class="form-control" required></div>
-                        <div class="col-12"><label class="form-label" for="nc_tel">Téléphone</label><input id="nc_tel" name="telephone" class="form-control"></div>
+                        <div class="col-12"><label class="form-label" for="nc_tel">Téléphone</label><input type="tel" autocomplete="off" id="nc_tel" name="telephone" class="form-control"></div>
                         <div class="col-6"><label class="form-label" for="nc_quartier">Quartier de résidence</label><input id="nc_quartier" name="quartier" class="form-control"></div>
                         <div class="col-6"><label class="form-label" for="nc_ville">Ville</label><input id="nc_ville" name="ville" class="form-control"></div>
                         <div class="col-12 text-danger small" id="erreurClient"></div>

@@ -11,7 +11,7 @@
 <div class="col-md-6"><label class="form-label" for="responsable_telephone">Téléphone du responsable</label>
     <input name="responsable_telephone" id="responsable_telephone" value="{{ old('responsable_telephone', $b?->responsable_telephone) }}" class="form-control"></div>
 <div class="col-md-6"><label class="form-label" for="telephone">Téléphone de la boutique</label>
-    <input name="telephone" id="telephone" value="{{ old('telephone', $b?->telephone) }}" class="form-control"></div>
+    <input type="tel" autocomplete="tel" name="telephone" id="telephone" value="{{ old('telephone', $b?->telephone) }}" class="form-control"></div>
 <div class="col-md-6"><label class="form-label" for="email">E-mail</label>
     <input type="email" name="email" id="email" value="{{ old('email', $b?->email) }}" class="form-control"></div>
 <div class="col-md-8"><label class="form-label" for="adresse">Adresse (quartier, commune)</label>

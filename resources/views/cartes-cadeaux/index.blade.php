@@ -40,7 +40,7 @@
                 <label class="form-label small" for="beneficiaire">Offerte à</label>
                 <div class="row g-2">
                     <div class="col-7"><input name="beneficiaire" id="beneficiaire" value="{{ old('beneficiaire') }}" class="form-control" maxlength="120" placeholder="Nom (facultatif)"></div>
-                    <div class="col-5"><input name="telephone" value="{{ old('telephone') }}" class="form-control" maxlength="30" inputmode="tel" placeholder="Téléphone" aria-label="Téléphone du bénéficiaire"></div>
+                    <div class="col-5"><input type="tel" autocomplete="off" name="telephone" value="{{ old('telephone') }}" class="form-control" maxlength="30" inputmode="tel" placeholder="Téléphone" aria-label="Téléphone du bénéficiaire"></div>
                 </div>
                 <input name="message" value="{{ old('message') }}" class="form-control mt-2" maxlength="255" placeholder="Petit mot imprimé sur la carte (facultatif)" aria-label="Message">
                 <div class="form-text">L'argent entre dans la caisse aujourd'hui. Le code imprimé sur la carte permet de la dépenser : la carte n'est pas nominative.</div>

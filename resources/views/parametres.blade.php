@@ -72,7 +72,7 @@
                     <div class="col-12"><label class="form-label" for="nom">Nom de la boutique</label>
                         <input name="nom" id="nom" value="{{ old('nom', $boutique->nom) }}" class="form-control" required></div>
                     <div class="col-sm-6"><label class="form-label" for="telephone">Téléphone(s)</label>
-                        <input name="telephone" id="telephone" value="{{ old('telephone', $boutique->telephone) }}" class="form-control"></div>
+                        <input type="tel" autocomplete="tel" name="telephone" id="telephone" value="{{ old('telephone', $boutique->telephone) }}" class="form-control"></div>
                     <div class="col-sm-6"><label class="form-label" for="email">E-mail</label>
                         <input type="email" name="email" id="email" value="{{ old('email', $boutique->email) }}" class="form-control"></div>
                     <div class="col-sm-8"><label class="form-label" for="adresse">Adresse</label>

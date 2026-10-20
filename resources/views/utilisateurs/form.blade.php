@@ -7,7 +7,7 @@
         <div class="col-md-6"><label class="form-label" for="prenom">Prénom</label><input name="prenom" id="prenom" value="{{ old('prenom', $utilisateur->prenom) }}" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label" for="nom">Nom</label><input name="nom" id="nom" value="{{ old('nom', $utilisateur->nom) }}" class="form-control" required></div>
         <div class="col-md-6"><label class="form-label" for="email">E-mail (identifiant de connexion)</label><input type="email" name="email" id="email" value="{{ old('email', $utilisateur->email) }}" class="form-control" required></div>
-        <div class="col-md-6"><label class="form-label" for="telephone">Téléphone</label><input name="telephone" id="telephone" value="{{ old('telephone', $utilisateur->telephone) }}" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label" for="telephone">Téléphone</label><input type="tel" autocomplete="off" name="telephone" id="telephone" value="{{ old('telephone', $utilisateur->telephone) }}" class="form-control"></div>
         <div class="col-md-6"><label class="form-label" for="role_id">Rôle</label>
             @php($soiMeme = $utilisateur->exists && $utilisateur->id === auth()->id())
             {{-- Son propre compte : rôle et activation ne se modifient pas (on perdrait l'accès) --}}

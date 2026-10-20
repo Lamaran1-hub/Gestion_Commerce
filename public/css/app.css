@@ -449,3 +449,9 @@ a.kpi:hover { background: var(--marque-pale); }
 /* Produit en rupture : lisible (contraste suffisant) mais visiblement indisponible */
 .produit-tuile:disabled { opacity: 1; background: var(--papier); border-style: dashed; color: var(--doux); cursor: not-allowed; }
 .produit-tuile:disabled .montant { color: var(--doux); }
+
+/* Formulaires longs : sections titrées, colonne d'actions qui reste visible sur ordinateur */
+.titre-section { font-size: 1rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: .5rem; }
+.titre-section > i { color: var(--marque); }
+@media (min-width: 992px) { .formulaire-cote { position: sticky; top: 1rem; } }
+.requis { color: var(--rouge); font-weight: 600; }

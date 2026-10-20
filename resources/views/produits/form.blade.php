@@ -5,9 +5,10 @@
     <form method="post" enctype="multipart/form-data" action="{{ $produit->exists ? route('produits.update', $produit) : route('produits.store') }}" class="row g-4">
         @csrf @if ($produit->exists) @method('put') @endif
         <div class="col-lg-8">
-            <div class="bloc bloc-corps row g-3">
+            <section class="bloc bloc-corps row g-3" aria-labelledby="secIdentite">
+                <div class="col-12"><h2 class="titre-section" id="secIdentite"><i class="bi bi-tag"></i>Identification</h2></div>
                 <div class="col-md-8"><label class="form-label" for="designation">Désignation</label>
-                    <input name="designation" id="designation" value="{{ old('designation', $produit->designation) }}" class="form-control" required autofocus></div>
+                    <input name="designation" id="designation" value="{{ old('designation', $produit->designation) }}" class="form-control" required data-focus-ordinateur></div>
                 <div class="col-md-4"><label class="form-label" for="code_barre">Code-barres</label>
                     <input name="code_barre" id="code_barre" value="{{ old('code_barre', $produit->code_barre) }}" class="form-control" placeholder="Scannez le produit">
                     <div class="form-text">Placez le curseur ici puis scannez.</div></div>
@@ -22,6 +23,9 @@
                 <div class="col-md-4"><label class="form-label" for="unite">Unité</label>
                     <input name="unite" id="unite" list="unites" value="{{ old('unite', $produit->unite) }}" class="form-control" required>
                     <datalist id="unites">@foreach (config('gestion.unites') as $u)<option value="{{ $u }}">@endforeach</datalist></div>
+            </section>
+            <section class="bloc bloc-corps row g-3 mt-3" aria-labelledby="secPrix">
+                <div class="col-12"><h2 class="titre-section" id="secPrix"><i class="bi bi-cash-coin"></i>Prix{{ boutique()->tva_active ? ' et TVA' : '' }}</h2></div>
                 <div class="col-md-4"><label class="form-label" for="prix_achat">Prix d'achat (GNF)</label>
                     <input name="prix_achat" id="prix_achat" data-montant inputmode="numeric" value="{{ old('prix_achat', $produit->prix_achat) }}" class="form-control text-end" required></div>
                 <div class="col-md-4"><label class="form-label" for="prix_vente">Prix de vente{{ boutique()->tva_active ? (boutique()->prix_ttc ? ' TTC' : ' HT') : '' }} (GNF)</label>
@@ -47,8 +51,11 @@
                     <div class="col-md-4 {{ $regime === 'autre' ? '' : 'd-none' }}" id="blocTauxAutre"><label class="form-label" for="taux_tva_autre">Taux (%)</label>
                         <input type="number" step="0.01" min="0" max="50" name="taux_tva_autre" id="taux_tva_autre" value="{{ old('taux_tva_autre', $regime === 'autre' ? (float) $produit->taux_tva : '') }}" class="form-control"></div>
                 @endif
+            </section>
+            <section class="bloc bloc-corps row g-3 mt-3" aria-labelledby="secStock">
+                <div class="col-12"><h2 class="titre-section" id="secStock"><i class="bi bi-box-seam"></i>Stock et options</h2></div>
                 @if (fonction('vitrine'))
-                    <div class="col-md-4 d-flex align-items-end"><div class="form-check form-switch mb-2">
+                    <div class="col-12"><div class="form-check form-switch">
                         <input type="hidden" name="en_vitrine" value="0">
                         <input type="checkbox" name="en_vitrine" value="1" id="en_vitrine" class="form-check-input" @checked(old('en_vitrine', $produit->en_vitrine ?? true))>
                         <label for="en_vitrine" class="form-check-label">Afficher dans la vitrine en ligne</label></div></div>
@@ -122,9 +129,10 @@
                     <input type="hidden" name="actif" value="0">
                     <input type="checkbox" name="actif" value="1" id="actif" class="form-check-input" @checked(old('actif', $produit->actif))>
                     <label for="actif" class="form-check-label">Produit en vente (visible à la caisse)</label></div></div>
-            </div>
+            </section>
         </div>
         <div class="col-lg-4">
+            <div class="formulaire-cote">
             <div class="bloc bloc-corps">
                 <label class="form-label" for="image">Photo du produit</label>
                 @if ($produit->imageUrl())<img src="{{ $produit->imageUrl() }}" alt="" class="d-block mb-2 rounded border" style="max-width:100%;max-height:180px">@endif
@@ -135,6 +143,7 @@
                 <button class="btn btn-primary btn-lg">{{ $produit->exists ? 'Enregistrer les modifications' : 'Ajouter le produit' }}</button>
                 @unless ($produit->exists)<button name="continuer" value="1" class="btn btn-outline-primary">Ajouter et saisir un autre</button>@endunless
                 <a href="{{ route('produits.index') }}" class="btn btn-light">Annuler</a>
+            </div>
             </div>
         </div>
     </form>

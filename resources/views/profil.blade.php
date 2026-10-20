@@ -21,7 +21,7 @@
                         @error('mot_de_passe_email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         <div class="form-text">Un message de sécurité sera envoyé à votre ancienne adresse.</div></div>
                     <div class="col-sm-6"><label class="form-label" for="telephone">Téléphone</label>
-                        <input name="telephone" id="telephone" value="{{ old('telephone', $user->telephone) }}" class="form-control"></div>
+                        <input type="tel" autocomplete="tel" name="telephone" id="telephone" value="{{ old('telephone', $user->telephone) }}" class="form-control"></div>
                     <div class="col-12"><div class="form-check form-switch">
                         <input type="hidden" name="recevoir_nouveautes" value="0">
                         <input type="checkbox" name="recevoir_nouveautes" value="1" id="recevoir_nouveautes" class="form-check-input" @checked(old('recevoir_nouveautes', $user->recevoir_nouveautes))>

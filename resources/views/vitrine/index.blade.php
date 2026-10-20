@@ -63,7 +63,7 @@
                 <div class="col-sm-6"><label class="form-label small" for="nom">Votre nom</label>
                     <input name="nom" id="nom" class="form-control" required maxlength="120" autocomplete="name" value="{{ old('nom') }}"></div>
                 <div class="col-sm-6"><label class="form-label small" for="telephone">Votre téléphone</label>
-                    <input name="telephone" id="telephone" class="form-control" required inputmode="tel" autocomplete="tel" placeholder="6XX XX XX XX" value="{{ old('telephone') }}"></div>
+                    <input type="tel" autocomplete="tel" name="telephone" id="telephone" class="form-control" required inputmode="tel" autocomplete="tel" placeholder="6XX XX XX XX" value="{{ old('telephone') }}"></div>
                 <div class="col-12"><label class="form-label small" for="note">Précisions (livraison, quartier…)</label>
                     <input name="note" id="note" class="form-control" maxlength="500" value="{{ old('note') }}"></div>
                 <div class="col-12 d-grid"><button class="btn btn-success btn-lg"><i class="bi bi-whatsapp me-1"></i>Envoyer ma commande</button></div>
