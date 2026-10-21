@@ -16,6 +16,19 @@ class FournisseurController extends Controller
         ]);
     }
 
+    /** Fiche fournisseur : ce qu'on lui a acheté, ce qu'on lui doit, ce qu'il nous fournit. */
+    public function show(Fournisseur $fournisseur)
+    {
+        return view('fournisseurs.show', [
+            'fournisseur' => $fournisseur,
+            'totalAppro' => (int) $fournisseur->approvisionnements()->sum('total'),
+            'du' => $fournisseur->soldeDu(),
+            'avoir' => $fournisseur->avoirDisponible(),
+            'receptions' => $fournisseur->approvisionnements()->latest('date_appro')->latest('id')->paginate(15),
+            'produits' => $fournisseur->produits()->orderBy('designation')->get(['id', 'designation', 'stock', 'unite', 'prix_achat', 'seuil_alerte']),
+        ]);
+    }
+
     public function create()
     {
         return view('fournisseurs.form', ['fournisseur' => new Fournisseur]);

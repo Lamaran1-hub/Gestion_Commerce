@@ -15,7 +15,7 @@
         @forelse ($dettes as $d)
             <div class="bloc">
                 <div class="bloc-entete flex-wrap">
-                    <div><h2 class="mb-0">{{ $d['fournisseur']?->nom }}</h2>
+                    <div><h2 class="mb-0">@if ($d['fournisseur'] && auth()->user()->can('fournisseurs.gerer'))<a href="{{ route('fournisseurs.show', $d['fournisseur']) }}" class="text-reset">{{ $d['fournisseur']->nom }}</a>@else{{ $d['fournisseur']?->nom }}@endif</h2>
                         <div class="small text-doux">{{ collect([$d['fournisseur']?->contact, $d['fournisseur']?->telephone])->filter()->implode(' · ') }}</div></div>
                     <div class="text-end"><div class="fs-5 fw-bold montant">{{ gnf($d['du']) }}</div>
                         @if ($d['en_retard'])<span class="etat etat-rupture">{{ gnf($d['en_retard']) }} en retard</span>

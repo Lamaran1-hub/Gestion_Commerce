@@ -44,13 +44,13 @@
         </div>
     </div>
     <div class="row g-3 mb-3">
-        <div class="col-md-4"><div class="bloc kpi"><div class="etiquette">Total acheté</div><div class="valeur montant">{{ gnf($totalAchats) }}</div>
+        <div class="col-6 col-md-4"><div class="bloc kpi h-100"><div class="etiquette">Total acheté</div><div class="valeur montant">{{ gnf($totalAchats) }}</div>
             @if (boutique()->fidelite_taux > 0 || $client->points)<div class="small text-doux"><i class="bi bi-star-fill text-warning"></i> {{ number_format($client->points, 0, ',', ' ') }} points de fidélité</div>@endif
             @if ($client->avoir > 0)<div class="small text-success fw-semibold" id="soldeAvoirClient"><i class="bi bi-ticket-perforated"></i> Avoir disponible : {{ gnf($client->avoir) }}
                 <a href="{{ route('clients.bon-avoir', $client) }}?imprimer=1" target="_blank" class="ms-1 fw-normal" id="bonSoldeAvoir"><i class="bi bi-printer"></i> Bon de solde</a></div>@endif</div></div>
-        <div class="col-md-4"><div class="bloc kpi"><div class="etiquette">Reste à payer</div><div class="valeur montant {{ $du ? 'text-danger' : '' }}">{{ gnf($du) }}</div>
+        <div class="col-6 col-md-4"><div class="bloc kpi h-100"><div class="etiquette">Reste à payer</div><div class="valeur montant {{ $du ? 'text-danger' : '' }}">{{ gnf($du) }}</div>
             @if ($du > 0 && $client->derniere_relance_le)<div class="small text-doux">Relancé {{ $client->derniere_relance_le->diffForHumans() }}</div>@endif</div></div>
-        <div class="col-md-4">
+        <div class="col-12 col-md-4">
             @if ($du > 0)
                 @can('paiements.creer')
                     <form method="post" action="{{ route('credits.store', $client) }}" class="bloc bloc-corps py-2"
@@ -71,18 +71,23 @@
         <div class="col-lg-8">
             <div class="bloc">
                 <div class="bloc-entete"><h2 class="mb-0">Achats</h2></div>
-                <table class="table table-hover">
-                    <thead><tr><th>N°</th><th>Date</th><th class="text-end">Total</th><th class="text-end">Reste</th><th>État</th></tr></thead>
+                <div class="table-responsive"><table class="table table-hover mb-0 align-middle" data-cartes="non">
+                    <thead><tr><th>N°</th><th class="d-none d-sm-table-cell">Date</th><th class="text-end">Total</th><th class="text-end d-none d-sm-table-cell">Reste</th><th class="d-none d-sm-table-cell">État</th></tr></thead>
                     <tbody>
                     @forelse ($ventes as $v)
-                        <tr><td class="text-nowrap"><a href="{{ route('ventes.show', $v) }}">{{ $v->numero }}</a></td><td class="text-nowrap">{{ $v->date_vente->format('d/m/Y') }}</td>
-                            <td class="text-end montant">{{ gnf($v->total_ttc) }}</td><td class="text-end montant">{{ $v->resteAPayer() ? gnf($v->resteAPayer()) : '—' }}</td>
-                            <td>@include('partials.etat-vente', ['vente' => $v])</td></tr>
+                        <tr><td class="text-nowrap"><a href="{{ route('ventes.show', $v) }}" class="fw-semibold">{{ $v->numero }}</a>
+                                <div class="small text-doux d-sm-none">{{ $v->date_vente->format('d/m/Y') }}</div>
+                                <div class="d-sm-none mt-1">@include('partials.etat-vente', ['vente' => $v])</div></td>
+                            <td class="text-nowrap d-none d-sm-table-cell">{{ $v->date_vente->format('d/m/Y') }}</td>
+                            <td class="text-end montant text-nowrap">{{ gnf($v->total_ttc) }}
+                                @if ($v->resteAPayer())<div class="small text-danger d-sm-none">reste {{ gnf($v->resteAPayer()) }}</div>@endif</td>
+                            <td class="text-end montant text-nowrap d-none d-sm-table-cell">{{ $v->resteAPayer() ? gnf($v->resteAPayer()) : '—' }}</td>
+                            <td class="d-none d-sm-table-cell">@include('partials.etat-vente', ['vente' => $v])</td></tr>
                     @empty
-                        <tr><td colspan="5" class="vide">Aucun achat.</td></tr>
+                        <tr><td colspan="5" class="vide">Aucun achat pour l'instant.</td></tr>
                     @endforelse
                     </tbody>
-                </table>
+                </table></div>
             </div>
             <div class="mt-3">{{ $ventes->links() }}</div>
         </div>

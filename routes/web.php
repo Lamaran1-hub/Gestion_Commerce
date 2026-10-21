@@ -262,6 +262,7 @@ Route::middleware(['auth', 'boutique'])->group(function () {
         Route::delete('/clients/{client}/prix/{prix}', [\App\Http\Controllers\PrixClientController::class, 'destroy'])->middleware('can:ventes.remise')->name('clients.prix.destroy');
     });
     Route::resource('fournisseurs', FournisseurController::class)->except(['show'])->middleware('can:fournisseurs.gerer');
+    Route::get('/fournisseurs/{fournisseur}', [FournisseurController::class, 'show'])->whereNumber('fournisseur')->middleware('can:fournisseurs.gerer')->name('fournisseurs.show');
 
     // Dépenses et rapports
     Route::resource('depenses', DepenseController::class)->except(['show', 'create'])->middleware('can:depenses.gerer');

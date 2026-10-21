@@ -10,16 +10,16 @@
         </div>
     </div>
     <div class="row g-3 mb-3">
-        <div class="col-md-3"><div class="bloc kpi"><div class="etiquette">{{ $produit->est_kit ? 'Kits formables' : 'Stock' }}</div><div class="valeur"><span class="etat etat-{{ $produit->etatStock() }} fs-6">{{ qte($produit->stock) }} {{ $produit->unite }}</span></div>
+        <div class="col-6 col-md-3"><div class="bloc kpi h-100"><div class="etiquette">{{ $produit->est_kit ? 'Kits formables' : 'Stock' }}</div><div class="valeur"><span class="etat etat-{{ $produit->etatStock() }} fs-6">{{ qte($produit->stock) }} {{ $produit->unite }}</span></div>
             @php
                 $misDeCote = $produit->est_kit ? 0 : app(\App\Services\MisesDeCote::class)->reserve($produit->id);
             @endphp
             @if ($misDeCote > 0)<a href="{{ route('devis.index', ['etat' => 'mis_de_cote']) }}" class="small d-block mt-1 text-warning-emphasis" id="stockMisDeCote">
                 <i class="bi bi-bookmark-check"></i> dont {{ qte($misDeCote) }} mis de côté · {{ qte(max(0, $produit->stock - $misDeCote)) }} à vendre</a>@endif</div></div>
-        <div class="col-md-3"><div class="bloc kpi"><div class="etiquette">Prix de vente</div><div class="valeur montant">{{ gnf($produit->prix_vente) }}</div></div></div>
+        <div class="col-6 col-md-3"><div class="bloc kpi h-100"><div class="etiquette">Prix de vente</div><div class="valeur montant">{{ gnf($produit->prix_vente) }}</div></div></div>
         @can('produits.prix_achat')
-            <div class="col-md-3"><div class="bloc kpi"><div class="etiquette">Prix d'achat</div><div class="valeur montant">{{ gnf($produit->prix_achat) }}</div></div></div>
-            @unless ($produit->est_kit)<div class="col-md-3"><div class="bloc kpi"><div class="etiquette">Valeur en stock</div><div class="valeur montant">{{ gnf($produit->valeurStock()) }}</div></div></div>@endunless
+            <div class="col-6 col-md-3"><div class="bloc kpi h-100"><div class="etiquette">Prix d'achat</div><div class="valeur montant">{{ gnf($produit->prix_achat) }}</div></div></div>
+            @unless ($produit->est_kit)<div class="col-6 col-md-3"><div class="bloc kpi h-100"><div class="etiquette">Valeur en stock</div><div class="valeur montant">{{ gnf($produit->valeurStock()) }}</div></div></div>@endunless
         @endcan
     </div>
     @if ($produit->est_kit)
@@ -54,13 +54,18 @@
             : vendre ce kit sort aussi ce produit du stock.</div>
     @endif
     <div class="bloc mb-3" id="historiquePrix">
-        <div class="bloc-entete"><h2 class="mb-0">Historique des prix</h2><span class="small text-doux">les 15 derniers changements</span></div>
+        <div class="bloc-entete"><h2 class="mb-0">Historique des prix</h2>@if ($historiquePrix->isNotEmpty())<span class="small text-doux d-none d-sm-inline">les 15 derniers changements</span>@endif</div>
+        @if ($historiquePrix->isEmpty())
+            <p class="bloc-corps small text-doux mb-0">Aucun changement de prix pour l'instant. Chaque modification du prix d'achat ou de vente sera notée ici.</p>
+        @else
         <div class="table-responsive">
             <table class="table mb-0 align-middle">
                 <thead><tr><th class="d-none d-sm-table-cell">Date</th><th>Prix</th><th class="text-end d-none d-sm-table-cell">Avant</th><th class="text-end">Après</th><th class="d-none d-md-table-cell">Origine</th></tr></thead>
                 <tbody>
-                @forelse ($historiquePrix as $h)
-                    @php($variation = $h->variation())
+                @foreach ($historiquePrix as $h)
+                    @php
+                        $variation = $h->variation();
+                    @endphp
                     {{-- Sur téléphone : date sous le libellé, ancien prix sous le nouveau --}}
                     <tr><td class="small text-nowrap d-none d-sm-table-cell">{{ $h->created_at->format('d/m/Y H:i') }}</td>
                         <td>{{ $h->libelleChamp() }}<div class="small text-doux d-sm-none">{{ $h->created_at->format('d/m/Y H:i') }}</div>
@@ -70,12 +75,11 @@
                             @if ($h->ancien !== null)<div class="small text-doux fw-normal d-sm-none">avant {{ gnf($h->ancien) }}</div>@endif
                             @if ($variation !== null)<div class="small {{ $variation < 0 ? 'text-danger' : 'text-success' }}">{{ $variation > 0 ? '+' : '' }}{{ number_format($variation, 1, ',', ' ') }} %</div>@endif</td>
                         <td class="d-none d-md-table-cell small">{{ $h->origine }}<div class="text-doux">{{ $h->auteur?->nomComplet() }}</div></td></tr>
-                @empty
-                    <tr><td colspan="5" class="vide">Aucun changement de prix depuis l'activation de l'historique.</td></tr>
-                @endforelse
+                @endforeach
                 </tbody>
             </table>
         </div>
+        @endif
     </div>
     @if ($produit->est_kit)
         <p class="small text-doux"><i class="bi bi-info-circle me-1"></i>Un kit n'a pas d'historique de stock propre : chaque vente apparaît dans l'historique de ses produits.</p>
@@ -83,13 +87,17 @@
     <div class="bloc">
         <div class="bloc-entete"><h2 class="mb-0">Historique du stock</h2></div>
         <div class="table-responsive">
-            <table class="table">
-                <thead><tr><th>Date</th><th>Opération</th><th>Détail</th><th class="text-end">Quantité</th><th class="text-end">Stock après</th><th>Par</th></tr></thead>
+            <table class="table mb-0 align-middle" data-cartes="non">
+                <thead><tr><th class="d-none d-sm-table-cell">Date</th><th>Opération</th><th class="d-none d-md-table-cell">Détail</th><th class="text-end">Quantité</th><th class="text-end d-none d-sm-table-cell">Stock après</th><th class="d-none d-lg-table-cell">Par</th></tr></thead>
                 <tbody>
                 @forelse ($mouvements as $m)
-                    <tr><td>{{ $m->created_at->format('d/m/Y H:i') }}</td><td>{{ $m->libelle() }}</td><td class="text-doux">{{ $m->motif }}</td>
-                        <td class="text-end fw-semibold {{ $m->quantite < 0 ? 'text-danger' : 'text-success' }}">{{ $m->quantite > 0 ? '+' : '' }}{{ qte($m->quantite) }}</td>
-                        <td class="text-end">{{ qte($m->stock_apres) }}</td><td class="text-doux">{{ $m->auteur?->nomComplet() }}</td></tr>
+                    <tr><td class="text-nowrap d-none d-sm-table-cell">{{ $m->created_at->format('d/m/Y H:i') }}</td>
+                        <td>{{ $m->libelle() }}<div class="small text-doux d-sm-none">{{ $m->created_at->format('d/m/Y H:i') }}</div>
+                            @if ($m->motif)<div class="small text-doux d-md-none">{{ $m->motif }}</div>@endif</td>
+                        <td class="text-doux d-none d-md-table-cell">{{ $m->motif }}</td>
+                        <td class="text-end fw-semibold text-nowrap {{ $m->quantite < 0 ? 'text-danger' : 'text-success' }}">{{ $m->quantite > 0 ? '+' : '' }}{{ qte($m->quantite) }}
+                            <div class="small text-doux fw-normal d-sm-none">reste {{ qte($m->stock_apres) }}</div></td>
+                        <td class="text-end d-none d-sm-table-cell">{{ qte($m->stock_apres) }}</td><td class="text-doux d-none d-lg-table-cell">{{ $m->auteur?->nomComplet() }}</td></tr>
                 @empty
                     <tr><td colspan="6" class="vide">Aucun mouvement enregistré.</td></tr>
                 @endforelse

@@ -14,7 +14,7 @@
         <div class="bloc bloc-corps row g-3 mb-3">
             <div class="col-md-5"><label class="form-label" for="fournisseur_id">Fournisseur</label>
                 <div class="input-group"><select name="fournisseur_id" id="fournisseur_id" class="form-select"><option value="">Non précisé</option>
-                    @foreach ($fournisseurs as $f)<option value="{{ $f->id }}" @selected(old('fournisseur_id', $commande?->fournisseur_id) == $f->id)>{{ $f->nom }}</option>@endforeach</select>
+                    @foreach ($fournisseurs as $f)<option value="{{ $f->id }}" @selected(old('fournisseur_id', $commande?->fournisseur_id ?? request()->integer('fournisseur_id')) == $f->id)>{{ $f->nom }}</option>@endforeach</select>
                     @can('fournisseurs.gerer')<button type="button" class="btn btn-outline-primary" data-ajout-rapide="{{ route('fournisseurs.store') }}" data-cible="fournisseur_id" data-titre="Nouveau fournisseur" data-libelle="Nom du fournisseur" title="Nouveau fournisseur" aria-label="Nouveau fournisseur"><i class="bi bi-plus-lg"></i></button>@endcan</div></div>
             <div class="col-md-3"><label class="form-label" for="date_appro">Date de réception</label>
                 <input type="date" name="date_appro" id="date_appro" value="{{ old('date_appro', now()->toDateString()) }}" max="{{ now()->toDateString() }}"
