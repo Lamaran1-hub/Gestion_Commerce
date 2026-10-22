@@ -3,10 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\OperationRefusee;
+use App\Models\AvanceSalaire;
+use App\Models\CommissionVersee;
 use App\Models\JournalActivite;
 use App\Models\Pointage;
 use App\Models\User;
 use App\Models\Vente;
+use App\Services\AvancesSalaire;
+use App\Services\Objectifs;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -62,6 +66,28 @@ class PointageController extends Controller
             'du' => $du, 'au' => $au, 'gerant' => $gerant, 'pointages' => $pointages, 'synthese' => $synthese,
             'presents' => $gerant ? Pointage::with('employe')->whereNull('depart')->whereDate('arrivee', now()->toDateString())->get() : collect(),
             'employes' => $gerant ? User::where('boutique_id', boutique()->id)->where('actif', true)->orderBy('prenom')->get() : collect(),
+        ]);
+    }
+
+    /** Fiche d'un employé : objectif et commission du mois, avances sur salaire, commissions versées, pointages. */
+    public function show(Request $request, User $utilisateur)
+    {
+        abort_unless($utilisateur->boutique_id === boutique()->id, 404);
+        $mois = $request->filled('mois') && preg_match('/^\d{4}-\d{2}$/', $request->mois)
+            ? Carbon::createFromFormat('Y-m-d', $request->mois.'-01')->startOfMonth()
+            : now()->startOfMonth();
+        $avancesSalaire = app(AvancesSalaire::class);
+
+        return view('equipe.show', [
+            'utilisateur' => $utilisateur,
+            'mois' => $mois,
+            'choixMois' => collect(range(0, 5))->map(fn ($i) => now()->startOfMonth()->subMonthsNoOverflow($i)),
+            'objectif' => app(Objectifs::class)->vendeur($utilisateur, $mois),
+            'salaire' => $avancesSalaire->salaire($utilisateur),
+            'avancesEnCours' => AvanceSalaire::where('employe_id', $utilisateur->id)->enCours()->with('auteur')->latest()->get(),
+            'avancesHistorique' => AvanceSalaire::where('employe_id', $utilisateur->id)->whereNotNull('retenue_depense_id')->with('retenue')->latest()->limit(10)->get(),
+            'commissions' => CommissionVersee::where('user_id', $utilisateur->id)->latest('mois')->limit(12)->get(),
+            'pointages' => Pointage::where('user_id', $utilisateur->id)->whereBetween('arrivee', [$mois->copy()->startOfMonth(), $mois->copy()->endOfMonth()])->latest('arrivee')->get(),
         ]);
     }
 

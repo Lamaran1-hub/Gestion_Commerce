@@ -281,6 +281,7 @@ Route::middleware(['auth', 'boutique'])->group(function () {
     Route::middleware('fonction:equipe')->group(function () {
         Route::post('/pointage', [\App\Http\Controllers\PointageController::class, 'pointer'])->middleware('throttle:10,1')->name('equipe.pointer');
         Route::get('/equipe', [\App\Http\Controllers\PointageController::class, 'index'])->name('equipe.index');
+        Route::get('/equipe/{utilisateur}', [\App\Http\Controllers\PointageController::class, 'show'])->middleware('can:utilisateurs.gerer')->name('equipe.show');
         Route::post('/equipe', [\App\Http\Controllers\PointageController::class, 'store'])->middleware('can:utilisateurs.gerer')->name('equipe.store');
         Route::put('/equipe/{pointage}', [\App\Http\Controllers\PointageController::class, 'corriger'])->middleware('can:utilisateurs.gerer')->name('equipe.corriger');
         Route::get('/planning', [\App\Http\Controllers\PlanningController::class, 'index'])->name('equipe.planning');

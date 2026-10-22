@@ -30,7 +30,9 @@
                 <th class="text-end">Chiffre d'affaires</th><th class="text-end">CA par heure</th><th></th></tr></thead>
             <tbody>
             @forelse ($synthese as $s)
-                <tr><td class="fw-semibold">{{ $s['employe']?->nomComplet() }}</td><td class="text-end">{{ $s['jours'] }}</td>
+                <tr><td class="fw-semibold">
+                        @if ($gerant && $s['employe'])<a href="{{ route('equipe.show', $s['employe']) }}">{{ $s['employe']->nomComplet() }}</a>
+                        @else{{ $s['employe']?->nomComplet() }}@endif</td><td class="text-end">{{ $s['jours'] }}</td>
                     <td class="text-end">{{ \App\Models\Pointage::duree($s['minutes']) }}</td><td class="text-end">{{ $s['ventes'] }}</td>
                     <td class="text-end montant">{{ gnf($s['ca']) }}</td><td class="text-end montant">{{ gnf($s['ca_heure']) }}</td>
                     <td>@if ($s['oublis'])<span class="etat etat-rupture">{{ $s['oublis'] }} départ(s) non pointé(s)</span>@endif</td></tr>
