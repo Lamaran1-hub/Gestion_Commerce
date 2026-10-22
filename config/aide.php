@@ -585,7 +585,8 @@ return [
             'resume' => 'Arrivées et départs, retards, heures travaillées, planning de la semaine.',
             'etapes' => ['Chaque vendeur pointe son arrivée et son départ depuis le bandeau du haut.',
                 'Équipe → Planning : placez les horaires ; les heures d\'affluence guident les besoins.',
-                'Les retards et absences sont calculés par rapport au planning.'],
+                'Les retards et absences sont calculés par rapport au planning.',
+                'Cliquez sur un nom dans la liste pour ouvrir sa fiche : ventes et commission du mois, avances sur salaire, pointages.'],
             'lien' => 'equipe.index', 'fonction' => 'equipe', 'permission' => 'utilisateurs.gerer'],
 
         'objectifs' => ['rubrique' => 'equipe', 'titre' => 'Objectifs de vente et commissions',
