@@ -1,0 +1,52 @@
+# Feuille de route
+
+Dernière mise à jour : 2026-10-26. Objectif : lancer en ligne la semaine du 2 novembre 2026, pour votre propre boutique **et** pour ouvrir l'application à d'autres commerçants guinéens (SaaS — formules Démarrage/Commerce/Entreprise, essai 14 jours, paiement Djomy, inscription en libre-service déjà en place).
+
+Ce document est la seule source des priorités : à chaque session, on prend l'élément non coché le plus haut dans la phase en cours (ou dans le backlog si les phases sont closes), plutôt que de choisir au hasard. On le met à jour à la fin de chaque session (case cochée, note ajoutée, nouvel élément).
+
+## Phase 1 — Avant la mise en ligne
+
+- [x] Pages d'erreur stylées (403/404/500/503/429/419), message de droit refusé en français (2026-10-26)
+- [x] Balayage complet (189 pages × 3 tailles, 549 clics, 52 formulaires) — aucune anomalie (2026-10-26)
+- [x] Critique visuelle tableau de bord / caisse / produits — rien à corriger (2026-10-26)
+- [ ] Changer le mot de passe du compte malamaranabarry19@gmail.com (encore celui d'installation — `php artisan securite:verifier` le signale)
+- [ ] `.env` de production prêt : `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://...`, `LOG_LEVEL=warning` (voir `.env.example`)
+- [ ] `php artisan securite:verifier` 100 % vert une fois le `.env` de production en place
+- [ ] Djomy en identifiants et mode production (pas test), un paiement réel vérifié de bout en bout
+- [ ] Sauvegardes automatiques programmées côté hébergeur (la commande `sauvegarde:creer` existe ; à brancher sur une tâche planifiée + copie hors serveur)
+- [ ] Nom de domaine + certificat HTTPS actifs (SSL gratuit Hostinger)
+- [ ] Pages légales manquantes : mentions légales / conditions d'utilisation / confidentialité (aucune trouvée dans `resources/views` — nécessaire dès qu'on encaisse des clients externes)
+
+## Phase 2 — Jour de la mise en ligne
+
+- [ ] Déploiement (skill Hostinger quand vous êtes prêt)
+- [ ] Vérification à froid sur le vrai domaine : connexion, une vente test, un export PDF, un e-mail réellement reçu
+- [ ] Données de test supprimées de la vraie base ; confirmer que la copie de démo (port 8012, SQLite) ne touche jamais la production
+- [ ] Votre propre boutique créée/migrée en conditions réelles
+
+## Phase 3 — Rampe SaaS (semaines suivant le lancement)
+
+- [ ] Rédiger et publier les pages légales (ci-dessus)
+- [ ] Vérifier le parcours « Créer ma boutique » → essai 14 jours → paiement Djomy → activation, de bout en bout, avec un vrai numéro
+- [ ] Canal d'assistance opérationnel (téléphone/WhatsApp dans Paramètres plateforme, centre Assistance déjà en place) — vérifier qu'une demande arrive bien et qu'on peut y répondre
+- [ ] 2-3 commerçants pilotes réels onboardés à la main (pas en libre-service au début) pour détecter les frictions avant l'ouverture publique
+- [ ] Après retours pilotes : corriger, puis ouvrir l'inscription publique plus largement
+- [ ] Suivi basique : qui s'inscrit, qui paie, qui décroche en essai (déjà visible côté `/admin`, à surveiller activement les premières semaines)
+
+## Phase 4 — Cadence de développement continue
+
+Protocole à suivre à chaque session de développement, pour ne pas repartir de zéro ni zigzaguer :
+
+1. Ouvrir ce fichier, prendre le premier élément non coché de la phase en cours (sinon le premier du backlog).
+2. Implémenter : code + tests Feature (`php artisan test` doit rester 100 % vert).
+3. `php artisan sauvegarde:creer`, migrer (locale **et** copie de démo si besoin).
+4. Tester dans le navigateur sur la copie de démo (port 8012) — jamais sur la vraie base.
+5. Cocher la case ici, noter ce qui a été trouvé/corrigé, committer.
+6. Rapport en français : ce qui a changé, ce qui a été testé, ce qui reste.
+
+Priorité quand plusieurs choses sont possibles : **sécurité/correction de bug réel > élément de phase en cours > demande explicite de l'utilisateur > backlog > polish visuel**. Ne pas relancer un balayage ou une critique visuelle générale sans raison : les derniers (2026-10-26) sont propres — repartir plutôt d'un retour utilisateur réel ou d'un module non encore passé en revue.
+
+## Backlog (après la phase 3, non ordonné dans le temps)
+
+- [ ] Repasser la critique visuelle (skill impeccable) sur les écrans non encore vus : vitrine publique, admin/propriétaire, e-mails
+- [ ] `PRODUCT.md` / `DESIGN.md` (skill impeccable) pour fixer par écrit le système de design déjà en place et accélérer les prochaines critiques
