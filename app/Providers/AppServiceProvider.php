@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Support\BoutiqueCourante;
 use App\Support\Plateforme;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -45,8 +46,11 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // Chaque permission devient une « gate » utilisable avec @can et le middleware can:
+        // Response::deny() donne un message en français à la page 403 (sinon Laravel affiche "This action is unauthorized.")
         foreach (Role::toutesLesPermissions() as $permission) {
-            Gate::define($permission, fn (User $user) => $user->aPermission($permission));
+            Gate::define($permission, fn (User $user) => $user->aPermission($permission)
+                ? Response::allow()
+                : Response::deny("Vous n'avez pas ce droit. Demandez à l'administrateur de votre boutique de vous l'accorder."));
         }
     }
 }
