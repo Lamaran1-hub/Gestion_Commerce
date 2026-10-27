@@ -18,6 +18,8 @@ class Plateforme
         'whatsapp' => 'WhatsApp',
         'email' => 'E-mail',
         'adresse' => 'Adresse',
+        'rccm' => 'Numéro RCCM',
+        'nif' => 'Numéro NIF',
         'site' => 'Site web',
         'infos_paiement' => 'Comment payer la licence (Orange Money, compte bancaire…)',
     ];

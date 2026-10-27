@@ -15,7 +15,7 @@ Ce document est la seule source des priorités : à chaque session, on prend l'�
 - [ ] Djomy en identifiants et mode production (pas test), un paiement réel vérifié de bout en bout
 - [ ] Sauvegardes automatiques programmées côté hébergeur (la commande `sauvegarde:creer` existe ; à brancher sur une tâche planifiée + copie hors serveur)
 - [ ] Nom de domaine + certificat HTTPS actifs (SSL gratuit Hostinger)
-- [ ] Pages légales manquantes : mentions légales / conditions d'utilisation / confidentialité (aucune trouvée dans `resources/views` — nécessaire dès qu'on encaisse des clients externes)
+- [x] Pages légales : mentions légales / conditions d'utilisation (formules et prix réels) / confidentialité — liées depuis l'accueil, la connexion, l'inscription et leur pied de page mutuel ; RCCM/NIF ajoutés dans Réglages éditeur (2026-10-27). **À faire par vous** : relire/faire valider ces textes par un professionnel du droit avant publication, et renseigner société/adresse/RCCM/NIF/e-mail/téléphone dans `/admin/parametres`.
 
 ## Phase 2 — Jour de la mise en ligne
 

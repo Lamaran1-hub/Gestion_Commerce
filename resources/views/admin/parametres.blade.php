@@ -68,6 +68,11 @@
                     <input type="email" name="email" id="email" value="{{ $v('email') }}" class="form-control"></div>
                 <div class="col-12"><label class="form-label" for="adresse">Adresse</label>
                     <input name="adresse" id="adresse" value="{{ $v('adresse') }}" class="form-control"></div>
+                <div class="col-md-6"><label class="form-label" for="rccm">Numéro RCCM</label>
+                    <input name="rccm" id="rccm" value="{{ $v('rccm') }}" class="form-control"></div>
+                <div class="col-md-6"><label class="form-label" for="nif">Numéro NIF</label>
+                    <input name="nif" id="nif" value="{{ $v('nif') }}" class="form-control">
+                    <div class="form-text">RCCM et NIF : affichés dans les mentions légales. Laissez vide si vous ne les avez pas encore.</div></div>
                 <div class="col-12"><label class="form-label" for="infos_paiement">Comment payer la licence</label>
                     <textarea name="infos_paiement" id="infos_paiement" rows="4" class="form-control" placeholder="Ex. : Orange Money au 6XX XX XX XX (au nom de votre société), ou virement sur le compte…">{{ $v('infos_paiement') }}</textarea>
                     <div class="form-text">Affiché à vos clients sur leur page « Ma licence » et dans les relances WhatsApp.</div></div>

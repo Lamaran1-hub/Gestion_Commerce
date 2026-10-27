@@ -35,6 +35,11 @@
         </div>
     </section>
 </div>
+<footer class="text-center text-doux small py-3 px-3" style="border-top:1px solid var(--ligne)">
+    <a href="{{ route('legal.mentions') }}">Mentions légales</a> ·
+    <a href="{{ route('legal.conditions') }}">Conditions d'utilisation</a> ·
+    <a href="{{ route('legal.confidentialite') }}">Confidentialité</a>
+</footer>
 <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ asset('js/app.js') }}?v=12"></script>
 @stack('scripts')

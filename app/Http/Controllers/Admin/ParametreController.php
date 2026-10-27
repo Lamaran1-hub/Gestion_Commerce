@@ -27,6 +27,8 @@ class ParametreController extends Controller
             'whatsapp' => ['nullable', 'string', 'max:60'],
             'email' => ['nullable', 'email', 'max:150'],
             'adresse' => ['nullable', 'string', 'max:200'],
+            'rccm' => ['nullable', 'string', 'max:60'],
+            'nif' => ['nullable', 'string', 'max:60'],
             'site' => ['nullable', 'string', 'max:150'],
             'infos_paiement' => ['nullable', 'string', 'max:1000'],
             'jours_grace' => ['nullable', 'integer', 'min:0', 'max:30'],

@@ -43,6 +43,7 @@
             <input type="password" name="password_confirmation" id="password_confirmation" class="form-control" required autocomplete="new-password">
         </div>
         <div class="col-12 d-grid mt-3"><button class="btn btn-primary btn-lg">Créer ma boutique</button></div>
+        <p class="col-12 small text-doux mb-0">En créant votre boutique, vous acceptez nos <a href="{{ route('legal.conditions') }}" target="_blank">conditions d'utilisation</a> et notre <a href="{{ route('legal.confidentialite') }}" target="_blank">politique de confidentialité</a>.</p>
     </form>
     <p class="mt-4 text-doux">Déjà inscrit ? <a href="{{ route('login') }}">Se connecter</a></p>
 @endsection

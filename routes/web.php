@@ -44,6 +44,11 @@ use Illuminate\Support\Facades\Route;
 // --- Public ---
 Route::view('/', 'accueil')->name('accueil');
 
+// Pages légales (éditeur) : accessibles sans connexion
+Route::get('/mentions-legales', [\App\Http\Controllers\LegalController::class, 'mentions'])->name('legal.mentions');
+Route::get('/conditions-utilisation', [\App\Http\Controllers\LegalController::class, 'conditions'])->name('legal.conditions');
+Route::get('/confidentialite', [\App\Http\Controllers\LegalController::class, 'confidentialite'])->name('legal.confidentialite');
+
 // Première installation : création du compte Propriétaire (uniquement s'il n'en existe aucun)
 Route::get('/installation', [InstallationController::class, 'create'])->name('installation');
 Route::post('/installation', [InstallationController::class, 'store'])->middleware('throttle:5,1');
