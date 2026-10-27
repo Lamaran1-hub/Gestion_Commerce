@@ -13,7 +13,7 @@ Ce document est la seule source des priorités : à chaque session, on prend l'�
 - [ ] `.env` de production prêt : `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://...`, `LOG_LEVEL=warning` (voir `.env.example`)
 - [ ] `php artisan securite:verifier` 100 % vert une fois le `.env` de production en place
 - [ ] Djomy en identifiants et mode production (pas test), un paiement réel vérifié de bout en bout
-- [ ] Sauvegardes automatiques programmées côté hébergeur (la commande `sauvegarde:creer` existe ; à brancher sur une tâche planifiée + copie hors serveur)
+- [ ] Sauvegardes : déjà programmées côté code (`routes/console.php` lance `sauvegarde:creer` chaque nuit à 2h). **Reste à faire par vous** : une seule tâche cron chez l'hébergeur (`* * * * * php artisan schedule:run`) + vérifier qu'une copie part bien hors serveur (2026-10-27)
 - [ ] Nom de domaine + certificat HTTPS actifs (SSL gratuit Hostinger)
 - [x] Pages légales : mentions légales / conditions d'utilisation (formules et prix réels) / confidentialité — liées depuis l'accueil, la connexion, l'inscription et leur pied de page mutuel ; RCCM/NIF ajoutés dans Réglages éditeur (2026-10-27). **À faire par vous** : relire/faire valider ces textes par un professionnel du droit avant publication, et renseigner société/adresse/RCCM/NIF/e-mail/téléphone dans `/admin/parametres`.
 
@@ -49,4 +49,4 @@ Priorité quand plusieurs choses sont possibles : **sécurité/correction de bug
 ## Backlog (après la phase 3, non ordonné dans le temps)
 
 - [ ] Repasser la critique visuelle (skill impeccable) sur les écrans non encore vus : vitrine publique, admin/propriétaire, e-mails
-- [ ] `PRODUCT.md` / `DESIGN.md` (skill impeccable) pour fixer par écrit le système de design déjà en place et accélérer les prochaines critiques
+- [x] `PRODUCT.md` / `DESIGN.md` (skill impeccable) écrits à partir du code existant + 2 courtes séries de questions validées avec vous (2026-10-27) — sidecar `.impeccable/design.json` volontairement non généré (sert un panneau d'édition visuelle en direct non utilisé ici ; à faire si besoin un jour)
