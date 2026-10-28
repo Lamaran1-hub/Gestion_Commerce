@@ -11,8 +11,10 @@
         .puce { border: 1px solid var(--ligne); background: #fff; border-radius: 99px; padding: .35rem .8rem; font-size: .85rem; white-space: nowrap; }
         .puce.active { background: var(--marque); border-color: var(--marque); color: #fff; }
         .carte-produit { background: #fff; border: 1px solid var(--ligne); border-radius: 12px; overflow: hidden; height: 100%; display: flex; flex-direction: column; }
-        .carte-produit .photo { aspect-ratio: 4/3; background: #EEF2EF; display: grid; place-items: center; color: var(--doux); font-size: 2rem; }
+        .carte-produit .photo { aspect-ratio: 4/3; background: var(--marque-pale); display: grid; place-items: center; color: var(--marque-fonce); font-size: 1.75rem; opacity: .55; }
         .carte-produit .photo img { width: 100%; height: 100%; object-fit: cover; }
+        .carte-produit.epuise { opacity: .6; }
+        .carte-produit.epuise .photo:not(:has(img)) { filter: grayscale(1); }
         .panier-flottant { position: fixed; left: 50%; transform: translateX(-50%); bottom: 16px; z-index: 30; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
         .filtres { overflow-x: auto; scrollbar-width: none; } .filtres::-webkit-scrollbar { display: none; }
         main { padding-bottom: 6rem; }
@@ -88,7 +90,7 @@
         function carte(p) {
             const dispo = { ok: ['Disponible', 'text-success'], limite: ['Plus que quelques-uns', 'text-warning-emphasis'], rupture: ['En rupture', 'text-danger'] }[p.dispo];
             const q = panier[p.id] || 0;
-            return `<div class="col-6 col-md-4 col-lg-3"><article class="carte-produit">
+            return `<div class="col-6 col-md-4 col-lg-3"><article class="carte-produit${p.dispo === 'rupture' ? ' epuise' : ''}">
                 <div class="photo position-relative">${p.une ? '<span class="badge text-bg-warning position-absolute top-0 start-0 m-2">À la une</span>' : ''}${p.image ? `<img src="${echapper(p.image)}" alt="" loading="lazy">` : '<i class="bi bi-box-seam"></i>'}</div>
                 <div class="p-2 d-flex flex-column flex-grow-1">
                     <h3 class="h6 mb-1">${echapper(p.nom)}</h3>
