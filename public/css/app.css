@@ -54,7 +54,7 @@ h2, .h2 { font-size: 1.125rem; font-weight: 700; }
 .barre a.lien { display: flex; align-items: center; gap: .65rem; padding: .5rem .75rem; border-radius: 8px; color: #D7E2DC;
   text-decoration: none; }
 .barre a.lien:hover { background: rgba(255,255,255,.06); color: #fff; }
-.barre a.lien.actif { background: color-mix(in srgb, var(--marque) 55%, var(--foret)); color: #fff; }
+.barre a.lien.actif { background: rgba(255,255,255,.1); color: #fff; font-weight: 600; }
 .barre a.lien i { font-size: 1.05rem; width: 1.2rem; text-align: center; }
 .barre .caisse { margin: .25rem .25rem .75rem; }
 .pastille { margin-left: auto; background: var(--ambre); color: #fff; font-size: .7rem; border-radius: 99px; padding: .05rem .45rem; }
