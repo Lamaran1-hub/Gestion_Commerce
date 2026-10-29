@@ -198,6 +198,20 @@ a:hover { color: var(--marque); }
 /* Logo des pages publiques */
 .public-logo { width: 40px; height: 40px; border-radius: 10px; background: #fff; object-fit: contain; padding: 3px; }
 
+/* Sur téléphone, le panneau visuel de marque (.public-visuel) est masqué : un rappel compact
+   logo + nom évite que connexion/inscription paraissent anonymes, surtout au retour (l'écran
+   d'accueil animé ne s'affiche qu'une fois par session de navigateur). */
+.public-marque-mobile { display: none; }
+@media (max-width: 991.98px) {
+  .public-form { border-top: 3px solid var(--accent); } /* même charte que .haut : l'accent souligne le haut de l'écran */
+  .public-marque-mobile { display: flex; align-items: center; gap: .6rem; font-weight: 700; color: var(--texte);
+    padding-bottom: 1.1rem; margin-bottom: 1.4rem; border-bottom: 1px solid var(--ligne); }
+  .public-marque-mobile .public-logo { background: var(--foret); }
+}
+@media (max-width: 575.98px) {
+  .public-form { padding: 2.25rem 1.25rem; }
+}
+
 /* Écran d'accueil de la connexion : le logo d'abord, puis le formulaire */
 .ecran-accueil { position: fixed; inset: 0; z-index: 2000; background: var(--foret); color: #fff; display: grid; place-items: center;
   transition: opacity .4s ease; }

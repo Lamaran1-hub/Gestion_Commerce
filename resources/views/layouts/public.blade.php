@@ -30,6 +30,10 @@
     </section>
     <section class="public-form">
         <div>
+            <div class="public-marque-mobile">
+                <img src="{{ $marque?->logoUrl() ?? logo_plateforme() }}" alt="" class="public-logo">
+                <span>{{ $marque?->nom ?? config('app.name') }}</span>
+            </div>
             @include('partials.flash')
             @yield('contenu')
         </div>
