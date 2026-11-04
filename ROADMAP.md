@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-10-26. Objectif : lancer en ligne la semaine du 2 novembre 2026, pour votre propre boutique **et** pour ouvrir l'application à d'autres commerçants guinéens (SaaS — formules Démarrage/Commerce/Entreprise, essai 14 jours, paiement Djomy, inscription en libre-service déjà en place).
 
-Ce document est la seule source des priorités : à chaque session, on prend l'élément non coché le plus haut dans la phase en cours (ou dans le backlog si les phases sont closes), plutôt que de choisir au hasard. On le met à jour à la fin de chaque session (case cochée, note ajoutée, nouvel élément).
+Ce document est la seule source des priorités : à chaque session, on prend l'élément non coché le plus haut dans la phase en cours (ou, une fois les phases 1-3 closes, le premier élément non coché du chantier actif le plus prioritaire — voir « Chantiers » plus bas), plutôt que de choisir au hasard. On le met à jour à la fin de chaque session (case cochée, note ajoutée, nouvel élément).
 
 ## Phase 1 — Avant la mise en ligne
 
@@ -37,16 +37,48 @@ Ce document est la seule source des priorités : à chaque session, on prend l'�
 
 Protocole à suivre à chaque session de développement, pour ne pas repartir de zéro ni zigzaguer :
 
-1. Ouvrir ce fichier, prendre le premier élément non coché de la phase en cours (sinon le premier du backlog).
+1. Ouvrir ce fichier, prendre le premier élément non coché de la phase en cours (sinon le premier élément non coché du chantier actif le plus prioritaire, voir « Chantiers »).
 2. Implémenter : code + tests Feature (`php artisan test` doit rester 100 % vert).
 3. `php artisan sauvegarde:creer`, migrer (locale **et** copie de démo si besoin).
 4. Tester dans le navigateur sur la copie de démo (port 8012) — jamais sur la vraie base.
 5. Cocher la case ici, noter ce qui a été trouvé/corrigé, committer.
 6. Rapport en français : ce qui a changé, ce qui a été testé, ce qui reste.
 
-Priorité quand plusieurs choses sont possibles : **sécurité/correction de bug réel > élément de phase en cours > demande explicite de l'utilisateur > backlog > polish visuel**. Ne pas relancer un balayage ou une critique visuelle générale sans raison : les derniers (2026-10-26) sont propres — repartir plutôt d'un retour utilisateur réel ou d'un module non encore passé en revue.
+Priorité quand plusieurs choses sont possibles : **sécurité/correction de bug réel > élément de phase en cours > demande explicite de l'utilisateur > chantier actif le plus prioritaire > polish visuel**. Ne pas relancer un balayage ou une critique visuelle générale sans raison : les derniers (2026-10-26) sont propres — repartir plutôt d'un retour utilisateur réel ou d'un module non encore passé en revue.
 
-## Backlog (après la phase 3, non ordonné dans le temps)
+## Chantiers (après la phase 3)
+
+Remplace l'ancien backlog non ordonné (2026-11-02) : l'application est déjà mature (69 contrôleurs, 62 modèles, 13 services, 327 tests, quasiment aucune dette signalée dans le code) et la Phase 1 est quasi close, donc le travail qui reste n'est plus « une liste plate de choses à faire » mais quelques fils thématiques distincts. Une session choisit un chantier actif dans l'ordre ci-dessous (A avant B avant C...), sauf retour utilisateur explicite ou bug réel qui passe toujours devant, puis prend le premier élément non coché à l'intérieur de ce chantier. Un chantier sans case non cochée est clos ; on passe au suivant.
+
+### Chantier A — Finir la mise en ligne (bloquant)
+
+Ce sont les cases non cochées des Phases 1 et 2 plus haut ; rien à dupliquer ici. Ce chantier se vide avec elles et n'existe plus une fois qu'elles sont toutes cochées.
+
+### Chantier B — Rampe SaaS pilote
+
+Ce sont les cases non cochées de la Phase 3 plus haut ; rien à dupliquer ici.
+
+### Chantier C — Observabilité et robustesse en production
+
+Une fois du vrai trafic (boutique réelle + pilotes), vérifier que l'application tient dans la durée plutôt que d'imaginer des problèmes :
+
+- [ ] Restaurer réellement une sauvegarde (pas seulement vérifier que `sauvegarde:creer` s'exécute) sur une copie de démo, et confirmer l'intégrité des données restaurées
+- [ ] Vérifier la robustesse du webhook Djomy en trafic réel (signature, rejeu, délai) une fois les premiers paiements réels passés
+- [ ] Surveiller les logs de production pendant les premières semaines (plutôt que relancer un balayage général) et corriger ce qui apparaît réellement
+- [ ] Si un commerçant dépasse les volumes déjà testés (2 500 produits / 1 500 clients / 8 000 ventes), refaire la vérification de performance faite le 2026-10-30 à sa échelle réelle
+
+### Chantier D — Dette technique ciblée (opportuniste, jamais en bloc)
+
+Pas de sprint de refonte : seulement quand une zone précise devient pénible à maintenir en la retouchant pour une autre raison.
+
+- [ ] Si un contrôleur grossit au point de devenir dur à suivre, en extraire un service (même logique que `VenteService` / `StockService` / `CaisseService` / `DevisService`), à ce moment-là seulement
+
+### Chantier E — Mesure et croissance commerciale (post-pilotes)
+
+- [ ] Formaliser un seuil d'alerte simple sur `/admin` (ex. % d'essais convertis en payants, délai moyen avant premier paiement) plutôt que de regarder les chiffres sans repère
+- [ ] Avant l'ouverture publique large, évaluer une relance automatique (e-mail ou WhatsApp) des essais arrivés en fin de période sans avoir payé
+
+## Journal (sessions passées, chantiers déjà clos)
 
 - [x] Critique visuelle des écrans non encore vus (2026-10-28) : vitrine publique, admin/propriétaire, e-mails transactionnels. Admin/propriétaire et e-mails déjà cohérents, rien à changer. Vitrine publique (catalogue produits) : les produits sans photo affichaient une icône grise générique identique 14 fois de suite (effet « images cassées ») et les produits en rupture ne se distinguaient pas visuellement des produits disponibles — corrigé (`resources/views/vitrine/index.blade.php`) : fond du cadre photo à la teinte de marque de la boutique (`--marque-pale`, même principe que les avatars ailleurs dans l'appli) au lieu d'un gris neutre, et carte assombrie/icône en niveaux de gris pour les produits en rupture. Vérifié dans le navigateur (bureau + téléphone), suite de tests toujours 100 % verte (327 tests).
 - [x] `PRODUCT.md` / `DESIGN.md` (skill impeccable) écrits à partir du code existant + 2 courtes séries de questions validées avec vous (2026-10-27) — sidecar `.impeccable/design.json` volontairement non généré (sert un panneau d'édition visuelle en direct non utilisé ici ; à faire si besoin un jour)
