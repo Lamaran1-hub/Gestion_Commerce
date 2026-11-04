@@ -79,4 +79,41 @@ class AutomatisationsTest extends TestCase
         $this->actingAs($moi)->delete("/admin/sauvegardes/{$nom}")->assertSessionHas('succes');
         $this->assertNotContains($nom, collect(app(Sauvegarde::class)->lister())->pluck('nom'));
     }
+
+    /** Une sauvegarde doit pouvoir être réimportée telle quelle, pas seulement contenir du SQL qui a l'air correct. */
+    public function test_sauvegarde_se_restaure_integralement(): void
+    {
+        [$b, $admin] = $this->creerBoutique();
+        $p = $this->produit($b, [], 10);
+        $this->dans($b, fn () => app(VenteService::class)->creer(['lignes' => [['produit_id' => $p->id, 'quantite' => 2]], 'mode' => 'especes']), $admin);
+
+        $sauvegarde = app(Sauvegarde::class);
+        $nom = $sauvegarde->creer();
+        $sql = gzdecode(file_get_contents($sauvegarde->chemin($nom)));
+
+        $tables = \Illuminate\Support\Facades\DB::select(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
+             AND name NOT IN ('sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'password_reset_tokens', 'migrations')"
+        );
+        $comptesAvant = [];
+        foreach ($tables as $t) {
+            $comptesAvant[$t->name] = \Illuminate\Support\Facades\DB::table($t->name)->count();
+        }
+        $this->assertGreaterThan(0, array_sum($comptesAvant), 'Rien à vérifier : aucune table de données.');
+
+        // Réimporte dans une base SQLite neuve, totalement indépendante de la connexion de test,
+        // exactement comme le ferait un import réel (phpMyAdmin / mysql / sqlite3) depuis le .sql.gz.
+        $cheminRestauree = tempnam(sys_get_temp_dir(), 'restauration_test_').'.sqlite';
+        $pdo = new \PDO('sqlite:'.$cheminRestauree);
+        $pdo->exec('PRAGMA foreign_keys = ON;');
+        $pdo->exec($sql);
+
+        foreach ($comptesAvant as $table => $compte) {
+            $restaure = (int) $pdo->query('SELECT COUNT(*) FROM "'.$table.'"')->fetchColumn();
+            $this->assertSame($compte, $restaure, "Table {$table} : {$compte} ligne(s) avant, {$restaure} après restauration.");
+        }
+
+        unset($pdo);
+        @unlink($cheminRestauree);
+    }
 }

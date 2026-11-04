@@ -42,6 +42,11 @@ class Sauvegarde
             gzwrite($gz, '-- Sauvegarde '.config('app.name').' du '.now()->format('d/m/Y H:i:s')." ({$pilote})\n");
             if ($pilote === 'mysql') {
                 gzwrite($gz, "SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n\n");
+            } elseif ($pilote === 'sqlite') {
+                // Les tables sont listées par ordre alphabétique, pas par dépendance : sans ceci,
+                // une table dont le nom vient avant celle qu'elle référence (ex. lignes_vente avant
+                // produits) fait échouer sa propre réimportation (clé étrangère non trouvée).
+                gzwrite($gz, "PRAGMA foreign_keys = OFF;\n\n");
             }
 
             foreach ($this->tables($pilote) as $table) {
@@ -64,6 +69,8 @@ class Sauvegarde
             }
             if ($pilote === 'mysql') {
                 gzwrite($gz, "\nSET FOREIGN_KEY_CHECKS=1;\n");
+            } elseif ($pilote === 'sqlite') {
+                gzwrite($gz, "\nPRAGMA foreign_keys = ON;\n");
             }
         } catch (\Throwable $e) {
             gzclose($gz);
