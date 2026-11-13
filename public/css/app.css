@@ -104,6 +104,11 @@ h2, .h2 { font-size: 1.125rem; font-weight: 700; }
 .produit-tuile:hover:not(:disabled) { border-color: var(--marque); background: var(--marque-pale); }
 .produit-tuile:disabled { opacity: .5; }
 .produit-tuile .nom { font-weight: 600; line-height: 1.25; }
+.produit-tuile .stock-bas { color: var(--ambre); font-weight: 600; }
+/* Rayons de la caisse : défilent au doigt/à la molette plutôt que de s'empiler, même sur grand écran */
+#categories { overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 94%, transparent); mask-image: linear-gradient(90deg, #000 94%, transparent); }
+#categories::-webkit-scrollbar { display: none; }
+#categories .nav-link { white-space: nowrap; padding: .3rem .8rem; font-size: .85rem; }
 .ticket { position: sticky; top: 70px; }
 .ticket-total { background: var(--foret); color: #fff; padding: 1rem 1.1rem; border-radius: 0 0 12px 12px; }
 .ticket-total .valeur { font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; }

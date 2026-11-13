@@ -52,7 +52,7 @@ class VenteController extends Controller
     /** Écran de caisse (point de vente). */
     public function create()
     {
-        $colonnes = ['id', 'categorie_id', 'designation', 'code_barre', 'prix_achat', 'prix_vente', 'taux_tva', 'prix_gros', 'quantite_gros', 'conditionnement', 'qte_conditionnement', 'prix_conditionnement', 'stock', 'unite', 'image'];
+        $colonnes = ['id', 'categorie_id', 'designation', 'code_barre', 'prix_achat', 'prix_vente', 'taux_tva', 'prix_gros', 'quantite_gros', 'conditionnement', 'qte_conditionnement', 'prix_conditionnement', 'stock', 'unite', 'image', 'seuil_alerte'];
         $produits = Produit::where('actif', true)->orderBy('designation')->limit(300)->get($colonnes);
         // Un ticket repris peut contenir des produits hors des 300 premiers : on les ajoute au catalogue de la caisse
         $manquants = collect(old('lignes', []))->pluck('produit_id')->diff($produits->pluck('id'));
@@ -68,6 +68,8 @@ class VenteController extends Controller
 
         return view('ventes.caisse', [
             'produits' => $produits,
+            // Rayons de la boutique : seulement ceux qui ont au moins un produit en vente, pour filtrer vite à la caisse
+            'categories' => \App\Models\Categorie::whereHas('produits', fn ($q) => $q->where('actif', true))->orderBy('nom')->get(['id', 'nom']),
             'enAttente' => VenteEnAttente::with(['auteur', 'client'])->latest()->get(),
             'clients' => $clients,
             'clientsTous' => $clientsTous,
@@ -102,8 +104,8 @@ class VenteController extends Controller
         $reserves = app(\App\Services\MisesDeCote::class)->reserves();
 
         return Produit::where('actif', true)->recherche($request->q)->orderBy('designation')->limit(30)
-            ->get(['id', 'categorie_id', 'designation', 'code_barre', 'prix_achat', 'prix_vente', 'taux_tva', 'prix_gros', 'quantite_gros', 'conditionnement', 'qte_conditionnement', 'prix_conditionnement', 'stock', 'unite', 'image'])
-            ->map(fn (Produit $p) => collect($p->only(['id', 'designation', 'code_barre', 'prix_vente', 'prix_gros', 'quantite_gros', 'conditionnement', 'qte_conditionnement', 'prix_conditionnement', 'stock', 'unite']))->put('image', $p->imageUrl())
+            ->get(['id', 'categorie_id', 'designation', 'code_barre', 'prix_achat', 'prix_vente', 'taux_tva', 'prix_gros', 'quantite_gros', 'conditionnement', 'qte_conditionnement', 'prix_conditionnement', 'stock', 'unite', 'image', 'seuil_alerte'])
+            ->map(fn (Produit $p) => collect($p->only(['id', 'categorie_id', 'designation', 'code_barre', 'prix_vente', 'prix_gros', 'quantite_gros', 'conditionnement', 'qte_conditionnement', 'prix_conditionnement', 'stock', 'unite', 'seuil_alerte']))->put('image', $p->imageUrl())
                 ->put('promo', $promos->prix($p))->put('tva', \App\Support\Tva::tauxProduit($p))->put('promo_cond', $p->aConditionnement() ? $promos->prix($p, true) : null)
                 ->put('reserve', $reserves[$p->id] ?? 0));
     }

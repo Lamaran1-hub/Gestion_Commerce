@@ -83,4 +83,32 @@ class CaisseAvanceeTest extends TestCase
         $this->assertSame(300_000, $this->dans($b, fn () => Vente::latest('id')->first())->total_ttc);
         $this->get('/promotions')->assertOk()->assertSee('Arrêtée');
     }
+
+    /** Rayons à la caisse : chips de filtrage par catégorie, et stock bas signalé avant la rupture. */
+    public function test_rayons_et_stock_bas_a_la_caisse(): void
+    {
+        [$b, $admin] = $this->creerBoutique();
+        $boissons = $this->dans($b, fn () => Categorie::create(['nom' => 'Boissons']));
+        $hygiene = $this->dans($b, fn () => Categorie::create(['nom' => 'Hygiène']));
+        $jus = $this->produit($b, ['designation' => 'Jus', 'categorie_id' => $boissons->id, 'seuil_alerte' => 5], 3);
+        $savon = $this->produit($b, ['designation' => 'Savon', 'categorie_id' => $hygiene->id, 'seuil_alerte' => 5], 50);
+        // Produit sans catégorie : n'empêche pas l'affichage des chips des autres
+        $this->produit($b, ['designation' => 'Divers'], 10);
+
+        $r = $this->actingAs($admin)->get('/caisse');
+        $r->assertOk()->assertSee('id="categories"', false)->assertSee('Boissons')->assertSee('Hygiène')
+            // Catalogue JSON transmis au script : catégorie et seuil d'alerte de chaque produit
+            ->assertSee('"categorieId":'.$boissons->id, false)
+            ->assertSee('"categorieId":'.$hygiene->id, false)
+            ->assertSee('"seuil":5', false);
+
+        // Stock (3) sous le seuil d'alerte (5) mais pas encore en rupture : à distinguer visuellement d'un stock confortable
+        $this->assertLessThan($jus->fresh()->seuil_alerte, $jus->fresh()->stock);
+        $this->assertGreaterThan($savon->fresh()->seuil_alerte, $savon->fresh()->stock);
+
+        // Une boutique sans aucune catégorie n'affiche pas les chips (rien à filtrer)
+        [$b2, $admin2] = $this->creerBoutique('B2', 'b2@test.gn');
+        $this->produit($b2, [], 10);
+        $this->actingAs($admin2)->get('/caisse')->assertDontSee('id="categories"', false);
+    }
 }

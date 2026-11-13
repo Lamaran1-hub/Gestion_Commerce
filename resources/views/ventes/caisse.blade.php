@@ -15,7 +15,8 @@
             'stock' => max(0, round((float) $p->stock - ($reserves[$p->id] ?? 0), 2)), 'reserve' => $reserves[$p->id] ?? 0, 'unite' => $p->unite,
             'cond' => $p->aConditionnement() ? $p->conditionnement : null, 'qteCond' => $p->aConditionnement() ? (float) $p->qte_conditionnement : null,
             'prixCond' => $p->aConditionnement() ? $p->prixConditionnement() : null, 'tva' => \App\Support\Tva::tauxProduit($p),
-            'promo' => $promos->prix($p), 'promoCond' => $p->aConditionnement() ? $promos->prix($p, true) : null, 'img' => $p->imageUrl()]);
+            'promo' => $promos->prix($p), 'promoCond' => $p->aConditionnement() ? $promos->prix($p, true) : null, 'img' => $p->imageUrl(),
+            'categorieId' => $p->categorie_id, 'seuil' => (float) $p->seuil_alerte]);
     @endphp
     @if ($proforma)
         <div class="alert alert-info d-flex align-items-center gap-2"><i class="bi bi-file-earmark-text fs-5"></i>
@@ -61,6 +62,14 @@
                     <input id="recherche" class="form-control form-control-lg" placeholder="Produit ou code-barres" autocomplete="off" autofocus>
                     <button type="button" class="btn btn-outline-primary d-none" id="scanCamera" title="Scanner avec la caméra" aria-label="Scanner un code-barres avec la caméra"><i class="bi bi-camera"></i></button>
                 </div>
+                @if ($categories->isNotEmpty())
+                    <div class="nav nav-pills flex-nowrap gap-1 mt-2 w-100" id="categories" role="tablist" aria-label="Filtrer par rayon">
+                        <button type="button" class="nav-link active" data-cat="">Tout</button>
+                        @foreach ($categories as $c)
+                            <button type="button" class="nav-link" data-cat="{{ $c->id }}">{{ $c->nom }}</button>
+                        @endforeach
+                    </div>
+                @endif
                 @if (! $proforma && fonction('equipe') && auth()->user()->objectif_mensuel)
                     @php
                         $monObjectif = app(\App\Services\Objectifs::class)->vendeur(auth()->user());
@@ -358,20 +367,36 @@
     }));
 
     function tuiles(liste) {
-        $('tuiles').innerHTML = liste.slice(0, 60).map(p => `
+        $('tuiles').innerHTML = liste.slice(0, 60).map(p => {
+            const stockBas = p.stock > 0 && p.seuil > 0 && p.stock <= p.seuil;
+            return `
             <div class="col-6 col-md-4 col-xxl-3">
               <button type="button" class="produit-tuile" data-id="${p.id}" ${p.stock <= 0 ? 'disabled' : ''}>
                 <span class="nom">${echapper(p.nom)}</span>
                 <span class="fw-bold montant">${p.promo ? `<s class="text-doux fw-normal small">${gnf(p.prix)}</s> <span class="text-danger">${gnf(p.promo)}</span>` : gnf(p.prix)}</span>
-                <span class="small ${p.stock <= 0 ? 'text-danger' : 'text-doux'}">${p.stock <= 0 ? (p.reserve ? 'Tout est mis de côté' : 'Rupture') : 'Stock : ' + formatQte(p.stock) + ' ' + echapper(p.unite)}${p.reserve ? `<span class="d-block text-warning-emphasis"><i class="bi bi-bookmark-check"></i> ${formatQte(p.reserve)} mis de côté</span>` : ''}</span>
+                <span class="small ${p.stock <= 0 ? 'text-danger' : (stockBas ? 'stock-bas' : 'text-doux')}">${p.stock <= 0 ? (p.reserve ? 'Tout est mis de côté' : 'Rupture') : (stockBas ? '<i class="bi bi-exclamation-triangle-fill"></i> ' : '') + 'Stock : ' + formatQte(p.stock) + ' ' + echapper(p.unite)}${p.reserve ? `<span class="d-block text-warning-emphasis"><i class="bi bi-bookmark-check"></i> ${formatQte(p.reserve)} mis de côté</span>` : ''}</span>
               </button>
-            </div>`).join('');
+            </div>`;
+        }).join('');
         $('aucun').classList.toggle('d-none', liste.length > 0);
+    }
+
+    let categorieActive = '';
+    if ($('categories')) {
+        $('categories').addEventListener('click', (e) => {
+            const b = e.target.closest('[data-cat]');
+            if (!b) return;
+            categorieActive = b.dataset.cat;
+            $('categories').querySelectorAll('.nav-link').forEach(n => n.classList.toggle('active', n === b));
+            tuiles(filtrer($('recherche').value));
+        });
     }
 
     function filtrer(terme) {
         const t = terme.trim().toLowerCase();
-        return t ? catalogue.filter(p => p.nom.toLowerCase().includes(t) || (p.code && p.code.toLowerCase() === t)) : catalogue;
+        let liste = t ? catalogue.filter(p => p.nom.toLowerCase().includes(t) || (p.code && p.code.toLowerCase() === t)) : catalogue;
+        if (categorieActive) liste = liste.filter(p => String(p.categorieId ?? '') === categorieActive);
+        return liste;
     }
 
     let attente;
@@ -387,7 +412,8 @@
                     if (!catalogue.some(c => c.id === p.id)) catalogue.push({ id: p.id, nom: p.designation, code: p.code_barre, prix: p.prix_vente, gros: p.prix_gros, qteGros: p.quantite_gros ? Number(p.quantite_gros) : null, stock: Math.max(0, Number(p.stock) - Number(p.reserve || 0)), reserve: Number(p.reserve || 0), unite: p.unite,
                         cond: p.conditionnement && Number(p.qte_conditionnement) > 1 ? p.conditionnement : null, qteCond: Number(p.qte_conditionnement) || null,
                         prixCond: p.prix_conditionnement ? Number(p.prix_conditionnement) : Math.round(p.prix_vente * Number(p.qte_conditionnement || 0)),
-                        promo: p.promo, promoCond: p.promo_cond, tva: Number(p.tva || 0), img: p.image || null });
+                        promo: p.promo, promoCond: p.promo_cond, tva: Number(p.tva || 0), img: p.image || null,
+                        categorieId: p.categorie_id ?? null, seuil: Number(p.seuil_alerte) || 0 });
                 });
                 tuiles(filtrer(e.target.value));
             }, 300);
@@ -402,7 +428,7 @@
         const exact = catalogue.find(p => p.code && p.code.toLowerCase() === t);
         const liste = filtrer(t);
         const choix = exact || (liste.length === 1 ? liste[0] : null);
-        if (choix) { ajouter(choix); e.target.value = ''; tuiles(catalogue); }
+        if (choix) { ajouter(choix); e.target.value = ''; tuiles(filtrer('')); }
     });
 
     // Scan par la caméra du téléphone (Chrome Android…) : pas besoin de lecteur, on enchaîne les articles
