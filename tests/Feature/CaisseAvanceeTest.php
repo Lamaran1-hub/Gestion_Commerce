@@ -111,4 +111,26 @@ class CaisseAvanceeTest extends TestCase
         $this->produit($b2, [], 10);
         $this->actingAs($admin2)->get('/caisse')->assertDontSee('id="categories"', false);
     }
+
+    /** FEFO à la caisse : le produit dont un lot périme bientôt est signalé pour être vendu en priorité. */
+    public function test_la_caisse_signale_les_produits_a_perimer_bientot(): void
+    {
+        [$b, $admin] = $this->creerBoutique();
+        $lait = $this->produit($b, ['designation' => 'Lait', 'prix_achat' => 10_000, 'prix_vente' => 12_000], 0);
+        $riz = $this->produit($b, ['designation' => 'Riz', 'prix_achat' => 200_000, 'prix_vente' => 300_000], 0);
+        $this->dans($b, fn () => app(\App\Services\ApprovisionnementService::class)->creer([
+            'date_appro' => now()->subDay()->toDateString(),
+            'lignes' => [['produit_id' => $lait->id, 'quantite' => 20, 'prix_achat_unitaire' => 10_000, 'date_peremption' => now()->addDays(10)->toDateString()]],
+        ]), $admin);
+        // Lot déjà périmé : il doit déjà avoir été retiré du rayon, donc jamais proposé à la vente à la caisse
+        $this->dans($b, fn () => app(\App\Services\ApprovisionnementService::class)->creer([
+            'date_appro' => now()->subDays(40)->toDateString(),
+            'lignes' => [['produit_id' => $riz->id, 'quantite' => 5, 'prix_achat_unitaire' => 200_000, 'date_peremption' => now()->subDay()->toDateString()]],
+        ]), $admin);
+
+        $r = $this->actingAs($admin)->get('/caisse')->assertOk();
+        $r->assertSee('"id":'.$lait->id.',"nom":"Lait"', false)->assertSee('"perime":10', false);
+        // Le riz, déjà périmé (pas « bientôt »), n'a pas de jour d'alerte à la caisse
+        $this->assertStringNotContainsString('"perime":-1', $r->getContent());
+    }
 }

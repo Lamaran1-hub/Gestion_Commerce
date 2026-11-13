@@ -16,7 +16,7 @@
             'cond' => $p->aConditionnement() ? $p->conditionnement : null, 'qteCond' => $p->aConditionnement() ? (float) $p->qte_conditionnement : null,
             'prixCond' => $p->aConditionnement() ? $p->prixConditionnement() : null, 'tva' => \App\Support\Tva::tauxProduit($p),
             'promo' => $promos->prix($p), 'promoCond' => $p->aConditionnement() ? $promos->prix($p, true) : null, 'img' => $p->imageUrl(),
-            'categorieId' => $p->categorie_id, 'seuil' => (float) $p->seuil_alerte]);
+            'categorieId' => $p->categorie_id, 'seuil' => (float) $p->seuil_alerte, 'perime' => $peremptions[$p->id] ?? null]);
     @endphp
     @if ($proforma)
         <div class="alert alert-info d-flex align-items-center gap-2"><i class="bi bi-file-earmark-text fs-5"></i>
@@ -374,7 +374,7 @@
               <button type="button" class="produit-tuile" data-id="${p.id}" ${p.stock <= 0 ? 'disabled' : ''}>
                 <span class="nom">${echapper(p.nom)}</span>
                 <span class="fw-bold montant">${p.promo ? `<s class="text-doux fw-normal small">${gnf(p.prix)}</s> <span class="text-danger">${gnf(p.promo)}</span>` : gnf(p.prix)}</span>
-                <span class="small ${p.stock <= 0 ? 'text-danger' : (stockBas ? 'stock-bas' : 'text-doux')}">${p.stock <= 0 ? (p.reserve ? 'Tout est mis de côté' : 'Rupture') : (stockBas ? '<i class="bi bi-exclamation-triangle-fill"></i> ' : '') + 'Stock : ' + formatQte(p.stock) + ' ' + echapper(p.unite)}${p.reserve ? `<span class="d-block text-warning-emphasis"><i class="bi bi-bookmark-check"></i> ${formatQte(p.reserve)} mis de côté</span>` : ''}</span>
+                <span class="small ${p.stock <= 0 ? 'text-danger' : (stockBas ? 'stock-bas' : 'text-doux')}">${p.stock <= 0 ? (p.reserve ? 'Tout est mis de côté' : 'Rupture') : (stockBas ? '<i class="bi bi-exclamation-triangle-fill"></i> ' : '') + 'Stock : ' + formatQte(p.stock) + ' ' + echapper(p.unite)}${p.reserve ? `<span class="d-block text-warning-emphasis"><i class="bi bi-bookmark-check"></i> ${formatQte(p.reserve)} mis de côté</span>` : ''}${p.perime !== null && p.perime !== undefined ? `<span class="d-block text-warning-emphasis"><i class="bi bi-hourglass-split"></i> ${p.perime === 0 ? "Périme aujourd'hui" : 'Périme dans ' + p.perime + ' j'} : à écouler en priorité</span>` : ''}</span>
               </button>
             </div>`;
         }).join('');
@@ -413,7 +413,7 @@
                         cond: p.conditionnement && Number(p.qte_conditionnement) > 1 ? p.conditionnement : null, qteCond: Number(p.qte_conditionnement) || null,
                         prixCond: p.prix_conditionnement ? Number(p.prix_conditionnement) : Math.round(p.prix_vente * Number(p.qte_conditionnement || 0)),
                         promo: p.promo, promoCond: p.promo_cond, tva: Number(p.tva || 0), img: p.image || null,
-                        categorieId: p.categorie_id ?? null, seuil: Number(p.seuil_alerte) || 0 });
+                        categorieId: p.categorie_id ?? null, seuil: Number(p.seuil_alerte) || 0, perime: p.perime ?? null });
                 });
                 tuiles(filtrer(e.target.value));
             }, 300);

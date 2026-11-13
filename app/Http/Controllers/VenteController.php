@@ -66,10 +66,16 @@ class VenteController extends Controller
         $clientChoisi = (int) (old('client_id') ?: request()->integer('client')) ?: null;
         [$clients, $clientsTous, $nbClients] = \App\Support\ClientCaisse::precharges($clientChoisi);
 
+        // FEFO (premier périmé, premier sorti) : signale à la caisse le produit à écouler en priorité,
+        // au lieu de garder cette information seulement dans le rapport de péremptions du back-office
+        $peremptions = fonction('peremptions') ? app(\App\Services\Peremption::class)->lots()->where('jours', '>=', 0)
+            ->groupBy(fn ($l) => $l['produit']->id)->map(fn ($g) => $g->min('jours')) : collect();
+
         return view('ventes.caisse', [
             'produits' => $produits,
             // Rayons de la boutique : seulement ceux qui ont au moins un produit en vente, pour filtrer vite à la caisse
             'categories' => \App\Models\Categorie::whereHas('produits', fn ($q) => $q->where('actif', true))->orderBy('nom')->get(['id', 'nom']),
+            'peremptions' => $peremptions,
             'enAttente' => VenteEnAttente::with(['auteur', 'client'])->latest()->get(),
             'clients' => $clients,
             'clientsTous' => $clientsTous,
@@ -102,10 +108,13 @@ class VenteController extends Controller
     {
         $promos = app(\App\Services\Promotions::class);
         $reserves = app(\App\Services\MisesDeCote::class)->reserves();
+        $peremptions = fonction('peremptions') ? app(\App\Services\Peremption::class)->lots()->where('jours', '>=', 0)
+            ->groupBy(fn ($l) => $l['produit']->id)->map(fn ($g) => $g->min('jours')) : collect();
 
         return Produit::where('actif', true)->recherche($request->q)->orderBy('designation')->limit(30)
             ->get(['id', 'categorie_id', 'designation', 'code_barre', 'prix_achat', 'prix_vente', 'taux_tva', 'prix_gros', 'quantite_gros', 'conditionnement', 'qte_conditionnement', 'prix_conditionnement', 'stock', 'unite', 'image', 'seuil_alerte'])
             ->map(fn (Produit $p) => collect($p->only(['id', 'categorie_id', 'designation', 'code_barre', 'prix_vente', 'prix_gros', 'quantite_gros', 'conditionnement', 'qte_conditionnement', 'prix_conditionnement', 'stock', 'unite', 'seuil_alerte']))->put('image', $p->imageUrl())
+                ->put('perime', $peremptions[$p->id] ?? null)
                 ->put('promo', $promos->prix($p))->put('tva', \App\Support\Tva::tauxProduit($p))->put('promo_cond', $p->aConditionnement() ? $promos->prix($p, true) : null)
                 ->put('reserve', $reserves[$p->id] ?? 0));
     }
