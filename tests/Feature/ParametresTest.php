@@ -37,4 +37,16 @@ class ParametresTest extends TestCase
             'nom' => 'X', 'tva_taux' => 18, 'couleur' => '#000000', 'logo' => UploadedFile::fake()->create('virus.php', 10, 'application/x-php'),
         ])->assertSessionHasErrors('logo');
     }
+
+    public function test_seuil_accord_achat_saisi_avec_separateurs_de_milliers(): void
+    {
+        [$b, $admin] = $this->creerBoutique();
+        $this->actingAs($admin)->put('/parametres', [
+            'nom' => 'X', 'tva_taux' => 18, 'couleur' => '#000000', 'seuil_accord_achat' => '2 000 000',
+        ])->assertSessionHas('succes');
+        $this->assertSame(2_000_000, $b->fresh()->seuil_accord_achat);
+
+        $this->put('/parametres', ['nom' => 'X', 'tva_taux' => 18, 'couleur' => '#000000', 'seuil_accord_achat' => ''])->assertSessionHas('succes');
+        $this->assertNull($b->fresh()->seuil_accord_achat);
+    }
 }

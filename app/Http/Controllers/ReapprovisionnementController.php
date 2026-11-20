@@ -22,6 +22,7 @@ class ReapprovisionnementController extends Controller
             'nbRuptures' => $suggestions->where('urgence', 'rupture')->count(),
             'dormants' => $reappro->dormants(),
             'couverture' => boutique()->couverture_stock_jours ?: 14,
+            'responsables' => boutique()->seuil_accord_achat ? app(\App\Services\AccordResponsable::class)->responsables() : collect(),
         ]);
     }
 

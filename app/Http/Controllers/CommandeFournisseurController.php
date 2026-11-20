@@ -37,7 +37,8 @@ class CommandeFournisseurController extends Controller
             'livraison_prevue_le' => ['nullable', 'date', 'after_or_equal:today'],
             'note' => ['nullable', 'string', 'max:500'],
         ]);
-        $c = $this->service->creer($d['fournisseur_id'] ?? null, $d['quantites'], $d['livraison_prevue_le'] ?? null, $d['note'] ?? null, $request->user());
+        $c = $this->service->creer($d['fournisseur_id'] ?? null, $d['quantites'], $d['livraison_prevue_le'] ?? null, $d['note'] ?? null,
+            $request->user(), accord_responsable($request));
 
         return redirect()->route('commandes-fournisseur.show', $c)
             ->with('succes', "Commande {$c->numero} enregistrée. Envoyez-la au fournisseur (WhatsApp ou bon de commande) ; à l'arrivée, cliquez « Réceptionner ».");

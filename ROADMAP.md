@@ -83,7 +83,7 @@ Pas de sprint de refonte : seulement quand une zone précise devient pénible à
 Suite à « Fais de cette application une application complète de gestion commerciale », 3 manques réels identifiés dans les domaines choisis (comptabilité, achats, multi-boutiques) — l'essentiel existait déjà (journal SYSCOHADA, cycle commande→réception, vue d'ensemble réseau), ce sont des compléments ciblés, pas une refonte. Plan détaillé dans la session du 2026-11-20.
 
 - [x] Grand livre + balance générale (comptes SYSCOHADA, solde reporté et solde final), construits sur le journal comptable déjà existant (2026-11-20)
-- [ ] Accord du responsable sur une commande fournisseur au-delà d'un seuil configurable (même mécanisme que la remise à la caisse)
+- [x] Accord du responsable sur une commande fournisseur au-delà d'un seuil configurable (même mécanisme que la remise à la caisse) (2026-11-20) : nouveau réglage `seuil_accord_achat` (Paramètres → Règles de gestion, vide = jamais demandé). Repéré en testant dans le navigateur : le premier essai échouait avec « doit être un nombre entier » — il manquait le passage par `montant_saisi()` sur ce champ dans `ParametreController::update()` (les montants GNF sont saisis avec séparateurs de milliers), corrigé et couvert par un test dédié (`ParametresTest::test_seuil_accord_achat_saisi_avec_separateurs_de_milliers`).
 - [ ] Rapports consolidés (résultat, TVA, comptable, grand livre, balance) pour un réseau de boutiques, à destination d'un seul expert-comptable
 
 ## Journal (sessions passées, chantiers déjà clos)

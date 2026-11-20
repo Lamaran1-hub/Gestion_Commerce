@@ -29,6 +29,9 @@ class ParametreController extends Controller
         if ($request->has('plafond_credit_defaut')) {
             $request->merge(['plafond_credit_defaut' => $request->filled('plafond_credit_defaut') ? montant_saisi($request->plafond_credit_defaut) : null]);
         }
+        if ($request->has('seuil_accord_achat')) {
+            $request->merge(['seuil_accord_achat' => $request->filled('seuil_accord_achat') ? montant_saisi($request->seuil_accord_achat) : null]);
+        }
         $d = $request->validate([
             'nom' => ['required', 'string', 'max:120'],
             'telephone' => ['nullable', 'string', 'max:60'],
@@ -46,6 +49,7 @@ class ParametreController extends Controller
             // Règles de gestion
             'remise_max_pct' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'plafond_credit_defaut' => ['nullable', 'integer', 'min:0'],
+            'seuil_accord_achat' => ['nullable', 'integer', 'min:0'],
             'delai_credit_jours' => ['nullable', 'integer', 'min:1', 'max:365'],
             'delai_annulation_heures' => ['nullable', 'integer', 'min:1', 'max:720'],
             'plafond_tiroir' => ['nullable', 'integer', 'min:0', 'max:10000000000'],

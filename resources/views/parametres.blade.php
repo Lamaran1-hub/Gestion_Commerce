@@ -185,6 +185,9 @@
                     <div class="col-sm-6"><label class="form-label" for="plafond_credit_defaut">Plafond de crédit par client (GNF)</label>
                         <input name="plafond_credit_defaut" id="plafond_credit_defaut" data-montant inputmode="numeric" value="{{ old('plafond_credit_defaut', $boutique->plafond_credit_defaut) }}" class="form-control text-end">
                         <div class="form-text">Dette maximale d'un client (modifiable client par client).</div></div>
+                    <div class="col-sm-6"><label class="form-label" for="seuil_accord_achat">Commande fournisseur : seuil d'accord responsable (GNF)</label>
+                        <input name="seuil_accord_achat" id="seuil_accord_achat" data-montant inputmode="numeric" value="{{ old('seuil_accord_achat', $boutique->seuil_accord_achat) }}" class="form-control text-end" placeholder="Ex. : 2 000 000">
+                        <div class="form-text">Au-delà, un responsable doit saisir son code pour enregistrer la commande. Vide = jamais demandé.</div></div>
                     <div class="col-sm-6"><label class="form-label" for="delai_credit_jours">Délai de remboursement d'un crédit (jours)</label>
                         <input type="number" min="1" max="365" name="delai_credit_jours" id="delai_credit_jours" value="{{ old('delai_credit_jours', $boutique->delai_credit_jours) }}" class="form-control">
                         <div class="form-text">Un client en retard ne peut plus prendre à crédit.</div></div>

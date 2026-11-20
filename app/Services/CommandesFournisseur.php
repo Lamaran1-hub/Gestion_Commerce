@@ -29,31 +29,38 @@ class CommandesFournisseur
     }
 
     /** @param  array<int|string, float|string>  $quantites  produit_id => quantité (unités de base) */
-    public function creer(?int $fournisseurId, array $quantites, ?string $livraisonPrevue, ?string $note, User $auteur): CommandeFournisseur
+    public function creer(?int $fournisseurId, array $quantites, ?string $livraisonPrevue, ?string $note, User $auteur, ?User $accord = null): CommandeFournisseur
     {
         $quantites = array_filter(array_map(fn ($q) => round((float) str_replace([',', ' '], ['.', ''], (string) $q), 2), $quantites), fn ($q) => $q > 0);
         if (! $quantites) {
             throw new OperationRefusee('Indiquez au moins une quantité à commander.');
         }
 
-        return DB::transaction(function () use ($fournisseurId, $quantites, $livraisonPrevue, $note, $auteur) {
+        return DB::transaction(function () use ($fournisseurId, $quantites, $livraisonPrevue, $note, $auteur, $accord) {
             $produits = Produit::whereIn('id', array_keys($quantites))->get()->keyBy('id');
             if ($produits->count() !== count($quantites)) {
                 throw new OperationRefusee('Un produit de la commande est introuvable.');
             }
+            $total = 0;
+            foreach ($quantites as $id => $q) {
+                $total += (int) round($q * $produits[$id]->prix_achat);
+            }
+            $seuil = boutique()->seuil_accord_achat;
+            if ($seuil && $total >= $seuil && ! $accord) {
+                throw new OperationRefusee('Cette commande ('.gnf($total).') dépasse le seuil de '.gnf($seuil)." : l'accord d'un responsable est requis.");
+            }
+
             $c = CommandeFournisseur::create([
                 'numero' => $this->numeros->suivant('commande_fourn', 'CF'),
                 'fournisseur_id' => $fournisseurId, 'date_commande' => now()->toDateString(),
-                'livraison_prevue_le' => $livraisonPrevue, 'note' => $note, 'user_id' => $auteur->id,
+                'livraison_prevue_le' => $livraisonPrevue, 'note' => $note, 'user_id' => $auteur->id, 'total_estime' => $total,
             ]);
-            $total = 0;
             foreach ($quantites as $id => $q) {
                 $p = $produits[$id];
                 $c->lignes()->create(['produit_id' => $p->id, 'designation' => $p->designation, 'quantite' => $q, 'prix_achat_estime' => (int) $p->prix_achat]);
-                $total += (int) round($q * $p->prix_achat);
             }
-            $c->update(['total_estime' => $total]);
-            JournalActivite::noter('commande_fournisseur', "Commande {$c->numero} à ".($c->fournisseur?->nom ?? 'fournisseur non précisé').' : '.gnf($total).' estimés');
+            JournalActivite::noter('commande_fournisseur', "Commande {$c->numero} à ".($c->fournisseur?->nom ?? 'fournisseur non précisé').' : '.gnf($total).' estimés'
+                .($accord ? " (accord de {$accord->nomComplet()})" : ''));
 
             return $c->load('lignes');
         });

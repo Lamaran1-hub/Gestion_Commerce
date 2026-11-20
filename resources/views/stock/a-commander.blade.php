@@ -46,6 +46,17 @@
                 @endforeach
                 </tbody>
             </table></div>
+            @if ($responsables->isNotEmpty())
+                <div class="bloc-corps border-top d-flex flex-wrap align-items-center gap-2">
+                    <div class="small text-doux me-auto">Commande au-delà de {{ gnf(boutique()->seuil_accord_achat) }} : l'accord d'un responsable est requis.</div>
+                    <select name="responsable_id" id="responsable_{{ $fournisseurId }}" class="form-select form-select-sm" style="width:auto" aria-label="Responsable qui accorde la commande">
+                        <option value="">— Responsable —</option>
+                        @foreach ($responsables as $r)<option value="{{ $r->id }}">{{ $r->nomComplet() }}</option>@endforeach
+                    </select>
+                    <input type="password" name="code_accord" id="code_{{ $fournisseurId }}" class="form-control form-control-sm" style="max-width:140px"
+                           inputmode="numeric" maxlength="6" placeholder="Code" aria-label="Code du responsable" autocomplete="off">
+                </div>
+            @endif
         </form>
     @empty
         <div class="bloc vide mb-3"><i class="bi bi-check2-circle"></i>Rien à commander pour l'instant : le stock couvre les ventes prévues.</div>
