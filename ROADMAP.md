@@ -78,13 +78,13 @@ Pas de sprint de refonte : seulement quand une zone précise devient pénible à
 - [ ] Formaliser un seuil d'alerte simple sur `/admin` (ex. % d'essais convertis en payants, délai moyen avant premier paiement) plutôt que de regarder les chiffres sans repère
 - [ ] Avant l'ouverture publique large, évaluer une relance automatique (e-mail ou WhatsApp) des essais arrivés en fin de période sans avoir payé
 
-### Chantier F — Gestion commerciale complète (demande explicite de l'utilisateur, 2026-11-20)
+### Chantier F — Gestion commerciale complète (demande explicite de l'utilisateur, 2026-11-20) — clos
 
-Suite à « Fais de cette application une application complète de gestion commerciale », 3 manques réels identifiés dans les domaines choisis (comptabilité, achats, multi-boutiques) — l'essentiel existait déjà (journal SYSCOHADA, cycle commande→réception, vue d'ensemble réseau), ce sont des compléments ciblés, pas une refonte. Plan détaillé dans la session du 2026-11-20.
+Suite à « Fais de cette application une application complète de gestion commerciale », 3 manques réels identifiés dans les domaines choisis (comptabilité, achats, multi-boutiques) — l'essentiel existait déjà (journal SYSCOHADA, cycle commande→réception, vue d'ensemble réseau), ce sont des compléments ciblés, pas une refonte. Plan détaillé dans la session du 2026-11-20. Les 3 éléments sont faits — chantier clos.
 
 - [x] Grand livre + balance générale (comptes SYSCOHADA, solde reporté et solde final), construits sur le journal comptable déjà existant (2026-11-20)
 - [x] Accord du responsable sur une commande fournisseur au-delà d'un seuil configurable (même mécanisme que la remise à la caisse) (2026-11-20) : nouveau réglage `seuil_accord_achat` (Paramètres → Règles de gestion, vide = jamais demandé). Repéré en testant dans le navigateur : le premier essai échouait avec « doit être un nombre entier » — il manquait le passage par `montant_saisi()` sur ce champ dans `ParametreController::update()` (les montants GNF sont saisis avec séparateurs de milliers), corrigé et couvert par un test dédié (`ParametresTest::test_seuil_accord_achat_saisi_avec_separateurs_de_milliers`).
-- [ ] Rapports consolidés (résultat, TVA, comptable, grand livre, balance) pour un réseau de boutiques, à destination d'un seul expert-comptable
+- [x] Rapports consolidés (résultat, TVA, comptable, grand livre, balance) pour un réseau de boutiques, à destination d'un seul expert-comptable (2026-11-20) : sélecteur « Portée » sur `/rapports` (visible seulement si l'administrateur gère plusieurs boutiques), revérifié côté serveur (jamais confiance au seul paramètre `portee`). Les rapports consolidés gagnent une colonne « Boutique ». Bug trouvé en testant dans le navigateur (pas en rapport avec la portée) : la sous-requête `whereHas('vente', ...)` utilisée par le journal comptable et le compte de résultat porte sur le modèle `Vente`, qui a son propre scope global — en mode consolidé, ce scope interne n'était pas ignoré, donc les paiements/points de fidélité d'une boutique autre que la courante disparaissaient du cumul ; corrigé en ignorant aussi ce scope à l'intérieur de la sous-requête.
 
 ## Journal (sessions passées, chantiers déjà clos)
 
