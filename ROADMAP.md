@@ -78,6 +78,14 @@ Pas de sprint de refonte : seulement quand une zone précise devient pénible à
 - [ ] Formaliser un seuil d'alerte simple sur `/admin` (ex. % d'essais convertis en payants, délai moyen avant premier paiement) plutôt que de regarder les chiffres sans repère
 - [ ] Avant l'ouverture publique large, évaluer une relance automatique (e-mail ou WhatsApp) des essais arrivés en fin de période sans avoir payé
 
+### Chantier F — Gestion commerciale complète (demande explicite de l'utilisateur, 2026-11-20)
+
+Suite à « Fais de cette application une application complète de gestion commerciale », 3 manques réels identifiés dans les domaines choisis (comptabilité, achats, multi-boutiques) — l'essentiel existait déjà (journal SYSCOHADA, cycle commande→réception, vue d'ensemble réseau), ce sont des compléments ciblés, pas une refonte. Plan détaillé dans la session du 2026-11-20.
+
+- [x] Grand livre + balance générale (comptes SYSCOHADA, solde reporté et solde final), construits sur le journal comptable déjà existant (2026-11-20)
+- [ ] Accord du responsable sur une commande fournisseur au-delà d'un seuil configurable (même mécanisme que la remise à la caisse)
+- [ ] Rapports consolidés (résultat, TVA, comptable, grand livre, balance) pour un réseau de boutiques, à destination d'un seul expert-comptable
+
 ## Journal (sessions passées, chantiers déjà clos)
 
 - [x] Critique visuelle des écrans non encore vus (2026-10-28) : vitrine publique, admin/propriétaire, e-mails transactionnels. Admin/propriétaire et e-mails déjà cohérents, rien à changer. Vitrine publique (catalogue produits) : les produits sans photo affichaient une icône grise générique identique 14 fois de suite (effet « images cassées ») et les produits en rupture ne se distinguaient pas visuellement des produits disponibles — corrigé (`resources/views/vitrine/index.blade.php`) : fond du cadre photo à la teinte de marque de la boutique (`--marque-pale`, même principe que les avatars ailleurs dans l'appli) au lieu d'un gris neutre, et carte assombrie/icône en niveaux de gris pour les produits en rupture. Vérifié dans le navigateur (bureau + téléphone), suite de tests toujours 100 % verte (327 tests).

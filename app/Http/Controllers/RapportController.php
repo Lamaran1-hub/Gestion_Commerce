@@ -31,6 +31,17 @@ class RapportController extends Controller
         'pertes' => ['Pertes et écarts de stock', 'Casse, vol, périmés et écarts d\'inventaire, chiffrés au coût d\'achat.'],
         'tva' => ['TVA collectée', 'Base hors taxe et TVA des ventes, mois par mois, pour la déclaration.'],
         'comptable' => ['Écritures comptables (SYSCOHADA)', 'Journal en partie double pour votre expert-comptable : ventes, encaissements, achats, règlements fournisseurs et dépenses.'],
+        'grand-livre' => ['Grand livre', 'Les écritures de chaque compte (SYSCOHADA), avec le solde reporté de la période précédente et le solde après chaque mouvement.'],
+        'balance' => ['Balance générale', 'Solde initial, mouvements et solde final de chaque compte (SYSCOHADA) sur la période, pour votre expert-comptable.'],
+    ];
+
+    /** Intitulés usuels des comptes SYSCOHADA produits par {@see ecritures()}, pour affichage (config/gestion.php reste la source des codes). */
+    private const INTITULES_COMPTES = [
+        '401' => 'Fournisseurs', '411' => 'Clients', '4191' => 'Avoirs et avances clients', '4194' => 'Consignes d\'emballages',
+        '4431' => 'TVA facturée', '521' => 'Banque', '552' => 'Mobile money', '571' => 'Caisse (espèces)',
+        '601' => 'Achats de marchandises', '6015' => 'Frais d\'achat (frais d\'approche)', '604' => 'Fournitures', '605' => 'Eau, électricité',
+        '618' => 'Transport', '622' => 'Loyer', '624' => 'Entretien', '628' => 'Communication', '638' => 'Charges diverses',
+        '641' => 'Impôts et taxes', '661' => 'Salaires', '673' => 'Remises accordées (fidélité)', '701' => 'Ventes de marchandises',
     ];
 
     public function index(Request $request)
@@ -43,7 +54,7 @@ class RapportController extends Controller
     }
 
     /** Rapports réservés aux formules qui incluent les rapports avancés. */
-    public const AVANCES = ['vendeurs', 'categories', 'pertes', 'tva', 'comptable'];
+    public const AVANCES = ['vendeurs', 'categories', 'pertes', 'tva', 'comptable', 'grand-livre', 'balance'];
 
     public function export(Request $request, string $rapport, string $format)
     {
@@ -74,6 +85,8 @@ class RapportController extends Controller
             'prix' => $this->changementsPrix($debut, $fin, $request->user()->aPermission('produits.prix_achat')) + [4 => $periode],
             'tva' => $this->tva($debut, $fin) + [4 => $periode],
             'comptable' => $this->comptable($debut, $fin) + [4 => $periode.' · journal SYSCOHADA'],
+            'grand-livre' => $this->grandLivre($debut, $fin) + [4 => $periode.' · solde reporté de la période précédente'],
+            'balance' => $this->balance($debut, $fin) + [4 => $periode],
         };
 
         // Sans le droit « prix d'achat et marges » : les colonnes de coût disparaissent (on en déduirait les prix d'achat)
@@ -288,8 +301,11 @@ class RapportController extends Controller
      * VT ventes (411 / 701 + 4431), TR encaissements et remboursements (trésorerie / 411),
      * AC achats (601 / 401) et règlements fournisseurs (401 / trésorerie), OD dépenses (6xx / trésorerie).
      * Les ventes annulées et leurs paiements sont exclus. Total débit = total crédit.
+     *
+     * @param  ?Carbon  $du  null = aucune borne basse (sert à calculer le solde reporté d'un compte depuis l'origine)
+     * @return array<int, array{date:string, journal:string, piece:string, compte:string, libelle:string, debit:int, credit:int}>
      */
-    private function comptable($du, $au): array
+    private function ecritures(?Carbon $du, Carbon $au): array
     {
         $c = config('gestion.comptabilite');
         $tresorerie = fn (?string $mode) => $c['tresorerie'][$mode] ?? $c['tresorerie']['autre'];
@@ -299,15 +315,18 @@ class RapportController extends Controller
                 $lignes[] = ['date' => $date, 'journal' => $journal, 'piece' => $piece, 'compte' => $compte, 'libelle' => $libelle, 'debit' => $debit, 'credit' => $credit];
             }
         };
+        // Bornes de période : avec $du, entre les deux dates (comportement du journal) ; sans $du, tout l'historique jusqu'à $au (solde reporté)
+        $periode = fn ($q, string $champ) => $du ? $q->whereBetween($champ, [$du, $au]) : $q->where($champ, '<=', $au);
+        $periodeDate = fn ($q, string $champ) => $du ? $q->whereDate($champ, '>=', $du->toDateString())->whereDate($champ, '<=', $au->toDateString()) : $q->whereDate($champ, '<=', $au->toDateString());
 
-        foreach (Vente::validees()->with('client')->whereBetween('date_vente', [$du, $au])->orderBy('date_vente')->get() as $v) {
+        foreach ($periode(Vente::validees()->with('client'), 'date_vente')->orderBy('date_vente')->get() as $v) {
             $d = $v->date_vente->format('d/m/Y');
             $client = 'Vente '.$v->numero.' '.($v->client?->nomComplet() ?? 'comptoir');
             $ecrire($d, 'VT', $v->numero, $c['clients'], $client, (int) $v->total_ttc, 0);
             $ecrire($d, 'VT', $v->numero, $c['ventes'], $client, 0, (int) ($v->total_ttc - $v->total_tva));
             $ecrire($d, 'VT', $v->numero, $c['tva_collectee'], 'TVA '.$v->numero, 0, (int) $v->total_tva);
         }
-        foreach (Paiement::with('vente:id,numero,statut')->whereBetween('date_paiement', [$du, $au])->whereHas('vente', fn ($q) => $q->where('statut', 'validee'))->orderBy('date_paiement')->get() as $p) {
+        foreach ($periode(Paiement::with('vente:id,numero,statut')->whereHas('vente', fn ($q) => $q->where('statut', 'validee')), 'date_paiement')->orderBy('date_paiement')->get() as $p) {
             $d = $p->date_paiement->format('d/m/Y');
             $piece = $p->vente?->numero ?? '';
             $compte = match ($p->mode) { 'fidelite' => $c['remises_accordees'], 'avoir' => $c['avoirs_clients'] ?? '4191', 'acompte' => $c['acomptes_clients'] ?? '4191', 'carte_cadeau' => $c['cartes_cadeaux'] ?? '4191', 'echange' => $c['avoirs_clients'] ?? '4191', default => $tresorerie($p->mode) };
@@ -317,13 +336,13 @@ class RapportController extends Controller
                 ? [$ecrire($d, 'TR', $piece, $compte, $libelle, $m, 0), $ecrire($d, 'TR', $piece, $c['clients'], $libelle, 0, $m)]
                 : [$ecrire($d, 'TR', $piece, $c['clients'], $libelle, $m, 0), $ecrire($d, 'TR', $piece, $compte, $libelle, 0, $m)];
         }
-        foreach (\App\Models\Approvisionnement::with('fournisseur')->whereDate('date_appro', '>=', $du->toDateString())->whereDate('date_appro', '<=', $au->toDateString())->orderBy('date_appro')->get() as $a) {
+        foreach ($periodeDate(\App\Models\Approvisionnement::with('fournisseur'), 'date_appro')->orderBy('date_appro')->get() as $a) {
             $libelle = 'Achat '.$a->numero.' '.($a->fournisseur?->nom ?? '');
             $ecrire($a->date_appro->format('d/m/Y'), 'AC', $a->numero, $c['achats'], $libelle, (int) $a->total, 0);
             $ecrire($a->date_appro->format('d/m/Y'), 'AC', $a->numero, $c['fournisseurs'], $libelle, 0, (int) $a->total);
         }
         // Acomptes reçus sur commandes (et remboursés) : trésorerie ↔ clients, avances reçues
-        foreach (\App\Models\Acompte::with('devis:id,numero')->whereBetween('date_versement', [$du, $au])->orderBy('date_versement')->get() as $ac) {
+        foreach ($periode(\App\Models\Acompte::with('devis:id,numero'), 'date_versement')->orderBy('date_versement')->get() as $ac) {
             $d = $ac->date_versement->format('d/m/Y');
             $piece = $ac->devis?->numero ?? '';
             $libelle = ($ac->montant < 0 ? 'Acompte remboursé ' : 'Acompte reçu ').$piece.' ('.libelle_mode($ac->mode).')';
@@ -334,7 +353,7 @@ class RapportController extends Controller
                 : [$ecrire($d, 'TR', $piece, $avances, $libelle, $m, 0), $ecrire($d, 'TR', $piece, $tresorerie($ac->mode), $libelle, 0, $m)];
         }
         // Cartes cadeaux vendues (et soldes rendus) : trésorerie ↔ avances reçues ; le chiffre d'affaires vient quand la carte est dépensée
-        foreach (\App\Models\MouvementCarteCadeau::with('carte:id,code')->whereNotNull('mode')->whereBetween('date_mouvement', [$du, $au])->orderBy('date_mouvement')->get() as $mc) {
+        foreach ($periode(\App\Models\MouvementCarteCadeau::with('carte:id,code')->whereNotNull('mode'), 'date_mouvement')->orderBy('date_mouvement')->get() as $mc) {
             $d = $mc->date_mouvement->format('d/m/Y');
             $piece = 'CC'.$mc->carte_cadeau_id;
             $libelle = ($mc->montant < 0 ? 'Carte cadeau remboursée ' : 'Carte cadeau vendue ').$mc->carte?->codeMasque().' ('.libelle_mode($mc->mode).')';
@@ -345,7 +364,7 @@ class RapportController extends Controller
                 : [$ecrire($d, 'TR', $piece, $avances, $libelle, $m, 0), $ecrire($d, 'TR', $piece, $tresorerie($mc->mode), $libelle, 0, $m)];
         }
         // Consignes d'emballages encaissées (et rendues) : trésorerie ↔ clients, emballages consignés
-        foreach (\App\Models\MouvementEmballage::with('emballage:id,nom')->whereNotNull('mode')->where('montant', '!=', 0)->whereBetween('date_mouvement', [$du, $au])->orderBy('date_mouvement')->get() as $me) {
+        foreach ($periode(\App\Models\MouvementEmballage::with('emballage:id,nom')->whereNotNull('mode')->where('montant', '!=', 0), 'date_mouvement')->orderBy('date_mouvement')->get() as $me) {
             $d = $me->date_mouvement->format('d/m/Y');
             $piece = 'CE'.$me->id;
             $libelle = ($me->montant < 0 ? 'Consigne rendue ' : 'Consigne encaissée ').abs($me->quantite).' '.$me->emballage?->nom.' ('.libelle_mode($me->mode).')';
@@ -356,8 +375,8 @@ class RapportController extends Controller
                 : [$ecrire($d, 'TR', $piece, $consignes, $libelle, $m, 0), $ecrire($d, 'TR', $piece, $tresorerie($me->mode), $libelle, 0, $m)];
         }
         // Avoir fournisseur : aucun argent ne bouge, le compte fournisseur a déjà été soldé par l'écriture du retour
-        foreach (\App\Models\PaiementFournisseur::with('fournisseur')->where('mode', '!=', \App\Models\PaiementFournisseur::MODE_AVOIR)
-            ->whereBetween('date_paiement', [$du, $au])->orderBy('date_paiement')->get() as $pf) {
+        foreach ($periode(\App\Models\PaiementFournisseur::with('fournisseur')->where('mode', '!=', \App\Models\PaiementFournisseur::MODE_AVOIR),
+            'date_paiement')->orderBy('date_paiement')->get() as $pf) {
             $libelle = ($pf->montant < 0 ? 'Remboursement fournisseur ' : 'Règlement fournisseur ').($pf->fournisseur?->nom ?? '');
             $m = abs((int) $pf->montant);
             $pf->montant >= 0
@@ -365,20 +384,86 @@ class RapportController extends Controller
                 : [$ecrire($pf->date_paiement->format('d/m/Y'), 'TR', 'RF'.$pf->id, $tresorerie($pf->mode), $libelle, $m, 0), $ecrire($pf->date_paiement->format('d/m/Y'), 'TR', 'RF'.$pf->id, $c['fournisseurs'], $libelle, 0, $m)];
         }
         // Retour de marchandise au fournisseur : annule l'achat à hauteur de la valeur renvoyée
-        foreach (\App\Models\RetourFournisseur::with('fournisseur')->whereBetween('created_at', [$du, $au])->orderBy('created_at')->get() as $rf) {
+        foreach ($periode(\App\Models\RetourFournisseur::with('fournisseur'), 'created_at')->orderBy('created_at')->get() as $rf) {
             $libelle = 'Retour fournisseur '.$rf->numero.' '.($rf->fournisseur?->nom ?? '');
             $ecrire($rf->created_at->format('d/m/Y'), 'AC', $rf->numero, $c['fournisseurs'], $libelle, (int) $rf->montant, 0);
             $ecrire($rf->created_at->format('d/m/Y'), 'AC', $rf->numero, $c['achats'], $libelle, 0, (int) $rf->montant);
         }
-        foreach (Depense::whereDate('date_depense', '>=', $du->toDateString())->whereDate('date_depense', '<=', $au->toDateString())->orderBy('date_depense')->get() as $dep) {
+        foreach ($periodeDate(Depense::query(), 'date_depense')->orderBy('date_depense')->get() as $dep) {
             $libelle = 'Dépense : '.$dep->motif;
             $compteCharge = $dep->approvisionnement_id ? ($c['frais_achats'] ?? '6015') : ($c['charges'][$dep->categorie] ?? $c['charges_defaut']);
             $ecrire($dep->date_depense->format('d/m/Y'), 'OD', 'DP'.$dep->id, $compteCharge, $libelle, (int) $dep->montant, 0);
             $ecrire($dep->date_depense->format('d/m/Y'), 'OD', 'DP'.$dep->id, $tresorerie($dep->mode), $libelle, 0, (int) $dep->montant);
         }
 
+        return $lignes;
+    }
+
+    private function comptable($du, $au): array
+    {
+        $lignes = $this->ecritures($du, $au);
+
         return [['date' => 'Date', 'journal' => 'Journal', 'piece' => 'Pièce', 'compte' => 'Compte', 'libelle' => 'Libellé', 'debit' => 'Débit', 'credit' => 'Crédit'],
             $lignes, ['debit', 'credit'], $this->somme($lignes, ['debit', 'credit'])];
+    }
+
+    /** Solde (débit − crédit) de chaque compte, toutes écritures confondues jusqu'à $au (sans borne basse). */
+    private function soldesComptes(Carbon $au): array
+    {
+        return collect($this->ecritures(null, $au))->groupBy('compte')
+            ->map(fn ($lignes) => array_sum(array_column($lignes->all(), 'debit')) - array_sum(array_column($lignes->all(), 'credit')))->all();
+    }
+
+    /** Comptes concernés par la période (mouvements) ou par un solde reporté non nul, triés par code. */
+    private function comptesConcernes(\Illuminate\Support\Collection $mouvements, array $soldesInitiaux): \Illuminate\Support\Collection
+    {
+        return $mouvements->keys()->merge(array_keys($soldesInitiaux))->unique()->sort()->values();
+    }
+
+    /** Grand livre : les écritures de chaque compte, solde reporté de la période précédente puis solde après chaque mouvement. */
+    private function grandLivre($du, $au): array
+    {
+        $soldesInitiaux = $this->soldesComptes($du->copy()->subDay()->endOfDay());
+        $mouvements = collect($this->ecritures($du, $au))->groupBy('compte');
+        $lignes = [];
+        foreach ($this->comptesConcernes($mouvements, $soldesInitiaux) as $compte) {
+            $intitule = self::INTITULES_COMPTES[$compte] ?? '';
+            $solde = (int) ($soldesInitiaux[$compte] ?? 0);
+            $lignes[] = ['date' => '', 'piece' => '', 'compte' => $compte, 'libelle' => trim("Solde reporté — {$compte} {$intitule}"), 'debit' => 0, 'credit' => 0, 'solde' => $solde];
+            $debitCompte = 0;
+            $creditCompte = 0;
+            $ecrituresDuCompte = ($mouvements[$compte] ?? collect())->sortBy(fn ($e) => Carbon::createFromFormat('d/m/Y', $e['date']));
+            foreach ($ecrituresDuCompte as $e) {
+                $solde += $e['debit'] - $e['credit'];
+                $debitCompte += $e['debit'];
+                $creditCompte += $e['credit'];
+                $lignes[] = ['date' => $e['date'], 'piece' => $e['piece'], 'compte' => $compte, 'libelle' => $e['libelle'],
+                    'debit' => $e['debit'], 'credit' => $e['credit'], 'solde' => $solde];
+            }
+            $lignes[] = ['date' => '', 'piece' => '', 'compte' => $compte, 'libelle' => "Total {$compte}", 'debit' => $debitCompte, 'credit' => $creditCompte, 'solde' => $solde];
+        }
+
+        return [['date' => 'Date', 'piece' => 'Pièce', 'compte' => 'Compte', 'libelle' => 'Libellé', 'debit' => 'Débit', 'credit' => 'Crédit', 'solde' => 'Solde'],
+            $lignes, ['debit', 'credit', 'solde'], []];
+    }
+
+    /** Balance générale : solde reporté, mouvements et solde final de chaque compte sur la période. */
+    private function balance($du, $au): array
+    {
+        $soldesInitiaux = $this->soldesComptes($du->copy()->subDay()->endOfDay());
+        $mouvements = collect($this->ecritures($du, $au))->groupBy('compte');
+        $lignes = $this->comptesConcernes($mouvements, $soldesInitiaux)->map(function ($compte) use ($mouvements, $soldesInitiaux) {
+            $lignesCompte = ($mouvements[$compte] ?? collect())->all();
+            $debit = (int) array_sum(array_column($lignesCompte, 'debit'));
+            $credit = (int) array_sum(array_column($lignesCompte, 'credit'));
+            $initial = (int) ($soldesInitiaux[$compte] ?? 0);
+
+            return ['compte' => $compte, 'intitule' => self::INTITULES_COMPTES[$compte] ?? '', 'solde_initial' => $initial,
+                'debit' => $debit, 'credit' => $credit, 'solde_final' => $initial + $debit - $credit];
+        })->values()->all();
+
+        return [['compte' => 'Compte', 'intitule' => 'Intitulé', 'solde_initial' => 'Solde initial', 'debit' => 'Débit', 'credit' => 'Crédit', 'solde_final' => 'Solde final'],
+            $lignes, ['solde_initial', 'debit', 'credit', 'solde_final'], $this->somme($lignes, ['solde_initial', 'debit', 'credit', 'solde_final'])];
     }
 
     /** Changements de prix de la période (le prix d'achat seulement avec le droit de le voir). */
