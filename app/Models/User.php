@@ -13,7 +13,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'boutique_id', 'role_id', 'prenom', 'nom', 'email', 'telephone', 'password',
-        'est_super_admin', 'actif', 'doit_changer_mot_de_passe', 'derniere_connexion', 'recevoir_nouveautes', 'objectif_mensuel', 'commission_pct',
+        'est_super_admin', 'actif', 'doit_changer_mot_de_passe', 'derniere_connexion', 'recevoir_nouveautes', 'objectif_mensuel', 'commission_pct', 'preferences',
     ];
 
     protected $hidden = ['password', 'remember_token', 'code_accord'];
@@ -31,7 +31,20 @@ class User extends Authenticatable
             'recevoir_nouveautes' => 'boolean',
             'objectif_mensuel' => 'integer',
             'commission_pct' => 'float',
+            'preferences' => 'array',
         ];
+    }
+
+    /** Préférence d'affichage mémorisée pour un écran donné (ex. preference('produits')['par_page']). */
+    public function preference(string $ecran, mixed $defaut = null): mixed
+    {
+        return $this->preferences[$ecran] ?? $defaut;
+    }
+
+    /** Mémorise les préférences d'affichage d'un écran (fusionnées avec celles déjà enregistrées). */
+    public function definirPreference(string $ecran, array $valeurs): void
+    {
+        $this->forceFill(['preferences' => array_merge($this->preferences ?? [], [$ecran => $valeurs])])->save();
     }
 
     public function boutique(): BelongsTo

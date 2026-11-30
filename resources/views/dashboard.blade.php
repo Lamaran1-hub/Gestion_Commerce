@@ -140,7 +140,7 @@
                 </table>
                 @if ($nbAlertes)
                     <div class="bloc-pied">
-                        <a href="{{ route('produits.index', ['etat' => 'alerte']) }}" class="btn btn-sm btn-light">Voir les {{ $nbAlertes }}</a>
+                        <a href="{{ route('produits.index', ['etat_stock' => 'bas']) }}" class="btn btn-sm btn-light">Voir les {{ $nbAlertes }}</a>
                         @can('approvisionnements.gerer')<a href="{{ route('stock.a-commander') }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-cart-check me-1"></i>Quoi commander ?</a>@endcan
                     </div>
                 @endif

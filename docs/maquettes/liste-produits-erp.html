@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GUIERP – Produits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: outil de gestion sobre, type ERP Dolibarr/GUIERP
+   IDEA: la liste produits d'un ERP, prête à l'emploi
+   PICTURE: le tableau lui-même, filtres en tête de colonnes
+   COLOUR and TYPE: barre bleu nuit, fond blanc, accent bleu ; Inter
+   LAYOUT: barre de modules, menu gauche, liste ; menu replié sur mobile */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#14181e);--card:light-dark(#fff,#1c2129);--ink:light-dark(#1d2633,#e3e8ef);--mut:light-dark(#66707e,#94a0b0);--line:light-dark(#e1e5eb,#2c333d);--top:#263c5c;--acc:light-dark(#2c6db3,#6aa8ec);--ok:light-dark(#1d7f45,#5fd08f);--off:light-dark(#9a3b2e,#f08a7b);--hd:light-dark(#eef1f5,#222832)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:var(--top);color:#fff;display:flex;align-items:center;gap:6px;padding:0 12px;min-height:54px;overflow-x:auto}
+.logo{font-weight:700;font-size:18px;margin-right:14px;white-space:nowrap}.logo span{color:#8fc2ff}
+.top a{color:#c9d6e8;text-decoration:none;padding:16px 10px;white-space:nowrap;font-size:14px}
+.top a.on{color:#fff;box-shadow:inset 0 -3px #8fc2ff}
+.wrap{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 54px)}
+nav.side{background:var(--card);border-right:1px solid var(--line);padding:16px 0}
+.side h4{margin:14px 18px 6px;font-size:13px;color:var(--mut);font-weight:600}
+.side button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 18px 9px 26px;cursor:pointer;font-size:14px}
+.side button:hover,.side button.on{background:var(--hd);color:var(--acc)}
+main{padding:20px clamp(12px,2.5vw,28px)}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+h1{font-size:24px;margin:0;flex:1;line-height:1.1}
+h1 small{font-size:15px;color:var(--mut);font-weight:500}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:0 16px;min-height:40px;cursor:pointer;font-weight:600}
+.btn.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.r{background:var(--off)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.side button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.bar input,.bar select,.f input,.f select,.f textarea{border:1px solid var(--line);border-radius:6px;background:var(--card);min-height:38px;padding:6px 10px;font-size:16px}
+.bar .grow{flex:1 1 220px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--hd);text-align:left;font-weight:600;padding:9px 10px;white-space:nowrap;cursor:pointer;user-select:none}
+th.n,td.n{text-align:right}
+th .ar{color:var(--acc);font-size:11px}
+tr.flt td{background:var(--hd);padding:4px 6px}
+tr.flt input,tr.flt select{width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 7px;background:var(--card);font-size:14px}
+td{padding:9px 10px;border-top:1px solid var(--line);white-space:nowrap}
+td.lab{white-space:normal;min-width:180px}
+tbody tr:hover td{background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.ref{color:var(--acc);font-weight:600;cursor:pointer;background:none;border:0;padding:0}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:13px}
+.st i{width:9px;height:9px;border-radius:50%;background:var(--off)}.st.y i{background:var(--ok)}
+.low{color:var(--off);font-weight:600}
+.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+.pg{display:flex;gap:4px}.pg button{min-width:36px;min-height:36px;border:1px solid var(--line);background:var(--card);border-radius:5px;cursor:pointer}
+.pg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+.sel{display:none;gap:8px;align-items:center;padding:8px 12px;background:var(--hd);font-size:14px}.sel.on{display:flex;flex-wrap:wrap}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi b{display:block;font-size:22px}.kpi span{color:var(--mut);font-size:13px}
+dialog{border:0;border-radius:10px;padding:0;width:min(640px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0005}
+dialog::backdrop{background:#0b1220aa}
+.dh{padding:14px 18px;border-bottom:1px solid var(--line);font-weight:700;font-size:17px}
+.db{padding:16px 18px;max-height:70vh;overflow:auto}
+.df{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.f label{display:grid;gap:4px;font-size:13px;color:var(--mut)}.f .full{grid-column:1/-1}
+.f input,.f select,.f textarea{width:100%;color:var(--ink)}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}.card dt{color:var(--mut)}.card dd{margin:0}
+.toast{position:fixed;bottom:18px;left:50%;translate:-50% 0;background:var(--top);color:#fff;padding:10px 18px;border-radius:6px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+.menu{display:none}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}nav.side{display:none;border-right:0;border-bottom:1px solid var(--line)}nav.side.open{display:block}.menu{display:inline-flex;align-items:center}.f{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:9em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-8.5em;color:var(--mut)}.stack td:empty{display:none}.stack tbody tr{border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">GUI<span>ERP</span></div>
+  <a href="#">Accueil</a><a href="#">Tiers</a><a href="#" class="on">Produits | Services</a><a href="#">Commercial</a><a href="#">Facturation</a><a href="#">Banque</a><a href="#">Projets</a><a href="#">RH</a><a href="#">Outils</a>
+</header>
+<div class="wrap">
+  <nav class="side" id="side">
+    <h4>Produits</h4>
+    <button data-go="new">Nouveau produit</button>
+    <button data-go="list" class="on">Liste</button>
+    <button data-go="stock">Stocks bas</button>
+    <h4>Services</h4>
+    <button data-go="newsvc">Nouveau service</button>
+    <button data-go="svc">Liste des services</button>
+    <h4>Outils</h4>
+    <button data-go="export">Exporter (CSV)</button>
+    <button data-go="reset">Réinitialiser la démo</button>
+  </nav>
+  <main>
+    <div class="head">
+      <button class="btn g menu" id="menuBtn" aria-label="Menu">☰ Menu</button>
+      <h1 id="title">Produits <small id="count"></small></h1>
+      <button class="btn" id="addBtn">+ Nouveau produit</button>
+    </div>
+    <div class="kpi" id="kpi"></div>
+    <div class="panel">
+      <div class="bar">
+        <input class="grow" id="q" type="search" placeholder="Rechercher réf., libellé, code-barre…">
+        <select id="cat"><option value="">Toutes catégories</option></select>
+        <select id="per"><option>10</option><option selected>20</option><option>50</option></select>
+      </div>
+      <div class="sel" id="selBar"><span id="selN"></span>
+        <button class="btn g" data-bulk="sell1">Mettre en vente</button>
+        <button class="btn g" data-bulk="sell0">Retirer de la vente</button>
+        <button class="btn r" data-bulk="del">Supprimer</button>
+      </div>
+      <div class="scroll">
+        <table class="stack" id="tbl">
+          <thead>
+            <tr>
+              <th style="width:32px"><input type="checkbox" id="all" aria-label="Tout sélectionner"></th>
+              <th data-k="ref">Réf.</th><th data-k="label">Libellé</th><th data-k="barcode">Code-barre</th>
+              <th data-k="cat">Catégorie</th><th class="n" data-k="price">Prix de vente HT</th><th class="n" data-k="cost">Prix d'achat</th>
+              <th class="n" data-k="alert">Seuil alerte</th><th class="n" data-k="stock">Stock physique</th>
+              <th data-k="sell">État (vente)</th><th data-k="buy">État (achat)</th><th></th>
+            </tr>
+            <tr class="flt">
+              <td></td><td><input data-f="ref" placeholder="Réf."></td><td><input data-f="label" placeholder="Libellé"></td><td><input data-f="barcode"></td>
+              <td></td><td></td><td></td><td></td><td></td>
+              <td><select data-f="sell"><option value="">–</option><option value="1">En vente</option><option value="0">Hors vente</option></select></td>
+              <td><select data-f="buy"><option value="">–</option><option value="1">En achat</option><option value="0">Hors achat</option></select></td>
+              <td></td>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="foot"><span id="info"></span><div class="pg" id="pg"></div></div>
+    </div>
+    <p style="color:var(--mut);font-size:13px">Données d'exemple. Les modifications sont gardées dans votre navigateur.</p>
+  </main>
+</div>
+
+<dialog id="dlg"><form id="frm" method="dialog">
+  <div class="dh" id="dlgT">Nouveau produit</div>
+  <div class="db"><div class="f">
+    <label>Réf. *<input name="ref" required></label>
+    <label>Type<select name="type"><option value="0">Produit</option><option value="1">Service</option></select></label>
+    <label class="full">Libellé *<input name="label" required></label>
+    <label>Code-barre<input name="barcode"></label>
+    <label>Catégorie<input name="cat" list="cats"></label>
+    <label>Prix de vente HT (GNF)<input name="price" type="number" min="0" step="1"></label>
+    <label>Prix d'achat (GNF)<input name="cost" type="number" min="0" step="1"></label>
+    <label>TVA %<select name="vat"><option>18</option><option>0</option></select></label>
+    <label>Unité<select name="unit"><option>Pièce</option><option>Carton</option><option>Kg</option><option>Licence</option><option>Heure</option></select></label>
+    <label>Seuil d'alerte stock<input name="alert" type="number" min="0"></label>
+    <label>Stock physique<input name="stock" type="number" min="0"></label>
+    <label>État (vente)<select name="sell"><option value="1">En vente</option><option value="0">Hors vente</option></select></label>
+    <label>État (achat)<select name="buy"><option value="1">En achat</option><option value="0">Hors achat</option></select></label>
+    <label class="full">Description<textarea name="desc" rows="3"></textarea></label>
+  </div><datalist id="cats"></datalist></div>
+  <div class="df"><button class="btn g" value="cancel" formnovalidate>Annuler</button><button class="btn" id="save" value="ok">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="view"><div class="dh" id="vT"></div><div class="db card" id="vB"></div>
+  <div class="df"><button class="btn r" id="vDel">Supprimer</button><button class="btn g" id="vMv">Mouvement de stock</button><button class="btn g" id="vEd">Modifier</button><button class="btn" id="vClose">Fermer</button></div></dialog>
+
+<dialog id="ask"><div class="dh" id="aT">Confirmer</div><div class="db" id="aB"></div>
+  <div class="df"><button class="btn g" id="aNo">Annuler</button><button class="btn" id="aYes">Valider</button></div></dialog>
+
+<dialog id="out"><div class="dh">Export CSV</div><div class="db"><textarea id="csv" rows="12" style="width:100%;font:13px monospace" readonly></textarea></div>
+  <div class="df"><button class="btn g" id="oClose">Fermer</button><button class="btn" id="oCopy">Copier</button></div></dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gnf=n=>Number(n||0).toLocaleString('fr-FR')+' GNF';
+const KEY='guierp-produits-v1';
+const seed=()=>[
+ ['PR-0001','Ordinateur portable HP 250 G9','6941234500011','Informatique',6500000,5200000,3,8,1,1,0,'Pièce'],
+ ['PR-0002','Imprimante Canon i-SENSYS MF3010','4549292001234','Informatique',2350000,1800000,2,1,1,1,0,'Pièce'],
+ ['PR-0003','Onduleur APC 1200VA','0731304011223','Énergie',1450000,1100000,4,12,1,1,0,'Pièce'],
+ ['PR-0004','Ramette papier A4 80g','3329680012345','Fournitures',65000,48000,20,140,1,1,0,'Carton'],
+ ['PR-0005','Clé USB 64 Go','0619659123456','Informatique',120000,80000,10,6,1,1,0,'Pièce'],
+ ['PR-0006','Windows 11 Professionnel','0889842012345','Logiciels',2100000,1650000,2,15,1,1,0,'Licence'],
+ ['PR-0007','Microsoft Office 2021 Pro Plus','0889842098765','Logiciels',2900000,2300000,2,9,1,1,0,'Licence'],
+ ['PR-0008','Antivirus Kaspersky Standard 1 an','5060211231234','Logiciels',450000,320000,5,22,1,1,0,'Licence'],
+ ['PR-0009','Routeur Wi-Fi TP-Link Archer C6','6935364012345','Réseau',520000,390000,3,0,1,1,0,'Pièce'],
+ ['PR-0010','Câble réseau RJ45 Cat6 (305 m)','6935364098712','Réseau',1350000,1000000,1,4,1,1,0,'Carton'],
+ ['PR-0011','Écran Dell 24" P2422H','5397184512345','Informatique',2250000,1750000,2,5,1,1,0,'Pièce'],
+ ['PR-0012','Batterie solaire 200Ah','6971234567890','Énergie',3800000,3000000,2,3,0,1,0,'Pièce'],
+ ['PR-0013','Toner Canon 725','4960999123456','Fournitures',380000,260000,5,18,1,1,0,'Pièce'],
+ ['PR-0014','Disque SSD Samsung 1 To','8806094912345','Informatique',1150000,850000,3,2,1,0,0,'Pièce'],
+ ['PR-0015','Sage Comptabilité 100','3700412312345','Logiciels',7500000,5800000,1,3,1,1,0,'Licence'],
+ ['PR-0016','Switch 16 ports D-Link','0790069412345','Réseau',780000,560000,2,7,1,1,0,'Pièce'],
+ ['PR-0017','Agrafeuse de bureau','3020120012345','Fournitures',45000,28000,5,30,1,1,0,'Pièce'],
+ ['PR-0018','Souris sans fil Logitech M185','5099206012345','Informatique',95000,62000,10,41,1,1,0,'Pièce'],
+ ['PR-0019','Panneau solaire 330W','6971234511111','Énergie',1650000,1250000,4,10,1,1,0,'Pièce'],
+ ['PR-0020','Clavier AZERTY USB','5099206098765','Informatique',85000,55000,10,12,1,1,0,'Pièce'],
+ ['PR-0021','Ancien modem ADSL','3700000000001','Réseau',150000,110000,0,1,0,0,0,'Pièce'],
+ ['SV-0001','Installation et configuration poste','', 'Services',350000,0,0,0,1,0,1,'Heure'],
+ ['SV-0002','Maintenance réseau (forfait mensuel)','','Services',1500000,0,0,0,1,0,1,'Pièce'],
+ ['SV-0003','Formation bureautique (journée)','','Services',600000,0,0,0,1,0,1,'Heure']
+].map((r,i)=>({id:i+1,ref:r[0],label:r[1],barcode:r[2],cat:r[3],price:r[4],cost:r[5],alert:r[6],stock:r[7],sell:r[8],buy:r[9],type:r[10],unit:r[11],vat:18,desc:''}));
+let data;try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(data))data=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
+let view='list',sortK='ref',sortD=1,page=1,sel=new Set(),cur=null;
+const flt={};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)};
+const ask=(t,b,fn)=>{$('#aT').textContent=t;$('#aB').textContent=b;$('#ask').showModal();$('#aYes').onclick=()=>{$('#ask').close();fn()}};
+$('#aNo').onclick=()=>$('#ask').close();
+
+function list(){
+  const isSvc=view==='svc';
+  let r=data.filter(p=>p.type==(isSvc?1:0));
+  if(view==='stock')r=r.filter(p=>p.stock<=p.alert);
+  const q=$('#q').value.trim().toLowerCase();
+  if(q)r=r.filter(p=>(p.ref+' '+p.label+' '+p.barcode).toLowerCase().includes(q));
+  const c=$('#cat').value;if(c)r=r.filter(p=>p.cat===c);
+  for(const k in flt){const v=flt[k];if(v==='')continue;r=r.filter(p=>k==='sell'||k==='buy'?String(p[k])===v:String(p[k]).toLowerCase().includes(v.toLowerCase()))}
+  r.sort((a,b)=>{const x=a[sortK],y=b[sortK];return (typeof x==='number'?x-y:String(x).localeCompare(String(y),'fr'))*sortD});
+  return r;
+}
+function render(){
+  const titles={list:'Produits',stock:'Produits en stock bas',svc:'Services'};
+  $('#title').firstChild.textContent=titles[view]+' ';
+  $('#addBtn').textContent=view==='svc'?'+ Nouveau service':'+ Nouveau produit';
+  $$('.side button').forEach(b=>b.classList.toggle('on',b.dataset.go===view));
+  const cats=[...new Set(data.map(p=>p.cat).filter(Boolean))].sort();
+  const cv=$('#cat').value;
+  $('#cat').innerHTML='<option value="">Toutes catégories</option>'+cats.map(c=>`<option${c===cv?' selected':''}>${esc(c)}</option>`).join('');
+  $('#cats').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
+  const prods=data.filter(p=>p.type==0);
+  const val=prods.reduce((s,p)=>s+p.stock*p.cost,0),low=prods.filter(p=>p.stock<=p.alert).length;
+  $('#kpi').innerHTML=`<div><span>Produits</span><b>${prods.length}</b></div><div><span>Services</span><b>${data.length-prods.length}</b></div><div><span>Valeur du stock (achat)</span><b>${gnf(val)}</b></div><div><span>Sous le seuil d'alerte</span><b class="${low?'low':''}">${low}</b></div>`;
+  const r=list(),per=+$('#per').value,pages=Math.max(1,Math.ceil(r.length/per));
+  if(page>pages)page=pages;
+  const sl=r.slice((page-1)*per,page*per);
+  $('#count').textContent='('+r.length+')';
+  $$('th[data-k]').forEach(th=>{th.querySelector('.ar')?.remove();if(th.dataset.k===sortK)th.insertAdjacentHTML('beforeend',` <span class="ar">${sortD>0?'▲':'▼'}</span>`)});
+  $('#rows').innerHTML=sl.length?sl.map(p=>`<tr>
+    <td><input type="checkbox" data-s="${p.id}"${sel.has(p.id)?' checked':''} aria-label="Sélectionner ${esc(p.ref)}"></td>
+    <td><button class="ref" data-v="${p.id}">${esc(p.ref)}</button></td>
+    <td class="lab">${esc(p.label)}</td><td>${esc(p.barcode)}</td><td>${esc(p.cat)}</td>
+    <td class="n">${gnf(p.price)}</td><td class="n">${p.cost?gnf(p.cost):''}</td>
+    <td class="n">${p.type?'':p.alert}</td>
+    <td class="n ${!p.type&&p.stock<=p.alert?'low':''}">${p.type?'':p.stock}</td>
+    <td><span class="st ${p.sell?'y':''}"><i></i>${p.sell?'En vente':'Hors vente'}</span></td>
+    <td><span class="st ${p.buy?'y':''}"><i></i>${p.buy?'En achat':'Hors achat'}</span></td>
+    <td><button class="btn g" style="min-height:32px;padding:0 10px" data-e="${p.id}">Modifier</button></td></tr>`).join('')
+    :`<tr><td colspan="12" class="empty">Aucun enregistrement trouvé</td></tr>`;
+  $('#info').textContent=r.length?`${(page-1)*per+1}–${Math.min(page*per,r.length)} sur ${r.length}`:'0 résultat';
+  let pg='';for(let i=1;i<=pages;i++)pg+=`<button data-p="${i}" class="${i===page?'on':''}">${i}</button>`;
+  $('#pg').innerHTML=pages>1?pg:'';
+  $('#selBar').classList.toggle('on',sel.size>0);$('#selN').textContent=sel.size+' sélectionné(s)';
+  $('#all').checked=sl.length>0&&sl.every(p=>sel.has(p.id));
+}
+function openForm(p,type){
+  cur=p;const f=$('#frm');f.reset();
+  $('#dlgT').textContent=p?'Modifier '+p.ref:(type?'Nouveau service':'Nouveau produit');
+  const d=p||{type,ref:(type?'SV-':'PR-')+String(Math.max(0,...data.filter(x=>x.type==type).map(x=>+x.ref.split('-')[1]||0))+1).padStart(4,'0'),sell:1,buy:type?0:1,vat:18,unit:type?'Heure':'Pièce',alert:0,stock:0};
+  for(const el of f.elements)if(el.name&&d[el.name]!=null)el.value=d[el.name];
+  $('#dlg').showModal();
+}
+$('#frm').addEventListener('submit',e=>{
+  if(e.submitter?.value!=='ok')return;
+  e.preventDefault();const f=e.target;
+  if(!f.reportValidity())return;
+  const o={};for(const el of f.elements)if(el.name)o[el.name]=['price','cost','alert','stock','sell','buy','type','vat'].includes(el.name)?+el.value||0:el.value.trim();
+  if(data.some(x=>x.ref===o.ref&&x!==cur)){toast('Cette référence existe déjà');return}
+  if(cur)Object.assign(cur,o);else data.push({id:Math.max(0,...data.map(x=>x.id))+1,...o});
+  save();$('#dlg').close();toast(cur?'Fiche modifiée':'Fiche créée');render();
+});
+function showCard(p){
+  cur=p;$('#vT').textContent=p.ref+' – '+p.label;
+  const m=(p.price&&p.cost)?Math.round((p.price-p.cost)/p.price*100)+' %':'–';
+  const rows=[['Type',p.type?'Service':'Produit'],['Catégorie',p.cat],['Code-barre',p.barcode||'–'],['Unité',p.unit],['Prix de vente HT',gnf(p.price)],['Prix de vente TTC',gnf(Math.round(p.price*(1+p.vat/100)))+' (TVA '+p.vat+' %)'],['Prix d\'achat',gnf(p.cost)],['Marge',m]];
+  if(!p.type)rows.push(['Stock physique',p.stock],['Seuil d\'alerte',p.alert]);
+  rows.push(['État',(p.sell?'En vente':'Hors vente')+' · '+(p.buy?'En achat':'Hors achat')],['Description',p.desc||'–']);
+  $('#vB').innerHTML='<dl>'+rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')+'</dl>'+(!p.type?`<div class="f" style="margin-top:16px;display:none" id="mv"><label>Mouvement<select id="mvT"><option value="1">Entrée</option><option value="-1">Sortie</option></select></label><label>Quantité<input id="mvQ" type="number" min="1" value="1"></label><button class="btn full" id="mvOk" type="button">Enregistrer le mouvement</button></div>`:'');
+  $('#vMv').style.display=p.type?'none':'';
+  $('#view').showModal();
+}
+$('#vClose').onclick=()=>$('#view').close();
+$('#vEd').onclick=()=>{$('#view').close();openForm(cur)};
+$('#vMv').onclick=()=>{const m=$('#mv');m.style.display='grid';$('#mvOk').onclick=()=>{const q=+$('#mvQ').value*+$('#mvT').value;if(!q)return;if(cur.stock+q<0){toast('Stock insuffisant');return}cur.stock+=q;save();toast('Stock mis à jour : '+cur.stock);showCard(cur);render()}};
+$('#vDel').onclick=()=>{const p=cur;$('#view').close();ask('Supprimer '+p.ref,'Cette fiche sera supprimée définitivement.',()=>{data=data.filter(x=>x!==p);sel.delete(p.id);save();render();toast('Fiche supprimée')})};
+
+$('#rows').addEventListener('click',e=>{const t=e.target;
+  if(t.dataset.v)showCard(data.find(p=>p.id==t.dataset.v));
+  if(t.dataset.e)openForm(data.find(p=>p.id==t.dataset.e));
+  if(t.dataset.s){t.checked?sel.add(+t.dataset.s):sel.delete(+t.dataset.s);render()}
+});
+$('#all').onchange=e=>{const per=+$('#per').value;list().slice((page-1)*per,page*per).forEach(p=>e.target.checked?sel.add(p.id):sel.delete(p.id));render()};
+$$('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortD=sortK===k?-sortD:1;sortK=k;render()});
+$$('[data-f]').forEach(el=>el.addEventListener('input',()=>{flt[el.dataset.f]=el.value;page=1;render()}));
+$('#q').oninput=$('#cat').onchange=$('#per').onchange=()=>{page=1;render()};
+$('#pg').onclick=e=>{if(e.target.dataset.p){page=+e.target.dataset.p;render()}};
+$$('[data-bulk]').forEach(b=>b.onclick=()=>{const a=b.dataset.bulk,items=data.filter(p=>sel.has(p.id));
+  if(a==='del')return ask('Supprimer '+items.length+' fiche(s)','Les fiches sélectionnées seront supprimées définitivement.',()=>{data=data.filter(p=>!sel.has(p.id));sel.clear();save();render();toast('Fiches supprimées')});
+  items.forEach(p=>p.sell=a==='sell1'?1:0);save();render();toast('État mis à jour')});
+$('#addBtn').onclick=()=>openForm(null,view==='svc'?1:0);
+$('#menuBtn').onclick=()=>$('#side').classList.toggle('open');
+$('#side').onclick=e=>{const g=e.target.dataset.go;if(!g)return;
+  if(g==='new'||g==='newsvc')return openForm(null,g==='newsvc'?1:0);
+  if(g==='export'){const h=['Ref','Libelle','Code-barre','Categorie','Prix vente HT','Prix achat','Stock','Seuil','En vente','En achat'];
+    $('#csv').value=[h,...list().map(p=>[p.ref,p.label,p.barcode,p.cat,p.price,p.cost,p.stock,p.alert,p.sell,p.buy])].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');$('#out').showModal();return}
+  if(g==='reset')return ask('Réinitialiser la démo','Toutes vos modifications seront remplacées par les données d\'exemple.',()=>{data=seed();sel.clear();save();render();toast('Démo réinitialisée')});
+  view=g;page=1;sel.clear();$('#side').classList.remove('open');render();
+};
+$('#oClose').onclick=()=>$('#out').close();
+$('#oCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#csv').value);toast('CSV copié')}catch(e){$('#csv').select();toast('Sélectionné : faites Ctrl+C')}};
+render();
+}
+</script>
+</body>
+</html>

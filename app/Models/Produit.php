@@ -55,11 +55,11 @@ class Produit extends Model
     // « stock » n'est volontairement pas modifiable en masse : il passe par StockService
     protected $fillable = [
         'categorie_id', 'fournisseur_id', 'designation', 'code_barre', 'unite', 'conditionnement', 'qte_conditionnement', 'prix_conditionnement',
-        'prix_achat', 'prix_vente', 'taux_tva', 'prix_gros', 'quantite_gros', 'seuil_alerte', 'image', 'actif', 'en_vitrine', 'garantie_mois', 'suivi_serie', 'est_kit', 'emballage_id',
+        'prix_achat', 'prix_vente', 'taux_tva', 'prix_gros', 'quantite_gros', 'seuil_alerte', 'image', 'actif', 'achat_actif', 'en_vitrine', 'garantie_mois', 'suivi_serie', 'est_kit', 'emballage_id',
     ];
 
     protected $casts = [
-        'garantie_mois' => 'integer', 'suivi_serie' => 'boolean', 'est_kit' => 'boolean',
+        'garantie_mois' => 'integer', 'suivi_serie' => 'boolean', 'est_kit' => 'boolean', 'achat_actif' => 'boolean',
         'prix_achat' => 'integer',
         'prix_vente' => 'integer',
         'taux_tva' => 'float',

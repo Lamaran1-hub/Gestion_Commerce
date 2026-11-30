@@ -407,7 +407,10 @@ a.kpi:hover { background: var(--marque-pale); }
 @media (max-width: 991.98px) {
   body:has(.barre-bas) .contenu { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
   body:has(.barre-bas) .bandeau-hors-ligne { bottom: calc(70px + env(safe-area-inset-bottom)); }
+  body:has(.barre-bas) .barre-actions-groupees { bottom: calc(70px + env(safe-area-inset-bottom)); }
 }
+/* Barre d'actions groupées (listes avec sélection multiple) : flotte au-dessus du contenu, sous la barre du bas sur téléphone */
+.barre-actions-groupees { position: sticky; bottom: 0; z-index: 10; }
 @media print { .barre-bas { display: none !important; } }
 
 /* Sélecteur de période du tableau de bord : une ligne pleine largeur sur téléphone */

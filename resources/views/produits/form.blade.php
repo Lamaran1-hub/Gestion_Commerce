@@ -129,6 +129,10 @@
                     <input type="hidden" name="actif" value="0">
                     <input type="checkbox" name="actif" value="1" id="actif" class="form-check-input" @checked(old('actif', $produit->actif))>
                     <label for="actif" class="form-check-label">Produit en vente (visible à la caisse)</label></div></div>
+                <div class="col-12"><div class="form-check form-switch">
+                    <input type="hidden" name="achat_actif" value="0">
+                    <input type="checkbox" name="achat_actif" value="1" id="achat_actif" class="form-check-input" @checked(old('achat_actif', $produit->achat_actif ?? true))>
+                    <label for="achat_actif" class="form-check-label">Produit en achat (peut être réapprovisionné)</label></div></div>
             </section>
         </div>
         <div class="col-lg-4">

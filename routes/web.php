@@ -197,7 +197,8 @@ Route::middleware(['auth', 'boutique'])->group(function () {
     // Produits et stock
     Route::middleware('can:produits.voir')->group(function () {
         Route::get('/produits', [ProduitController::class, 'index'])->name('produits.index');
-        Route::get('/produits/export/{format}', [ProduitController::class, 'export'])->whereIn('format', ['excel', 'pdf'])->name('produits.export');
+        Route::post('/produits/preferences', [ProduitController::class, 'preferences'])->name('produits.preferences');
+        Route::get('/produits/export/{format}', [ProduitController::class, 'export'])->whereIn('format', ['excel', 'pdf', 'csv'])->name('produits.export');
         Route::get('/produits/{produit}', [ProduitController::class, 'show'])->whereNumber('produit')->name('produits.show');
         Route::get('/stock/mouvements', [StockController::class, 'index'])->name('stock.mouvements');
         Route::get('/stock/peremptions', [PeremptionController::class, 'index'])->middleware('fonction:peremptions')->name('stock.peremptions');
@@ -207,6 +208,7 @@ Route::middleware(['auth', 'boutique'])->group(function () {
         Route::post('/emballages', [\App\Http\Controllers\ConsigneController::class, 'storeEmballage'])->name('emballages.store');
         Route::put('/emballages/{emballage}', [\App\Http\Controllers\ConsigneController::class, 'updateEmballage'])->name('emballages.update');
         Route::patch('/produits/{produit}/prix-vente', [ProduitController::class, 'prixVente'])->name('produits.prix-vente');
+        Route::post('/produits/actions-groupees', [ProduitController::class, 'actionsGroupees'])->name('produits.actions-groupees');
         Route::get('/produits/import', [ImportProduitController::class, 'create'])->middleware('fonction:import_catalogue')->name('produits.import');
         Route::get('/produits/import/modele', [ImportProduitController::class, 'modele'])->middleware('fonction:import_catalogue')->name('produits.import.modele');
         Route::post('/produits/import/apercu', [ImportProduitController::class, 'apercu'])->middleware('fonction:import_catalogue')->name('produits.import.apercu');

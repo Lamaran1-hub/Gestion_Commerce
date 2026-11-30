@@ -78,8 +78,8 @@ class IdentiteTest extends TestCase
         $feuille = $classeur->getActiveSheet();
         $this->assertSame('Quincaillerie Camara', $feuille->getCell('A4')->getValue());
         $this->assertStringContainsString('NIF : NIF-42', $feuille->getCell('A6')->getValue());
-        $this->assertSame('Désignation', $feuille->getCell('A9')->getValue());
-        $this->assertSame('Riz 25 kg', $feuille->getCell('A10')->getValue());
+        $this->assertSame('Désignation', $feuille->getCell('B9')->getValue());
+        $this->assertSame('Riz 25 kg', $feuille->getCell('B10')->getValue());
         $this->assertCount(1, $feuille->getDrawingCollection(), 'le logo est inséré');
 
         $this->get('/produits/export/pdf')->assertOk()->assertDownload();

@@ -22,6 +22,8 @@ class EtiquetteController extends Controller
     {
         $produits = Produit::where('actif', true)->recherche($request->q)
             ->when($request->categorie_id, fn ($q, $c) => $q->where('categorie_id', $c))
+            // Depuis l'action groupée « Imprimer les étiquettes » de la liste des produits
+            ->when($request->filled('ids'), fn ($q) => $q->whereIn('id', (array) $request->ids))
             ->orderBy('designation')->limit(300)->get();
 
         return view('produits.etiquettes', [
