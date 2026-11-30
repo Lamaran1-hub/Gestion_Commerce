@@ -97,6 +97,18 @@ class UtilisateurController extends Controller
         return back()->with('succes', "{$utilisateur->nomComplet()} est déconnecté de tous ses appareils ({$n}). Changez aussi son mot de passe si l'appareil a été perdu ou volé.");
     }
 
+    /** Le gérant retire le code personnel d'un employé (code oublié, téléphone perdu) : il en choisira un autre depuis son profil. */
+    public function reinitialiserCode(User $utilisateur, \App\Services\CodePersonnel $codes)
+    {
+        $this->verifierBoutique($utilisateur);
+        if ($utilisateur->code_personnel) {
+            $codes->definir($utilisateur, null);
+            JournalActivite::noter('securite', "Code personnel de {$utilisateur->nomComplet()} réinitialisé par l'administrateur");
+        }
+
+        return back()->with('succes', "Code personnel de {$utilisateur->nomComplet()} réinitialisé.");
+    }
+
     public function destroy(User $utilisateur)
     {
         $this->verifierBoutique($utilisateur);

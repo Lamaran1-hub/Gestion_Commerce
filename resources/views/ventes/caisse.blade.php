@@ -28,6 +28,19 @@
             <div>Votre caisse est <strong>clôturée pour aujourd'hui</strong> : les nouvelles ventes seront refusées.
                 Demandez à l'administrateur de la boutique de la rouvrir si nécessaire.</div></div>
     @endif
+    @if (! $proforma && ($collegues->isNotEmpty() || $caissierActif?->id !== auth()->id()))
+        <div class="alert alert-light border d-flex flex-wrap align-items-center gap-2 mb-3" id="banniereVendeur">
+            <i class="bi bi-person-badge fs-5 text-doux"></i>
+            <div class="flex-grow-1">Vente pour <strong>{{ $caissierActif?->id === auth()->id() ? 'vous-même' : $caissierActif?->nomComplet() }}</strong></div>
+            @if ($caissierActif?->id !== auth()->id())
+                <form method="post" action="{{ route('ventes.reprendre-vendeur') }}" data-sans-confirmation>@csrf
+                    <button class="btn btn-sm btn-outline-secondary">Reprendre pour moi</button></form>
+            @endif
+            @if ($collegues->isNotEmpty())
+                <button type="button" class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#modaleVendeur"><i class="bi bi-arrow-left-right me-1"></i>Changer de vendeur</button>
+            @endif
+        </div>
+    @endif
     @php
         $caisseSvc = app(\App\Services\CaisseService::class);
     @endphp

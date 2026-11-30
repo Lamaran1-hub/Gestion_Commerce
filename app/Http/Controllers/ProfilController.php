@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\JournalActivite;
 use App\Notifications\AlerteSecuriteCompte;
 use App\Services\AccordResponsable;
+use App\Services\CodePersonnel;
 use App\Support\Appareils;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
@@ -133,6 +134,27 @@ class ProfilController extends Controller
         }
 
         return redirect()->route('profil.edit')->with('succes', 'Code d\'accord retiré.');
+    }
+
+    /** Code personnel : identifie rapidement le vendeur sur une caisse partagée (« Changer de vendeur »). */
+    public function codePersonnel(Request $request, CodePersonnel $codes)
+    {
+        $request->validate(['code_personnel' => ['required', 'confirmed']], ['code_personnel.confirmed' => 'Les deux codes ne sont pas identiques.']);
+        $nouveau = ! $request->user()->code_personnel;
+        $codes->definir($request->user(), (string) $request->code_personnel);
+        $this->journal($request->user()->nomComplet().($nouveau ? ' a choisi' : ' a changé').' son code personnel');
+
+        return redirect()->route('profil.edit')->with('succes', 'Code personnel enregistré : à la caisse, « Changer de vendeur » puis votre nom et ce code.');
+    }
+
+    public function retirerCodePersonnel(Request $request)
+    {
+        if ($request->user()->code_personnel) {
+            $request->user()->forceFill(['code_personnel' => null])->save();
+            $this->journal($request->user()->nomComplet().' a retiré son code personnel');
+        }
+
+        return redirect()->route('profil.edit')->with('succes', 'Code personnel retiré.');
     }
 
     /**

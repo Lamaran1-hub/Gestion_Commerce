@@ -139,7 +139,7 @@ class VenteService
                 'montant_paye' => 0,
                 'echeance' => $echeance,
                 'note' => $donnees['note'] ?? null,
-                'user_id' => auth()->id(),
+                'user_id' => caissierActif()?->id ?? auth()->id(),
             ]);
 
             foreach ($details as $d) {

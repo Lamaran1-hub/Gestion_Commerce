@@ -126,6 +126,30 @@ if (! function_exists('accord_responsable')) {
     }
 }
 
+if (! function_exists('caissierActif')) {
+    /**
+     * Vendeur à qui la vente en cours est attribuée sur une caisse partagée (« Changer de vendeur »), sinon
+     * l'utilisateur réellement connecté. Sert uniquement à attribuer Vente.user_id (commissions, objectifs) :
+     * le tiroir (fond, clôture, paiements) et tous les droits restent ceux de l'utilisateur Laravel connecté
+     * (auth()->user()), jamais ceux du caissier actif.
+     */
+    function caissierActif(): ?\App\Models\User
+    {
+        $id = session('caissier_id');
+        if (! $id) {
+            return auth()->user();
+        }
+        $vendeur = \App\Models\User::find($id);
+        if (! $vendeur || ! $vendeur->actif || $vendeur->boutique_id !== auth()->user()?->boutique_id) {
+            session()->forget('caissier_id');   // collègue désactivé ou changé de boutique entre-temps
+
+            return auth()->user();
+        }
+
+        return $vendeur;
+    }
+}
+
 if (! function_exists('fonction')) {
     /** La fonction est-elle disponible dans la formule de la boutique courante ? */
     function fonction(string $cle): bool

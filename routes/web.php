@@ -80,6 +80,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/profil/mot-de-passe', [ProfilController::class, 'motDePasse'])->name('profil.mot-de-passe');
     Route::put('/profil/code-accord', [ProfilController::class, 'codeAccord'])->name('profil.code-accord');
     Route::delete('/profil/code-accord', [ProfilController::class, 'retirerCodeAccord']);
+    Route::put('/profil/code-personnel', [ProfilController::class, 'codePersonnel'])->name('profil.code-personnel');
+    Route::delete('/profil/code-personnel', [ProfilController::class, 'retirerCodePersonnel']);
     Route::delete('/profil/appareils', [ProfilController::class, 'deconnecterAutres'])->name('profil.appareils.autres');
     Route::delete('/profil/appareils/{empreinte}', [ProfilController::class, 'deconnecterAppareil'])->where('empreinte', '[0-9a-f]{32}')->name('profil.appareils.deconnecter');
     Route::post('/profil/rappel-mot-de-passe', [ProfilController::class, 'reporterRappel'])->name('profil.rappel-plus-tard');
@@ -125,6 +127,8 @@ Route::middleware(['auth', 'boutique'])->group(function () {
         Route::post('/ventes/{vente}/livraison/depart', [\App\Http\Controllers\LivraisonController::class, 'partir'])->name('livraisons.partir');
         Route::post('/ventes/{vente}/livraison/livree', [\App\Http\Controllers\LivraisonController::class, 'livrer'])->name('livraisons.livrer');
         Route::post('/ventes/{vente}/livraison/retirer', [\App\Http\Controllers\LivraisonController::class, 'retirer'])->name('livraisons.retirer');
+        Route::post('/caisse/changer-vendeur', [VenteController::class, 'changerVendeur'])->name('ventes.changer-vendeur');
+        Route::post('/caisse/reprendre-vendeur', [VenteController::class, 'reprendreVendeur'])->name('ventes.reprendre-vendeur');
         Route::get('/caisse/ping', [VenteController::class, 'ping'])->name('ventes.ping');
         Route::post('/caisse/synchroniser', [VenteController::class, 'synchroniser'])->middleware('throttle:30,1')->name('ventes.synchroniser');
         Route::get('/caisse/attente/{attente}', [VenteEnAttenteController::class, 'reprendre'])->name('ventes.attente.reprendre');
@@ -339,6 +343,7 @@ Route::middleware(['auth', 'boutique'])->group(function () {
     Route::middleware('can:utilisateurs.gerer')->group(function () {
         Route::resource('utilisateurs', UtilisateurController::class)->except(['show'])->parameters(['utilisateurs' => 'utilisateur']);
         Route::post('/utilisateurs/{utilisateur}/deconnecter', [UtilisateurController::class, 'deconnecter'])->name('utilisateurs.deconnecter');
+        Route::delete('/utilisateurs/{utilisateur}/code-personnel', [UtilisateurController::class, 'reinitialiserCode'])->name('utilisateurs.code-personnel.reinitialiser');
         Route::resource('roles', RoleController::class)->except(['show']);
     });
     Route::middleware('can:parametres.gerer')->group(function () {

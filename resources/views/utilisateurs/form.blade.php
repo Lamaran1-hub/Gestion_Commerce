@@ -27,6 +27,11 @@
             <div class="col-md-6"><label class="form-label" for="commission_pct">Commission (% des ventes HT)</label>
                 <input type="number" step="0.1" min="0" max="50" name="commission_pct" id="commission_pct" value="{{ old('commission_pct', $utilisateur->commission_pct) }}" class="form-control" placeholder="Vide = pas de commission"></div>
         @endif
+        @if ($utilisateur->exists && $utilisateur->code_personnel)
+            <div class="col-12"><h2 class="h6 mt-2 mb-0">Code personnel (caisse partagée)</h2>
+                <div class="form-text">{{ $utilisateur->prenom }} a choisi un code pour « Changer de vendeur » à la caisse. Réinitialisez-le s'il l'a oublié ou en cas de doute (il en choisira un autre depuis son profil).</div></div>
+            <div class="col-12"><button type="submit" form="reinitialiserCodePersonnel" class="btn btn-sm btn-outline-danger">Réinitialiser le code personnel</button></div>
+        @endif
         <div class="col-12"><h2 class="h6 mt-2 mb-0">{{ $utilisateur->exists ? 'Réinitialiser le mot de passe (facultatif)' : 'Mot de passe provisoire' }}</h2>
             <div class="form-text">La personne devra le changer à sa première connexion.</div></div>
         <div class="col-md-6"><label class="form-label" for="password">Mot de passe</label>
@@ -35,4 +40,10 @@
             <input type="password" name="password_confirmation" id="password_confirmation" class="form-control" autocomplete="new-password" @required(! $utilisateur->exists)></div>
         <div class="col-12 d-flex gap-2"><button class="btn btn-primary">Enregistrer</button><a href="{{ route('utilisateurs.index') }}" class="btn btn-light">Annuler</a></div>
     </form>
+    @if ($utilisateur->exists && $utilisateur->code_personnel)
+        <form method="post" action="{{ route('utilisateurs.code-personnel.reinitialiser', $utilisateur) }}" id="reinitialiserCodePersonnel"
+            data-confirmer="Réinitialiser le code personnel de {{ $utilisateur->prenom }} ? Il ne pourra plus être choisi dans « Changer de vendeur » tant qu'il n'en aura pas repris un." data-confirmer-bouton="Réinitialiser">
+            @csrf @method('delete')
+        </form>
+    @endif
 @endsection

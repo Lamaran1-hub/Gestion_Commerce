@@ -86,7 +86,34 @@ class VenteController extends Controller
             'clientChoisi' => $clientChoisi,
             // Dette de chaque client : la caisse prévient avant de dépasser le plafond ou le délai de crédit
             'dettes' => \App\Support\ClientCaisse::dettes($clientsTous ? null : $clients->pluck('id')),
+            // Caisse partagée : vendeur à qui la vente en cours est attribuée (soi-même, sauf après « Changer de vendeur »)
+            'caissierActif' => caissierActif(),
+            'collegues' => app(\App\Services\CodePersonnel::class)->collegues()->reject(fn ($u) => $u->id === auth()->id())->values(),
         ]);
+    }
+
+    /**
+     * Caisse partagée : un vendeur tape son code personnel pour que la prochaine vente lui soit attribuée
+     * (commissions, objectifs), sans ressaisir son mot de passe. Le tiroir (fond, clôture, plafond) reste
+     * celui de la session réellement connectée : ceci ne change jamais l'identité Laravel ni ses droits
+     * (voir caissierActif(), utilisé seulement pour Vente.user_id).
+     */
+    public function changerVendeur(Request $request, \App\Services\CodePersonnel $codes)
+    {
+        $d = $request->validate(['user_id' => ['required', 'integer'], 'code_personnel' => ['required', 'string']]);
+        $vendeur = $codes->verifier((int) $d['user_id'], $d['code_personnel']);
+        $request->session()->put('caissier_id', $vendeur->id);
+        JournalActivite::noter('securite', "Changement de vendeur à la caisse : {$vendeur->nomComplet()} (choisi par ".auth()->user()->nomComplet().')');
+
+        return redirect()->route('ventes.create')->with('succes', "Vendeur : {$vendeur->nomComplet()}.");
+    }
+
+    /** Reprend la caisse pour soi-même (fin du prêt de caisse à un collègue) : aucun code n'est nécessaire. */
+    public function reprendreVendeur(Request $request)
+    {
+        $request->session()->forget('caissier_id');
+
+        return redirect()->route('ventes.create')->with('succes', 'Vendeur : vous-même.');
     }
 
     /** Recherche d'un client depuis la caisse (nom, téléphone, code), avec ce que la caisse doit savoir de lui. */

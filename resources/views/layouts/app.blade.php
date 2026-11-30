@@ -19,6 +19,9 @@
     $mesBoutiques = $estAdmin ? collect() : $user->boutiquesAccessibles();
     $nbTransfertsAttente = (! $estAdmin && $b?->entreprise_id && $user->aPermission('approvisionnements.gerer'))
         ? \App\Models\Transfert::where('boutique_destination_id', $b->id)->where('statut', 'envoye')->count() : 0;
+    // Caisse partagée : collègues ayant choisi un code personnel, pour « Changer de vendeur »
+    $collegues = (! $estAdmin && $b && $user->aPermission('ventes.creer'))
+        ? app(\App\Services\CodePersonnel::class)->collegues()->reject(fn ($u) => $u->id === $user->id)->values() : collect();
     // Téléphone et tablette : barre de navigation fixe en bas (sauf à la caisse, qui a sa propre barre du ticket)
     $barreBas = ! $estAdmin && $b && ! request()->routeIs('ventes.create');
     $lien = fn (string $route, string $icone, string $texte, ?string $motif = null, $pastille = null) =>
@@ -162,6 +165,9 @@
                     <li><a class="dropdown-item" href="{{ route('profil.edit') }}"><i class="bi bi-person me-2"></i>Mon profil</a></li>
                     <li><a class="dropdown-item" href="{{ route('notifications.index') }}"><i class="bi bi-bell me-2"></i>Notifications
                         @if ($nbNotifs)<span class="badge bg-danger ms-1">{{ $nbNotifs }}</span>@endif</a></li>
+                    @if ($collegues->isNotEmpty())
+                        <li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modaleVendeur"><i class="bi bi-arrow-left-right me-2"></i>Changer de vendeur</button></li>
+                    @endif
                     <li><hr class="dropdown-divider"></li>
                     <li>
                         <form method="post" action="{{ route('logout') }}">@csrf
@@ -215,6 +221,33 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+@endif
+@if ($collegues->isNotEmpty())
+    <div class="modal fade" id="modaleVendeur" tabindex="-1" aria-labelledby="titreVendeur" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="post" action="{{ route('ventes.changer-vendeur') }}" class="modal-content" id="formChangerVendeur">
+                @csrf
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="titreVendeur"><i class="bi bi-arrow-left-right me-1"></i>Changer de vendeur</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-doux">La prochaine vente sera attribuée à ce vendeur (commissions, objectifs, caisse du jour).</p>
+                    <div class="mb-3"><label class="form-label" for="vendeur_id">Vendeur</label>
+                        <select name="user_id" id="vendeur_id" class="form-select" required>
+                            <option value="">Choisir…</option>
+                            @foreach ($collegues as $c)<option value="{{ $c->id }}">{{ $c->nomComplet() }}</option>@endforeach
+                        </select></div>
+                    <div class="mb-0"><label class="form-label" for="code_vendeur">Code personnel</label>
+                        <input type="password" name="code_personnel" id="code_vendeur" class="form-control" inputmode="numeric" maxlength="6" placeholder="Code" autocomplete="off" required></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+                    <button class="btn btn-primary">Valider</button>
+                </div>
+            </form>
         </div>
     </div>
 @endif

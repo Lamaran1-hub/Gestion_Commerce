@@ -52,6 +52,36 @@
                 </div>
             </form>
         </div>
+        @if ($user->boutique_id && $user->aPermission('ventes.creer'))
+            <div class="col-lg-6">
+                <div class="bloc" id="codePersonnel">
+                    <div class="bloc-entete flex-wrap gap-2"><h2 class="mb-0"><i class="bi bi-arrow-left-right me-1"></i>Code personnel (caisse partagée)</h2>
+                        @if ($user->code_personnel)<span class="etat etat-ok">Code choisi</span>@else<span class="etat etat-neutre">Pas de code</span>@endif</div>
+                    <div class="bloc-corps">
+                        <p class="small text-doux">Sur une caisse partagée entre plusieurs vendeurs, choisissez votre nom puis tapez ce code :
+                            la vente vous sera attribuée (commissions, objectifs, caisse du jour). Ne le donnez à personne.</p>
+                        <form method="post" action="{{ route('profil.code-personnel') }}" class="row g-3">
+                            @csrf @method('put')
+                            <div class="col-sm-6"><label class="form-label" for="code_personnel">{{ $user->code_personnel ? 'Nouveau code' : 'Code' }} (4 à 6 chiffres)</label>
+                                <input type="password" name="code_personnel" id="code_personnel" class="form-control" inputmode="numeric" pattern="\d{4,6}" maxlength="6" required autocomplete="off"></div>
+                            <div class="col-sm-6"><label class="form-label" for="code_personnel_confirmation">Confirmation</label>
+                                <input type="password" name="code_personnel_confirmation" id="code_personnel_confirmation" class="form-control" inputmode="numeric" pattern="\d{4,6}" maxlength="6" required autocomplete="off"></div>
+                            <div class="col-12 d-flex flex-wrap gap-2">
+                                <button class="btn btn-primary">{{ $user->code_personnel ? 'Changer le code' : 'Choisir ce code' }}</button>
+                                @if ($user->code_personnel)
+                                    <button type="submit" form="retirerCodePersonnel" class="btn btn-outline-danger">Retirer mon code</button>
+                                @endif
+                            </div>
+                        </form>
+                        @if ($user->code_personnel)
+                            <form method="post" action="{{ route('profil.code-personnel') }}" id="retirerCodePersonnel" data-confirmer="Retirer votre code personnel ? Vous ne pourrez plus être choisi dans « Changer de vendeur » tant que vous n'en aurez pas repris un." data-confirmer-bouton="Retirer">
+                                @csrf @method('delete')
+                            </form>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        @endif
         @if (\App\Services\AccordResponsable::estResponsable($user) && $user->boutique_id)
             <div class="col-lg-6">
                 <div class="bloc" id="codeAccord">
