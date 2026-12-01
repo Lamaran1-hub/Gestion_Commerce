@@ -86,6 +86,7 @@
     </a>
 @endcan
 @can('dashboard.voir') {!! $lien('dashboard', 'grid-1x2', 'Tableau de bord') !!} @endcan
+{!! $lien('messagerie.index', 'chat-dots', 'Messagerie', 'messagerie.*', $nbMessages ?: null) !!}
 @foreach ($rubriques as [$titre, $icone, $liens])
     @php
         $ouverte = $liens->contains($estActif);

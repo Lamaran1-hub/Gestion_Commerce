@@ -114,6 +114,16 @@ Route::middleware(['auth', 'boutique'])->group(function () {
     Route::post('/assistance/{demande}/messages', [AssistanceController::class, 'repondre'])->name('assistance.repondre');
     Route::get('/tableau-de-bord', DashboardController::class)->name('dashboard');
 
+    // Messagerie d'équipe (Bloc 6) : canal de la boutique + messages directs entre membres de l'entreprise
+    Route::get('/messagerie', [\App\Http\Controllers\MessagerieController::class, 'index'])->name('messagerie.index');
+    Route::get('/messagerie/nouveau', [\App\Http\Controllers\MessagerieController::class, 'nouveauDirect'])->name('messagerie.nouveau');
+    Route::post('/messagerie/direct/{destinataire}', [\App\Http\Controllers\MessagerieController::class, 'storeDirect'])->name('messagerie.direct.store');
+    Route::get('/messagerie/non-lus', [\App\Http\Controllers\MessagerieController::class, 'nonLus'])->name('messagerie.non-lus');
+    Route::get('/messagerie/pieces/{message}', [\App\Http\Controllers\MessagerieController::class, 'piece'])->name('messagerie.piece');
+    Route::get('/messagerie/{conversation}', [\App\Http\Controllers\MessagerieController::class, 'show'])->name('messagerie.show');
+    Route::get('/messagerie/{conversation}/nouveaux', [\App\Http\Controllers\MessagerieController::class, 'nouveaux'])->name('messagerie.nouveaux');
+    Route::post('/messagerie/{conversation}/messages', [\App\Http\Controllers\MessagerieController::class, 'store'])->middleware('throttle:30,1')->name('messagerie.store');
+
     // Ventes et caisse
     Route::middleware('can:ventes.creer')->group(function () {
         Route::get('/caisse', [VenteController::class, 'create'])->name('ventes.create');

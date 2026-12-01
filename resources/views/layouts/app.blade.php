@@ -14,6 +14,8 @@
         ->whereDate('abonnement_expire_le', '<=', now()->addDays(7)->toDateString())->count() : 0;
     // Notifications système (paiement reçu, licence activée…) et paiements en ligne à traiter
     $nbNotifs = $user->unreadNotifications()->count();
+    // Messagerie d'équipe : canal de la boutique + messages directs
+    $nbMessages = (! $estAdmin && $b) ? app(\App\Services\MessagerieService::class)->nonLus($user) : 0;
     $nbCommandes = $estAdmin ? \App\Models\CommandeLicence::whereIn('statut', ['a_valider', 'anomalie'])->count() : 0;
     // Réseau de boutiques : l'administrateur passe d'un point de vente à l'autre
     $mesBoutiques = $estAdmin ? collect() : $user->boutiquesAccessibles();
