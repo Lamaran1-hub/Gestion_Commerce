@@ -2,11 +2,34 @@
 @section('titre', 'Nouvelle réception')
 @section('contenu')
     <div class="entete-page"><div><h1>Réception de marchandise</h1>
-        <div class="text-doux">Le stock augmente et le prix d'achat de chaque produit est mis à jour.</div></div></div>
-    @php($commandeId = old('commande_fournisseur_id', $commande?->id))
+        <div class="text-doux">Le stock augmente et le prix d'achat de chaque produit est mis à jour.</div></div>
+        <a href="{{ route('approvisionnements.import-ia') }}" class="btn btn-outline-primary"><i class="bi bi-camera me-1"></i>Importer une facture</a></div>
+    @php
+        $commandeId = old('commande_fournisseur_id', $commande?->id);
+    @endphp
     @if ($commande)
         <div class="alert alert-info"><i class="bi bi-clipboard-check me-1"></i>Réception de la commande <a href="{{ route('commandes-fournisseur.show', $commande) }}" class="alert-link">{{ $commande->numero }}</a> :
             les quantités restant à recevoir sont préremplies. Corrigez-les selon ce qui est vraiment arrivé.</div>
+    @endif
+    @if (! empty($ia))
+        <div class="alert alert-info"><i class="bi bi-stars me-1"></i>Lignes proposées à partir du document importé : vérifiez les quantités et les prix avant d'enregistrer.
+            @if (! empty($ia['fournisseur_nom']) && empty($ia['fournisseur_id']))
+                <div class="small mt-1">Fournisseur détecté sur le document : « {{ $ia['fournisseur_nom'] }} » — sélectionnez-le ci-dessous ou créez-le si besoin.</div>
+            @endif
+        </div>
+        @if (! empty($ia['non_reconnues']))
+            <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-1"></i>{{ count($ia['non_reconnues']) }} ligne(s) du document n'ont pas été reconnues dans votre catalogue et ne sont pas ajoutées automatiquement :
+                <ul class="mb-0">
+                    @foreach ($ia['non_reconnues'] as $l)
+                        @php
+                            $qte = $l['quantite'] !== null ? rtrim(rtrim(number_format($l['quantite'], 2, ',', ' '), '0'), ',') : null;
+                            $prix = $l['prix_unitaire'] !== null ? gnf($l['prix_unitaire']) : null;
+                        @endphp
+                        <li>{{ $l['designation'] }}{{ $qte ? " — {$qte}" : '' }}{{ $prix ? " × {$prix}" : '' }}</li>
+                    @endforeach
+                </ul>
+                Ajoutez-les vous-même ci-dessous si nécessaire.</div>
+        @endif
     @endif
     <form method="post" action="{{ route('approvisionnements.store') }}" id="formAppro">
         @csrf
@@ -14,7 +37,7 @@
         <div class="bloc bloc-corps row g-3 mb-3">
             <div class="col-md-5"><label class="form-label" for="fournisseur_id">Fournisseur</label>
                 <div class="input-group"><select name="fournisseur_id" id="fournisseur_id" class="form-select"><option value="">Non précisé</option>
-                    @foreach ($fournisseurs as $f)<option value="{{ $f->id }}" @selected(old('fournisseur_id', $commande?->fournisseur_id ?? request()->integer('fournisseur_id')) == $f->id)>{{ $f->nom }}</option>@endforeach</select>
+                    @foreach ($fournisseurs as $f)<option value="{{ $f->id }}" @selected(old('fournisseur_id', $commande?->fournisseur_id ?? ($ia['fournisseur_id'] ?? null) ?? request()->integer('fournisseur_id')) == $f->id)>{{ $f->nom }}</option>@endforeach</select>
                     @can('fournisseurs.gerer')<button type="button" class="btn btn-outline-primary" data-ajout-rapide="{{ route('fournisseurs.store') }}" data-cible="fournisseur_id" data-titre="Nouveau fournisseur" data-libelle="Nom du fournisseur" title="Nouveau fournisseur" aria-label="Nouveau fournisseur"><i class="bi bi-plus-lg"></i></button>@endcan</div></div>
             <div class="col-md-3"><label class="form-label" for="date_appro">Date de réception</label>
                 <input type="date" name="date_appro" id="date_appro" value="{{ old('date_appro', now()->toDateString()) }}" max="{{ now()->toDateString() }}"
@@ -171,6 +194,11 @@
     @if ($commande && ! old('lignes'))
         @foreach ($commande->lignes->filter(fn ($l) => $l->reste() > 0) as $l)
             { const p = produits.find(x => x.id == {{ (int) $l->produit_id }}); if (p) ajouter(p, @json($l->reste())); }
+        @endforeach
+    @endif
+    @if (! empty($ia) && ! old('lignes'))
+        @foreach ($ia['lignes'] as $l)
+            { const p = produits.find(x => x.id == {{ (int) $l['produit_id'] }}); if (p) ajouter(p, @json($l['quantite']), @json($l['prix_achat_unitaire'])); }
         @endforeach
     @endif
     @if ($produitChoisi && ! old('lignes'))

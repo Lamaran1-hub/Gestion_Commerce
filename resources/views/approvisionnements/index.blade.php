@@ -3,7 +3,10 @@
 @section('contenu')
     <div class="entete-page">
         <h1>Approvisionnements</h1>
-        <a href="{{ route('approvisionnements.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nouvelle réception</a>
+        <div class="d-flex gap-2">
+            <a href="{{ route('approvisionnements.import-ia') }}" class="btn btn-outline-primary"><i class="bi bi-camera me-1"></i>Importer une facture</a>
+            <a href="{{ route('approvisionnements.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nouvelle réception</a>
+        </div>
     </div>
     <form class="bloc bloc-corps row g-2 align-items-end mb-3">
         <div class="col-md-4"><label class="form-label small text-doux mb-1" for="fournisseur_id">Fournisseur</label>

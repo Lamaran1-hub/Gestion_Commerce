@@ -32,6 +32,8 @@ class ApprovisionnementController extends Controller
             // Réceptionner une commande : fournisseur et quantités restantes préremplis
             'commande' => $request->integer('commande')
                 ? \App\Models\CommandeFournisseur::enAttente()->with('lignes')->find($request->integer('commande')) : null,
+            // Facture importée (IA) : lignes proposées, consommées une seule fois (un rafraîchissement ne les réimporte pas)
+            'ia' => session()->pull('import_facture_ia'),
         ]);
     }
 

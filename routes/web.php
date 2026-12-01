@@ -327,6 +327,8 @@ Route::middleware(['auth', 'boutique'])->group(function () {
         Route::get('/commandes-fournisseur/{commande}/bon', [\App\Http\Controllers\CommandeFournisseurController::class, 'pdf'])->name('commandes-fournisseur.pdf');
         Route::post('/commandes-fournisseur/{commande}/solder', [\App\Http\Controllers\CommandeFournisseurController::class, 'solder'])->name('commandes-fournisseur.solder');
         Route::post('/fournisseurs/{fournisseur}/reglements', [DetteFournisseurController::class, 'regler'])->name('fournisseurs.regler');
+        Route::get('/approvisionnements/import-ia', [\App\Http\Controllers\ImportFactureController::class, 'create'])->name('approvisionnements.import-ia');
+        Route::post('/approvisionnements/import-ia/apercu', [\App\Http\Controllers\ImportFactureController::class, 'apercu'])->name('approvisionnements.import-ia.apercu');
         Route::resource('approvisionnements', ApprovisionnementController::class)->only(['index', 'create', 'store', 'show']);
         Route::post('/approvisionnements/{approvisionnement}/retours', [\App\Http\Controllers\RetourFournisseurController::class, 'store'])->name('retours-fournisseur.store');
         Route::get('/retours-fournisseur/{retour}/bon', [\App\Http\Controllers\RetourFournisseurController::class, 'bon'])->name('retours-fournisseur.bon');
