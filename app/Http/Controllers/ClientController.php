@@ -235,40 +235,67 @@ class ClientController extends Controller
      * Relance d'un client débiteur par WhatsApp : message poli, montant exact, plus ancienne dette.
      * La relance est datée sur la fiche du client pour éviter de le harceler.
      */
+    /**
+     * Message par défaut quand la boutique n'a pas personnalisé le sien (Paramètres).
+     * Variables disponibles : {client}, {montant}, {boutique}, {jours}. Le détail de l'échéance ou de la
+     * tranche en cours (s'il y en a une) est ajouté automatiquement après ce message, non modifiable.
+     */
+    public const MESSAGE_RELANCE_DEFAUT = "Bonjour {client},\n\nSauf erreur de notre part, il reste {montant} à régler chez {boutique} (depuis {jours} jour(s)).\n"
+        ."Merci de passer régler dès que possible, ou de nous indiquer une date.\n\nSi vous avez déjà payé, merci de ne pas tenir compte de ce message.\n{boutique}";
+
     public function relancer(Client $client)
     {
+        return $this->envoyerRelance($client, 'whatsapp');
+    }
+
+    public function relancerSms(Client $client)
+    {
+        return $this->envoyerRelance($client, 'sms');
+    }
+
+    private function envoyerRelance(Client $client, string $canal)
+    {
         $du = $client->soldeDu();
-        $lien = $du > 0 ? lien_whatsapp($client->telephone, $this->messageRelance($client, $du)) : null;
+        $lien = $du > 0 ? ($canal === 'sms' ? lien_sms($client->telephone, $this->messageRelance($client, $du)) : lien_whatsapp($client->telephone, $this->messageRelance($client, $du))) : null;
         if (! $lien) {
             return back()->with('erreur', $du > 0 ? "{$client->nomComplet()} n'a pas de numéro de téléphone valide." : "{$client->nomComplet()} ne doit rien.");
         }
         $client->forceFill(['derniere_relance_le' => now()])->save();
-        JournalActivite::noter('client', "Relance WhatsApp de {$client->nomComplet()} pour ".gnf($du));
+        JournalActivite::noter('client', 'Relance '.($canal === 'sms' ? 'SMS' : 'WhatsApp')." de {$client->nomComplet()} pour ".gnf($du));
 
         return redirect()->away($lien);
     }
 
+    /**
+     * Modèle de message de la boutique (Paramètres), ou le message par défaut, avec les variables remplacées ;
+     * le détail de l'échéance ou de la tranche en cours (quand il y en a une) est ajouté à la suite.
+     */
     private function messageRelance(Client $client, int $du): string
     {
         $b = boutique();
         $ancienne = $client->ventes()->avecReste()->orderBy('date_vente')->first();
-        // Échéance la plus proche : dépassée (retard) ou à venir (rappel)
+        $jours = $ancienne ? (int) $ancienne->date_vente->startOfDay()->diffInDays(now()->startOfDay()) : 0;
+
+        // Échéance la plus proche : dépassée (retard) ou à venir (rappel), ou détail de la tranche en cours
         $prochaine = $client->ventes()->avecReste()->whereNotNull('echeance')->orderBy('echeance')->first();
         $tranche = $prochaine ? app(\App\Services\Echeanciers::class)->aPayer($prochaine) : null;
         $echeance = match (true) {
             ! $prochaine => '',
             $tranche !== null => ($tranche['en_retard'] ? 'Tranche en retard : ' : 'Prochaine tranche : ').gnf($tranche['montant'])
-                .' (tranche '.$tranche['rang'].' sur '.$tranche['nombre'].'), à payer '.($tranche['en_retard'] ? 'dès que possible' : 'avant le '.$tranche['date']->format('d/m/Y')).".\n",
-            $prochaine->creditEnRetard() => 'La date de paiement convenue ('.$prochaine->echeance->format('d/m/Y').") est dépassée.\n",
-            default => 'Date de paiement convenue : avant le '.$prochaine->echeance->format('d/m/Y').".\n",
+                .' (tranche '.$tranche['rang'].' sur '.$tranche['nombre'].'), à payer '.($tranche['en_retard'] ? 'dès que possible' : 'avant le '.$tranche['date']->format('d/m/Y')).'.',
+            $prochaine->creditEnRetard() => 'La date de paiement convenue ('.$prochaine->echeance->format('d/m/Y').') est dépassée.',
+            default => 'Date de paiement convenue : avant le '.$prochaine->echeance->format('d/m/Y').'.',
         };
 
-        return "Bonjour {$client->nomComplet()},\n\n"
-            ."Sauf erreur de notre part, il reste ".gnf($du)." à régler chez {$b->nom}"
-            .($ancienne ? ' (achat le plus ancien : '.$ancienne->date_vente->format('d/m/Y').')' : '').".\n"
-            .$echeance
-            ."Merci de passer régler dès que possible, ou de nous indiquer une date.\n\n"
-            ."Si vous avez déjà payé, merci de ne pas tenir compte de ce message.\n{$b->nom}".($b->telephone ? " — {$b->telephone}" : '');
+        $modele = $b->message_relance ?: self::MESSAGE_RELANCE_DEFAUT;
+        $message = strtr($modele, [
+            '{client}' => $client->nomComplet(),
+            '{montant}' => gnf($du),
+            '{boutique}' => $b->nom,
+            '{jours}' => (string) $jours,
+        ]);
+
+        return $echeance ? "{$message}\n\n{$echeance}" : $message;
     }
 
     public function edit(Client $client)

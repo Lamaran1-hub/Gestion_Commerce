@@ -64,6 +64,7 @@ class ParametreController extends Controller
             'vitrine_message' => ['nullable', 'string', 'max:300'],
             'objectif_mensuel' => ['nullable', 'integer', 'min:0'],
             'cadeau_anniversaire' => ['nullable', 'string', 'max:200'],
+            'message_relance' => ['nullable', 'string', 'max:1000'],
             'taux_devises' => ['nullable', 'array'],
             'taux_devises.*' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
         ]);
@@ -101,6 +102,9 @@ class ParametreController extends Controller
         }
         if (! $request->has('cadeau_anniversaire')) {
             unset($d['cadeau_anniversaire']);
+        }
+        if (! $request->has('message_relance')) {
+            unset($d['message_relance']);
         }
         if (! $request->has('objectif_mensuel')) {
             unset($d['objectif_mensuel']);

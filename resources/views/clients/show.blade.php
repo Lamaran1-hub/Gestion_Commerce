@@ -24,6 +24,10 @@
                     <button class="btn btn-success" title="{{ $client->derniere_relance_le ? 'Dernière relance : '.$client->derniere_relance_le->format('d/m/Y H:i') : 'Jamais relancé' }}">
                         <i class="bi bi-whatsapp me-1"></i>Relancer</button>
                 </form>
+                <form method="post" action="{{ route('clients.relancer-sms', $client) }}" target="_blank" data-sans-confirmation>
+                    @csrf
+                    <button class="btn btn-outline-secondary" title="Relancer par SMS"><i class="bi bi-chat-dots me-1"></i>SMS</button>
+                </form>
             @endif
             @php
                 $inactif = $dernierAchat && \Carbon\Carbon::parse($dernierAchat)->lt(now()->subDays(30));

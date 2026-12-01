@@ -38,7 +38,8 @@
                                 @if ($s->en_retard < $s->du)<div class="small text-danger">{{ gnf($s->en_retard) }} en retard</div>@endif
                             @elseif ($ech && $ech->lte(now()->addDays(7)))<div><span class="etat etat-alerte">{{ $ech->isToday() ? "aujourd'hui" : 'dans '.(int) now()->startOfDay()->diffInDays($ech).' j' }}</span></div>
                             @endif
-                            <div class="small text-doux">depuis le {{ \Carbon\Carbon::parse($s->plus_ancienne)->format('d/m/Y') }}</div>
+                            @php($depuis = \Carbon\Carbon::parse($s->plus_ancienne))
+                            <div class="small text-doux">depuis le {{ $depuis->format('d/m/Y') }} ({{ (int) $depuis->startOfDay()->diffInDays(now()->startOfDay()) }} j)</div>
                             {{-- Sur téléphone : montant dû et accès à la fiche (encaisser, relancer) sous l'échéance --}}
                             <div class="d-md-none mt-1 d-flex align-items-center gap-2 flex-wrap"><strong class="montant">{{ gnf($s->du) }}</strong>
                                 <a href="{{ route('clients.show', $c) }}" class="btn btn-sm btn-outline-primary py-0">Encaisser</a></div></td>
@@ -49,6 +50,8 @@
                                 @if ($c->telephone && fonction('relances'))
                                     <form method="post" action="{{ route('clients.relancer', $c) }}" target="_blank" data-sans-confirmation>@csrf
                                         <button class="btn btn-sm btn-success"><i class="bi bi-whatsapp"></i> Relancer</button></form>
+                                    <form method="post" action="{{ route('clients.relancer-sms', $c) }}" target="_blank" data-sans-confirmation>@csrf
+                                        <button class="btn btn-sm btn-light" title="Relancer par SMS"><i class="bi bi-chat-dots"></i></button></form>
                                 @endif
                             </div>
                             @can('paiements.creer')

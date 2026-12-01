@@ -256,6 +256,7 @@ Route::middleware(['auth', 'boutique'])->group(function () {
         Route::get('/clients/{client}', [ClientController::class, 'show'])->whereNumber('client')->name('clients.show');
         Route::get('/clients/{client}/releve', [ClientController::class, 'releve'])->name('clients.releve');
         Route::post('/clients/{client}/relancer', [ClientController::class, 'relancer'])->middleware('fonction:relances')->name('clients.relancer');
+        Route::post('/clients/{client}/relancer-sms', [ClientController::class, 'relancerSms'])->middleware('fonction:relances')->name('clients.relancer-sms');
         Route::post('/clients/{client}/inviter', [ClientController::class, 'inviter'])->middleware('fonction:relances')->name('clients.inviter');
         Route::post('/clients/{client}/souhaiter', [ClientController::class, 'souhaiter'])->middleware('fonction:relances')->name('clients.souhaiter');
         Route::get('/clients/{client}/bon-avoir', [\App\Http\Controllers\AvoirController::class, 'bonClient'])->name('clients.bon-avoir');

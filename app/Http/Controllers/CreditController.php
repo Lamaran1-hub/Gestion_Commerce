@@ -21,8 +21,8 @@ class CreditController extends Controller
                 DB::raw('MIN(echeance) as prochaine_echeance'))
             ->selectRaw('SUM(CASE WHEN echeance < ? THEN total_ttc - montant_paye ELSE 0 END) as en_retard', [$aujourdhui])
             ->groupBy('client_id')->get()
-            // Les retards d'abord (du plus ancien), puis par prochaine échéance
-            ->sortBy(fn ($s) => [$s->en_retard > 0 ? 0 : 1, $s->prochaine_echeance ?? '9999-12-31'])->values();
+            // Triés par montant dû (le plus gros d'abord), puis par ancienneté (la plus vieille dette non soldée d'abord)
+            ->sortBy([['du', 'desc'], ['plus_ancienne', 'asc']])->values();
 
         $clients = Client::whereIn('id', $soldes->pluck('client_id'))->recherche($request->q)->get()->keyBy('id');
         $soldes = $soldes->filter(fn ($s) => $clients->has($s->client_id));

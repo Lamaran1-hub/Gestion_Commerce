@@ -146,6 +146,10 @@
                         <input name="cadeau_anniversaire" id="cadeau_anniversaire" maxlength="200" value="{{ old('cadeau_anniversaire', $boutique->cadeau_anniversaire) }}" class="form-control"
                                placeholder="Ex. : -10 % sur votre achat cette semaine">
                         <div class="form-text">Ajouté au message d'anniversaire envoyé aux clients. Vide = simple vœu.</div></div>
+                    <div class="col-12"><label class="form-label" for="message_relance">Message de relance crédit (WhatsApp et SMS)</label>
+                        <textarea name="message_relance" id="message_relance" rows="4" maxlength="1000" class="form-control"
+                                  placeholder="{{ \App\Http\Controllers\ClientController::MESSAGE_RELANCE_DEFAUT }}">{{ old('message_relance', $boutique->message_relance) }}</textarea>
+                        <div class="form-text">Vide = message par défaut. Variables disponibles : <code>{client}</code>, <code>{montant}</code>, <code>{boutique}</code>, <code>{jours}</code> (jours depuis la plus vieille dette non soldée).</div></div>
                     @endif
                     <div class="col-sm-6"><label class="form-label" for="remise_max_pct">Remise maximale (%)</label>
                         <input type="number" step="0.5" min="0" max="100" name="remise_max_pct" id="remise_max_pct" value="{{ old('remise_max_pct', $boutique->remise_max_pct) }}" class="form-control">

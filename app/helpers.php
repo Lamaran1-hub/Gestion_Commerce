@@ -184,6 +184,25 @@ if (! function_exists('lien_whatsapp')) {
     }
 }
 
+if (! function_exists('lien_sms')) {
+    /**
+     * Lien SMS avec message prérempli (même normalisation de numéro que lien_whatsapp). Le message
+     * se pré-remplit sur Android ; sur iPhone, le SMS s'ouvre mais le texte reste à coller soi-même.
+     */
+    function lien_sms(?string $telephone, string $message = ''): ?string
+    {
+        $chiffres = preg_replace('/\D/', '', (string) $telephone);
+        if (strlen($chiffres) === 9 && str_starts_with($chiffres, '6')) {
+            $chiffres = '224'.$chiffres;
+        }
+        if (strlen($chiffres) < 8) {
+            return null;
+        }
+
+        return 'sms:+'.$chiffres.($message !== '' ? '?body='.rawurlencode($message) : '');
+    }
+}
+
 if (! function_exists('numero_guinee')) {
     /**
      * Normalise un numéro mobile guinéen au format international sans « + » (224 6XX XX XX XX).
