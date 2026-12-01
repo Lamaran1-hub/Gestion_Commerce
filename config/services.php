@@ -48,6 +48,12 @@ return [
         'delai' => (int) env('DJOMY_TIMEOUT', 20),
     ],
 
+    // Assistant chiffres, étape 2 (optionnelle) : questions libres via l'API Anthropic.
+    // Désactivée par défaut tant qu'aucune clé n'est renseignée.
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

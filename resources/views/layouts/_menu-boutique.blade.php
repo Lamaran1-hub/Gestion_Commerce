@@ -58,6 +58,7 @@
             ['tresorerie.index', 'bank', 'Trésorerie', 'tresorerie.*', null, fonction('tresorerie') && $peut('tresorerie.gerer')],
             ['pointage.index', 'phone-vibrate', 'Pointage mobile money', 'pointage.*', null, $peut('tresorerie.gerer') && ($peut('ventes.voir') || $peut('clients.voir'))],
             ['rapports.index', 'file-earmark-bar-graph', 'Rapports', 'rapports.*', null, $peut('rapports.voir')],
+            ['assistant-chiffres.index', 'chat-square-text', 'Assistant chiffres', 'assistant-chiffres.*', null, $peut('rapports.voir')],
         ]],
         ['Équipe', 'person-check', [
             ['equipe.index', 'person-check', 'Équipe et présences', 'equipe.*', null, $gestion && fonction('equipe')],

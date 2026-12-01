@@ -421,6 +421,10 @@ Route::middleware(['auth', 'boutique'])->group(function () {
         Route::get('/analyse-des-ventes', [\App\Http\Controllers\AnalyseController::class, 'index'])->name('rapports.analyse');
         Route::get('/rapports/{rapport}/{format}', [RapportController::class, 'export'])
             ->whereIn('format', ['excel', 'pdf', 'ecran'])->name('rapports.export');
+        Route::get('/assistant-chiffres', [\App\Http\Controllers\AssistantChiffresController::class, 'index'])->name('assistant-chiffres.index');
+        Route::get('/assistant-chiffres/{question}', [\App\Http\Controllers\AssistantChiffresController::class, 'repondre'])->name('assistant-chiffres.repondre');
+        Route::post('/assistant-chiffres/poser', [\App\Http\Controllers\AssistantChiffresController::class, 'poserLibre'])
+            ->middleware('throttle:10,1')->name('assistant-chiffres.poser');
     });
 
     // Administration de la boutique
