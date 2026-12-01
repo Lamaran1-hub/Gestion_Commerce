@@ -172,6 +172,20 @@ Route::middleware(['auth', 'boutique'])->group(function () {
         Route::get('/devis/{devi}/proforma', [DevisController::class, 'pdf'])->name('devis.pdf');
     });
 
+    // Écran métier : Réparation (Bloc 5)
+    Route::middleware(['metier:reparation', 'can:ventes.creer'])->group(function () {
+        Route::post('/reparations', [\App\Http\Controllers\ReparationController::class, 'store'])->name('reparations.store');
+        Route::post('/reparations/{reparation}/devis', [\App\Http\Controllers\ReparationController::class, 'etablirDevis'])->name('reparations.devis');
+        Route::post('/reparations/{reparation}/statut', [\App\Http\Controllers\ReparationController::class, 'statut'])->name('reparations.statut');
+        Route::post('/reparations/{reparation}/facturer', [\App\Http\Controllers\ReparationController::class, 'facturer'])->name('reparations.facturer');
+    });
+    Route::middleware(['metier:reparation', 'can:ventes.voir'])->group(function () {
+        Route::get('/reparations', [\App\Http\Controllers\ReparationController::class, 'index'])->name('reparations.index');
+        Route::get('/reparations/creer', [\App\Http\Controllers\ReparationController::class, 'create'])->name('reparations.create');
+        Route::get('/reparations/{reparation}', [\App\Http\Controllers\ReparationController::class, 'show'])->name('reparations.show');
+        Route::get('/reparations/{reparation}/ticket', [\App\Http\Controllers\ReparationController::class, 'ticket'])->name('reparations.ticket');
+    });
+
     // Point et clôture de caisse (rapport Z)
     Route::middleware('can:ventes.creer')->group(function () {
         Route::get('/caisse/cloture', [ClotureCaisseController::class, 'create'])->name('clotures.create');

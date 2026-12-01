@@ -120,6 +120,29 @@ class Boutique extends Model
         return in_array($fonction, $this->derogations['fonctions'] ?? [], true) || ($this->plan?->inclut($fonction) ?? true);
     }
 
+    /** Devine le métier à partir du champ libre « secteur » (saisi par l'administrateur de la plateforme). */
+    public function secteurCle(): ?string
+    {
+        $s = Str::of((string) $this->secteur)->ascii()->lower();
+
+        return match (true) {
+            $s->contains('repar') => 'reparation',
+            $s->contains('pharma') => 'pharmacie',
+            $s->contains('aliment') || $s->contains('epicerie') || $s->contains('supermarche') => 'alimentation',
+            $s->contains('restaurant') || $s->contains('maquis') || $s->contains('buvette') => 'restaurant',
+            $s->contains('ecole') || $s->contains('scolaire') => 'ecole',
+            $s->contains('imprim') => 'imprimerie',
+            $s->contains('btp') || $s->contains('chantier') || $s->contains('construction') || $s->contains('batiment') => 'btp',
+            default => null,
+        };
+    }
+
+    /** Écran métier actif : le secteur de la boutique correspond, et la formule l'autorise. */
+    public function metierActif(string $cle): bool
+    {
+        return $this->secteurCle() === $cle && $this->aFonction('metier_'.$cle);
+    }
+
     /** Boutiques du même réseau (elle-même comprise), ou elle seule. */
     public function reseau(): \Illuminate\Support\Collection
     {

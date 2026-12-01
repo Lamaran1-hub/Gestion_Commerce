@@ -5,7 +5,8 @@
     <input name="nom" id="nom" value="{{ old('nom', $b?->nom) }}" class="form-control" required></div>
 <div class="col-md-4"><label class="form-label" for="secteur">Secteur d'activité</label>
     <input name="secteur" id="secteur" value="{{ old('secteur', $b?->secteur) }}" class="form-control" list="secteurs" placeholder="Quincaillerie, alimentation…">
-    <datalist id="secteurs">@foreach (['Alimentation', 'Quincaillerie', 'Pharmacie', 'Boutique de vêtements', 'Cosmétiques', 'Électronique', 'Pièces détachées', 'Librairie', 'Restaurant'] as $s)<option value="{{ $s }}">@endforeach</datalist></div>
+    <datalist id="secteurs">@foreach (['Alimentation', 'Quincaillerie', 'Pharmacie', 'Boutique de vêtements', 'Cosmétiques', 'Électronique', 'Pièces détachées', 'Librairie', 'Restaurant / maquis', 'Réparation (téléphones, électronique...)', 'École', 'Imprimerie', 'BTP / chantiers'] as $s)<option value="{{ $s }}">@endforeach</datalist>
+    <div class="form-text">Un secteur reconnu (réparation, pharmacie, alimentation, restaurant/maquis, école, imprimerie, BTP) active l'écran métier correspondant, en plus de la formule.</div></div>
 <div class="col-md-6"><label class="form-label" for="responsable_nom">Responsable (gérant, propriétaire)</label>
     <input name="responsable_nom" id="responsable_nom" value="{{ old('responsable_nom', $b?->responsable_nom) }}" class="form-control"></div>
 <div class="col-md-6"><label class="form-label" for="responsable_telephone">Téléphone du responsable</label>

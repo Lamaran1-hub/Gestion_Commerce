@@ -30,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'boutique' => EspaceBoutique::class,
             'fonction' => \App\Http\Middleware\ExigerFonction::class,
+            'metier' => \App\Http\Middleware\ExigerMetier::class,
             'super_admin' => SuperAdmin::class,
         ]);
         $middleware->redirectGuestsTo(fn () => route('login'));

@@ -158,6 +158,14 @@ if (! function_exists('fonction')) {
     }
 }
 
+if (! function_exists('metier')) {
+    /** L'écran de ce métier est-il actif pour la boutique courante (secteur + formule) ? */
+    function metier(string $cle): bool
+    {
+        return (bool) boutique()?->metierActif($cle);
+    }
+}
+
 if (! function_exists('libelle_mode')) {
     function libelle_mode(?string $mode): string
     {

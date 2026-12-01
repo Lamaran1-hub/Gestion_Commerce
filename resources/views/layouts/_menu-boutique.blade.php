@@ -21,6 +21,9 @@
             ['livraisons.index', 'truck', 'Livraisons', 'livraisons.*', $nbLivraisons, $peut('ventes.voir')],
             ['garanties.index', 'shield-check', 'Garanties', 'garanties.*', null, $peut('ventes.voir')],
         ]],
+        ['Métiers', 'phone-vibrate', [
+            ['reparations.index', 'phone-vibrate', 'Réparations', 'reparations.*', null, metier('reparation') && $peut('ventes.voir')],
+        ]],
         ['Clients', 'people', [
             ['clients.index', 'people', 'Clients', 'clients.*', null, $peut('clients.voir')],
             ['cartes-cadeaux.index', 'gift', 'Cartes cadeaux', 'cartes-cadeaux.*', null, $peut('ventes.voir')],

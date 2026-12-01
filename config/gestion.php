@@ -48,6 +48,14 @@ return [
         'rapports_avances' => ['Rapports avancés (vendeurs, catégories, pertes, TVA, heures de pointe, rentabilité)', 'graph-up'],
         'equipe' => ["Gestion d'équipe (pointage, heures travaillées, CA par heure)", 'person-check'],
         'vitrine' => ['Vitrine en ligne (catalogue public et commandes WhatsApp)', 'shop-window'],
+        // Écrans par métier (activés aussi selon le secteur d'activité de la boutique, voir Boutique::metierActif())
+        'metier_reparation' => ['Écran métier : Réparation (téléphones, électronique...)', 'phone-vibrate'],
+        'metier_pharmacie' => ['Écran métier : Pharmacie', 'capsule'],
+        'metier_alimentation' => ['Écran métier : Alimentation / épicerie', 'basket'],
+        'metier_restaurant' => ['Écran métier : Restaurant / maquis', 'cup-hot'],
+        'metier_ecole' => ['Écran métier : École', 'mortarboard'],
+        'metier_imprimerie' => ['Écran métier : Imprimerie', 'printer'],
+        'metier_btp' => ["Écran métier : BTP / chantiers", 'building'],
     ],
 
     // Plan comptable SYSCOHADA (espace OHADA, dont la Guinée) pour l'export des écritures ; ajustable par le comptable
