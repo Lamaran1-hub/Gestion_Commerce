@@ -188,6 +188,20 @@ Route::middleware(['auth', 'boutique'])->group(function () {
         Route::get('/reparations/{reparation}/ticket', [\App\Http\Controllers\ReparationController::class, 'ticket'])->name('reparations.ticket');
     });
 
+    // Écran métier : Restaurant / maquis (Bloc 5)
+    Route::middleware(['metier:restaurant', 'can:ventes.creer'])->group(function () {
+        Route::post('/tables', [\App\Http\Controllers\TableController::class, 'store'])->name('tables.store');
+        Route::delete('/tables/{table}', [\App\Http\Controllers\TableController::class, 'destroy'])->name('tables.destroy');
+        Route::post('/tables-commandes/{commande}/lignes', [\App\Http\Controllers\TableController::class, 'ajouterLignes'])->name('tables.lignes');
+        Route::post('/tables-commandes/{commande}/ticket-cuisine', [\App\Http\Controllers\TableController::class, 'ticketCuisine'])->name('tables.ticket-cuisine');
+        Route::post('/tables-commandes/{commande}/facturer', [\App\Http\Controllers\TableController::class, 'facturer'])->name('tables.facturer');
+        Route::post('/tables-commandes/{commande}/annuler', [\App\Http\Controllers\TableController::class, 'annuler'])->name('tables.annuler');
+    });
+    Route::middleware(['metier:restaurant', 'can:ventes.voir'])->group(function () {
+        Route::get('/tables', [\App\Http\Controllers\TableController::class, 'index'])->name('tables.index');
+        Route::get('/tables/{table}', [\App\Http\Controllers\TableController::class, 'show'])->name('tables.show');
+    });
+
     // Point et clôture de caisse (rapport Z)
     Route::middleware('can:ventes.creer')->group(function () {
         Route::get('/caisse/cloture', [ClotureCaisseController::class, 'create'])->name('clotures.create');
