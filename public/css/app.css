@@ -458,6 +458,11 @@ a.kpi:hover { background: var(--marque-pale); }
 .repartition + .repartition { margin-top: .9rem; }
 .repartition-barre { height: 6px; border-radius: 99px; background: var(--papier); margin-top: .35rem; overflow: hidden; }
 .repartition-barre > span { display: block; height: 100%; border-radius: inherit; background: var(--marque); }
+/* Tendance 7 jours (tableau de bord) : petites barres verticales, dessinées à la main (pas de librairie) */
+.barres-jours { display: flex; align-items: flex-end; gap: .6rem; height: 90px; }
+.barres-jours .barre-jour { flex: 1 1 0; width: auto; display: flex; flex-direction: column; align-items: center; }
+.barres-jours .barre-jour > span { display: block; width: 70%; min-height: 3px; border-radius: 4px 4px 0 0; background: var(--marque); }
+.barres-jours .jour { font-size: .72rem; color: var(--doux); margin-top: .3rem; }
 /* Étiquettes d'état et noms en tableau : jamais coupés en deux lignes */
 .etat { white-space: nowrap; }
 @media (min-width: 768px) { .nom-ligne { white-space: nowrap; } }

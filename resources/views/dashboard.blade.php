@@ -10,11 +10,21 @@
         <h1>Tableau de bord</h1>
         <div class="btn-group choix-periode" role="group" aria-label="Période">
             @foreach ($periodes as $cle => $libelle)
-                <a href="{{ route('dashboard', ['periode' => $cle]) }}" class="btn btn-sm {{ $periode === $cle ? 'btn-primary' : 'btn-outline-primary' }}" @if ($periode === $cle) aria-current="page" @endif>
+                <a href="{{ route('dashboard', ['periode' => $cle] + ($reseau ? ['portee' => $portee] : [])) }}" class="btn btn-sm {{ $periode === $cle ? 'btn-primary' : 'btn-outline-primary' }}" @if ($periode === $cle) aria-current="page" @endif>
                     <span class="d-sm-none">{{ str_replace('7 derniers jours', '7 jours', $libelle) }}</span><span class="d-none d-sm-inline">{{ $libelle }}</span></a>
             @endforeach
         </div>
     </div>
+    @if ($reseau)
+        <form method="get" class="bloc bloc-corps d-flex flex-wrap align-items-center gap-2 mb-3">
+            <input type="hidden" name="periode" value="{{ $periode }}">
+            <label class="form-label mb-0 small text-doux" for="portee_select">Portée du tableau de bord</label>
+            <select name="portee" id="portee_select" class="form-select form-select-sm" style="width:auto" onchange="this.form.submit()">
+                <option value="boutique" @selected($portee === 'boutique')>Cette boutique</option>
+                <option value="reseau" @selected($portee === 'reseau')>Tout le réseau</option>
+            </select>
+        </form>
+    @endif
     @include('partials.demarrage')
 
     @if ($nbAFaire)
@@ -36,6 +46,44 @@
     @php
         $voirMarge = auth()->user()->aPermission('produits.prix_achat');
     @endphp
+    <div class="row g-3 mb-3">
+        <div class="col-lg-5">
+            <div class="kpi-principal d-flex flex-column justify-content-between">
+                <div>
+                    <div class="etiquette">Ventes du jour</div>
+                    <div class="valeur montant">{{ gnf($jour['ca']) }}</div>
+                </div>
+                <div class="d-flex flex-wrap gap-4 mt-3">
+                    <div><div class="etiquette small">Tickets</div><div class="fw-bold fs-5">{{ $jour['nb_ventes'] }}</div></div>
+                    @if ($voirMarge)
+                        <div><div class="etiquette small">Bénéfice du jour</div>
+                            <div class="fw-bold fs-5 montant {{ $jour['benefice'] < 0 ? 'text-danger' : '' }}">{{ gnf($jour['benefice']) }}</div></div>
+                    @endif
+                    <div><div class="etiquette small">Crédits à encaisser</div>
+                        <div class="fw-bold fs-5 montant"><a href="{{ route('credits.index') }}" class="text-reset">{{ gnf($i['credits']) }}</a></div></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="bloc h-100">
+                <div class="bloc-entete"><h2 class="mb-0">Ventes des 7 derniers jours</h2></div>
+                <div class="bloc-corps">
+                    @php
+                        $maxJour = max(1, collect($septJours)->max('total'));
+                    @endphp
+                    <div class="barres-jours">
+                        @foreach ($septJours as $j)
+                            <div class="barre-jour" title="{{ ucfirst($j['label']) }} : {{ gnf($j['total']) }}">
+                                <span style="height: {{ round($j['total'] / $maxJour * 64) }}px"></span>
+                                <div class="jour">{{ ucfirst($j['label']) }}</div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="row g-3 mb-3">
         <div class="col-lg-5">
             <div class="kpi-principal d-flex flex-column justify-content-between">
