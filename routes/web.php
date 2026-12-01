@@ -217,6 +217,22 @@ Route::middleware(['auth', 'boutique'])->group(function () {
         Route::get('/ecole/eleves/{eleve}/recu', [\App\Http\Controllers\EcoleController::class, 'recu'])->name('ecole.recu');
     });
 
+    // Écran métier : Imprimerie (Bloc 5)
+    Route::middleware(['metier:imprimerie', 'can:ventes.creer'])->group(function () {
+        Route::post('/imprimerie', [\App\Http\Controllers\ImprimerieController::class, 'store'])->name('imprimerie.store');
+        Route::post('/imprimerie/{commande}/devis', [\App\Http\Controllers\ImprimerieController::class, 'etablirDevis'])->name('imprimerie.devis');
+        Route::post('/imprimerie/{commande}/bat', [\App\Http\Controllers\ImprimerieController::class, 'envoyerBat'])->name('imprimerie.bat.envoyer');
+        Route::post('/imprimerie/{commande}/bat/validation', [\App\Http\Controllers\ImprimerieController::class, 'validerBat'])->name('imprimerie.bat.valider');
+        Route::post('/imprimerie/{commande}/statut', [\App\Http\Controllers\ImprimerieController::class, 'statut'])->name('imprimerie.statut');
+        Route::post('/imprimerie/{commande}/facturer', [\App\Http\Controllers\ImprimerieController::class, 'facturer'])->name('imprimerie.facturer');
+    });
+    Route::middleware(['metier:imprimerie', 'can:ventes.voir'])->group(function () {
+        Route::get('/imprimerie', [\App\Http\Controllers\ImprimerieController::class, 'index'])->name('imprimerie.index');
+        Route::get('/imprimerie/creer', [\App\Http\Controllers\ImprimerieController::class, 'create'])->name('imprimerie.create');
+        Route::get('/imprimerie/{commande}', [\App\Http\Controllers\ImprimerieController::class, 'show'])->name('imprimerie.show');
+        Route::get('/imprimerie/{commande}/bat', [\App\Http\Controllers\ImprimerieController::class, 'bat'])->name('imprimerie.bat');
+    });
+
     // Point et clôture de caisse (rapport Z)
     Route::middleware('can:ventes.creer')->group(function () {
         Route::get('/caisse/cloture', [ClotureCaisseController::class, 'create'])->name('clotures.create');
