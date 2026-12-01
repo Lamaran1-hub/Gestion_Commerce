@@ -24,7 +24,7 @@
         ['Métiers', 'phone-vibrate', [
             ['reparations.index', 'phone-vibrate', 'Réparations', 'reparations.*', null, metier('reparation') && $peut('ventes.voir')],
             ['ventes.index', 'capsule', 'Ventes sur ordonnance', 'ventes.index', null, metier('pharmacie') && $peut('ventes.voir'), ['ordonnance' => 1]],
-            ['stock.peremptions', 'calendar-x', 'Péremptions', 'stock.peremptions', $nbPerimes, metier('pharmacie') && $stock],
+            ['stock.peremptions', 'calendar-x', 'Péremptions', 'stock.peremptions', $nbPerimes, (metier('pharmacie') || metier('alimentation')) && $stock],
         ]],
         ['Clients', 'people', [
             ['clients.index', 'people', 'Clients', 'clients.*', null, $peut('clients.voir')],

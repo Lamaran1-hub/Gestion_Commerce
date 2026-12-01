@@ -364,8 +364,22 @@
     const prixTtc = @json(\App\Services\VenteService::prixTtc());
     const remiseMaxPct = {{ Js::from(boutique()->remise_max_pct !== null ? (float) boutique()->remise_max_pct : null) }};
     const peutRemise = @json($peutRemise);
+    const metierAlimentation = @json(metier('alimentation'));
     const panier = new Map(); // id => { produit, quantite }
     const $ = (id) => document.getElementById(id);
+
+    // Code-barres « balance » (métier Alimentation) : EAN-13 à préfixe 2, réservé par la norme GS1 à l'usage
+    // interne (jamais un vrai code de catalogue) — PPPPP = code article (5 chiffres, à saisir dans le code-barre
+    // de la fiche produit), GGGGG = poids en grammes. Convention la plus répandue sur les balances du marché.
+    function decoderCodeBalance(code) {
+        if (!metierAlimentation || !/^2\d{12}$/.test(code)) return null;
+        const plu = code.slice(1, 6);
+        const poidsKg = parseInt(code.slice(6, 11), 10) / 1000;
+        if (!poidsKg) return null;
+        const produit = catalogue.find(p => p.code && p.code.replace(/^0+(?=\d)/, '').padStart(5, '0') === plu);
+
+        return produit ? { produit, poidsKg } : null;
+    }
 
     // Restaure le ticket après une erreur (stock insuffisant, etc.)
     (@json(old('lignes', [])) || []).forEach(l => {
@@ -438,6 +452,8 @@
         if (e.key !== 'Enter') return;
         e.preventDefault();
         const t = e.target.value.trim().toLowerCase();
+        const balance = decoderCodeBalance(e.target.value.trim());
+        if (balance) { ajouter(balance.produit, balance.poidsKg); e.target.value = ''; tuiles(filtrer('')); return; }
         const exact = catalogue.find(p => p.code && p.code.toLowerCase() === t);
         const liste = filtrer(t);
         const choix = exact || (liste.length === 1 ? liste[0] : null);
@@ -468,11 +484,14 @@
                 const code = codes[0]?.rawValue?.trim();
                 if (!code || (code === dernier && Date.now() - dernierInstant < 1500)) return; // même article encore devant l'objectif
                 dernier = code; dernierInstant = Date.now();
-                const produit = catalogue.find(p => p.code && p.code.toLowerCase() === code.toLowerCase());
+                const balance = decoderCodeBalance(code);
+                const produit = balance?.produit ?? catalogue.find(p => p.code && p.code.toLowerCase() === code.toLowerCase());
                 if (produit) {
-                    ajouter(produit);
+                    ajouter(produit, balance?.poidsKg ?? 1);
                     navigator.vibrate?.(80);
-                    etat.innerHTML = `<span class="text-success fw-semibold">✓ ${echapper(produit.nom)} ajouté</span> — scannez l'article suivant.`;
+                    etat.innerHTML = balance
+                        ? `<span class="text-success fw-semibold">✓ ${echapper(produit.nom)} (${balance.poidsKg.toLocaleString('fr-FR')} kg) ajouté</span> — scannez l'article suivant.`
+                        : `<span class="text-success fw-semibold">✓ ${echapper(produit.nom)} ajouté</span> — scannez l'article suivant.`;
                 } else {
                     navigator.vibrate?.([60, 60, 60]);
                     etat.innerHTML = `<span class="text-danger">Code ${echapper(code)} inconnu : ajoutez-le sur la fiche du produit.</span>`;
@@ -494,10 +513,10 @@
     // Quantité maximale vendable dans l'unité de la ligne (stock tenu à l'unité de base)
     const maxLigne = (l) => l.cond ? Math.floor(l.produit.stock / l.produit.qteCond) : l.produit.stock;
 
-    function ajouter(p) {
+    function ajouter(p, quantite = 1) {
         if (!p || p.stock <= 0) return;
         const l = panier.get(p.id);
-        if (l) l.quantite = Math.min(l.quantite + 1, maxLigne(l)); else panier.set(p.id, { produit: p, quantite: 1, cond: false });
+        if (l) l.quantite = Math.min(l.quantite + quantite, maxLigne(l)); else panier.set(p.id, { produit: p, quantite: Math.min(quantite, p.stock), cond: false });
         rendre();
     }
 
