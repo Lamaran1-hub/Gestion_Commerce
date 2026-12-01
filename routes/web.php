@@ -233,6 +233,18 @@ Route::middleware(['auth', 'boutique'])->group(function () {
         Route::get('/imprimerie/{commande}/bat', [\App\Http\Controllers\ImprimerieController::class, 'bat'])->name('imprimerie.bat');
     });
 
+    // Écran métier : BTP / bureau d'études (Bloc 5)
+    Route::middleware(['metier:btp', 'can:ventes.creer'])->group(function () {
+        Route::post('/chantiers', [\App\Http\Controllers\ChantierController::class, 'store'])->name('chantiers.store');
+        Route::post('/chantiers/{chantier}/situations', [\App\Http\Controllers\ChantierController::class, 'storeSituation'])->name('chantiers.situations.store');
+        Route::post('/situations/{situation}/facturer', [\App\Http\Controllers\ChantierController::class, 'facturerSituation'])->name('situations.facturer');
+    });
+    Route::middleware(['metier:btp', 'can:ventes.voir'])->group(function () {
+        Route::get('/chantiers', [\App\Http\Controllers\ChantierController::class, 'index'])->name('chantiers.index');
+        Route::get('/chantiers/creer', [\App\Http\Controllers\ChantierController::class, 'create'])->name('chantiers.create');
+        Route::get('/chantiers/{chantier}', [\App\Http\Controllers\ChantierController::class, 'show'])->name('chantiers.show');
+    });
+
     // Point et clôture de caisse (rapport Z)
     Route::middleware('can:ventes.creer')->group(function () {
         Route::get('/caisse/cloture', [ClotureCaisseController::class, 'create'])->name('clotures.create');

@@ -28,6 +28,7 @@
             ['ecole.classes', 'collection', 'Classes', 'ecole.classes', null, metier('ecole') && $peut('ventes.voir')],
             ['ecole.impayes', 'exclamation-triangle', 'Impayés par classe', 'ecole.impayes', null, metier('ecole') && $peut('ventes.voir')],
             ['imprimerie.index', 'printer', 'Commandes', 'imprimerie.*', null, metier('imprimerie') && $peut('ventes.voir')],
+            ['chantiers.index', 'cone-striped', 'Chantiers', 'chantiers.*', null, metier('btp') && $peut('ventes.voir')],
             ['ventes.index', 'capsule', 'Ventes sur ordonnance', 'ventes.index', null, metier('pharmacie') && $peut('ventes.voir'), ['ordonnance' => 1]],
             ['stock.peremptions', 'calendar-x', 'Péremptions', 'stock.peremptions', $nbPerimes, (metier('pharmacie') || metier('alimentation')) && $stock],
         ]],
