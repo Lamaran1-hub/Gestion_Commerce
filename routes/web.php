@@ -202,6 +202,21 @@ Route::middleware(['auth', 'boutique'])->group(function () {
         Route::get('/tables/{table}', [\App\Http\Controllers\TableController::class, 'show'])->name('tables.show');
     });
 
+    // Écran métier : École (Bloc 5)
+    Route::middleware(['metier:ecole', 'can:ventes.creer'])->group(function () {
+        Route::post('/ecole/classes', [\App\Http\Controllers\EcoleController::class, 'storeClasse'])->name('ecole.classes.store');
+        Route::post('/ecole/eleves', [\App\Http\Controllers\EcoleController::class, 'store'])->name('ecole.store');
+        Route::post('/ecole/eleves/{eleve}/renouveler', [\App\Http\Controllers\EcoleController::class, 'renouveler'])->name('ecole.renouveler');
+    });
+    Route::middleware(['metier:ecole', 'can:ventes.voir'])->group(function () {
+        Route::get('/ecole/classes', [\App\Http\Controllers\EcoleController::class, 'classes'])->name('ecole.classes');
+        Route::get('/ecole/eleves', [\App\Http\Controllers\EcoleController::class, 'index'])->name('ecole.index');
+        Route::get('/ecole/eleves/creer', [\App\Http\Controllers\EcoleController::class, 'create'])->name('ecole.create');
+        Route::get('/ecole/impayes', [\App\Http\Controllers\EcoleController::class, 'impayes'])->name('ecole.impayes');
+        Route::get('/ecole/eleves/{eleve}', [\App\Http\Controllers\EcoleController::class, 'show'])->name('ecole.show');
+        Route::get('/ecole/eleves/{eleve}/recu', [\App\Http\Controllers\EcoleController::class, 'recu'])->name('ecole.recu');
+    });
+
     // Point et clôture de caisse (rapport Z)
     Route::middleware('can:ventes.creer')->group(function () {
         Route::get('/caisse/cloture', [ClotureCaisseController::class, 'create'])->name('clotures.create');

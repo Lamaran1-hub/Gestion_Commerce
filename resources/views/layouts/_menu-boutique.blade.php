@@ -24,6 +24,9 @@
         ['Métiers', 'phone-vibrate', [
             ['reparations.index', 'phone-vibrate', 'Réparations', 'reparations.*', null, metier('reparation') && $peut('ventes.voir')],
             ['tables.index', 'grid-3x3-gap', 'Plan de salle', 'tables.*', null, metier('restaurant') && $peut('ventes.voir')],
+            ['ecole.index', 'mortarboard', 'Élèves', 'ecole.index|ecole.create|ecole.show', null, metier('ecole') && $peut('ventes.voir')],
+            ['ecole.classes', 'collection', 'Classes', 'ecole.classes', null, metier('ecole') && $peut('ventes.voir')],
+            ['ecole.impayes', 'exclamation-triangle', 'Impayés par classe', 'ecole.impayes', null, metier('ecole') && $peut('ventes.voir')],
             ['ventes.index', 'capsule', 'Ventes sur ordonnance', 'ventes.index', null, metier('pharmacie') && $peut('ventes.voir'), ['ordonnance' => 1]],
             ['stock.peremptions', 'calendar-x', 'Péremptions', 'stock.peremptions', $nbPerimes, (metier('pharmacie') || metier('alimentation')) && $stock],
         ]],
