@@ -32,6 +32,11 @@
     <div>Date : {{ $vente->date_vente->format('d/m/Y H:i') }}</div>
     <div>Client : {{ $vente->client?->nomComplet() ?? 'Comptoir' }}</div>
     <div>Vendeur : {{ $vente->vendeur?->prenom }}</div>
+    @if ($vente->ordonnance)
+        <div>Prescripteur : {{ $vente->ordonnance->prescripteur }}</div>
+        @if ($vente->ordonnance->patient_nom)<div>Patient : {{ $vente->ordonnance->patient_nom }}</div>@endif
+        @if ($vente->ordonnance->numero)<div>N° ordonnance : {{ $vente->ordonnance->numero }}</div>@endif
+    @endif
     <div class="sep"></div>
     <table>
         @foreach ($vente->lignes as $l)

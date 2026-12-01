@@ -34,6 +34,12 @@
                 <div class="b">{{ $vente->client?->nomComplet() ?? 'Client comptoir' }}</div>
                 @if ($vente->client?->telephone)<div>{{ $vente->client->telephone }}</div>@endif
                 @if ($vente->client?->residence())<div>{{ $vente->client->residence() }}</div>@endif
+                @if ($vente->ordonnance)
+                    <div class="doux" style="margin-top:6px">Ordonnance</div>
+                    <div>Prescripteur : {{ $vente->ordonnance->prescripteur }}</div>
+                    @if ($vente->ordonnance->patient_nom)<div>Patient : {{ $vente->ordonnance->patient_nom }}</div>@endif
+                    @if ($vente->ordonnance->numero)<div>N° : {{ $vente->ordonnance->numero }}</div>@endif
+                @endif
             </td>
         </tr>
     </table>

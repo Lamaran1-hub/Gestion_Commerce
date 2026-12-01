@@ -23,6 +23,8 @@
         ]],
         ['Métiers', 'phone-vibrate', [
             ['reparations.index', 'phone-vibrate', 'Réparations', 'reparations.*', null, metier('reparation') && $peut('ventes.voir')],
+            ['ventes.index', 'capsule', 'Ventes sur ordonnance', 'ventes.index', null, metier('pharmacie') && $peut('ventes.voir'), ['ordonnance' => 1]],
+            ['stock.peremptions', 'calendar-x', 'Péremptions', 'stock.peremptions', $nbPerimes, metier('pharmacie') && $stock],
         ]],
         ['Clients', 'people', [
             ['clients.index', 'people', 'Clients', 'clients.*', null, $peut('clients.voir')],
@@ -89,7 +91,7 @@
             <i class="bi bi-chevron-down chevron" aria-hidden="true"></i></summary>
         <div class="rubrique-liens">
             @foreach ($liens as $l)
-                <a class="lien {{ $estActif($l) ? 'actif' : '' }}" href="{{ route($l[0]) }}" @if ($estActif($l)) aria-current="page" @endif>{{ $l[2] }}
+                <a class="lien {{ $estActif($l) ? 'actif' : '' }}" href="{{ route($l[0], $l[6] ?? []) }}" @if ($estActif($l)) aria-current="page" @endif>{{ $l[2] }}
                     @if ($l[4])<span class="pastille">{{ $l[4] }}</span>@endif</a>
             @endforeach
         </div>

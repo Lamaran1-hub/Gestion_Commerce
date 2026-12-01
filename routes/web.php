@@ -123,6 +123,7 @@ Route::middleware(['auth', 'boutique'])->group(function () {
         Route::get('/caisse/ecran-client', [VenteController::class, 'ecranClient'])->name('ventes.ecran-client');
         Route::post('/caisse/attente', [VenteEnAttenteController::class, 'store'])->name('ventes.attente.store');
         Route::post('/ventes/{vente}/numeros-serie', [\App\Http\Controllers\GarantieController::class, 'enregistrer'])->name('ventes.series');
+        Route::post('/ventes/{vente}/ordonnance', [\App\Http\Controllers\OrdonnanceController::class, 'enregistrer'])->middleware('metier:pharmacie')->name('ordonnances.enregistrer');
         Route::post('/ventes/{vente}/livraison', [\App\Http\Controllers\LivraisonController::class, 'programmer'])->name('livraisons.programmer');
         Route::post('/ventes/{vente}/livraison/depart', [\App\Http\Controllers\LivraisonController::class, 'partir'])->name('livraisons.partir');
         Route::post('/ventes/{vente}/livraison/livree', [\App\Http\Controllers\LivraisonController::class, 'livrer'])->name('livraisons.livrer');
@@ -146,6 +147,7 @@ Route::middleware(['auth', 'boutique'])->group(function () {
         Route::get('/ventes/{vente}/facture', [VenteController::class, 'facture'])->name('ventes.facture');
         Route::get('/ventes/{vente}/recu', [VenteController::class, 'recu'])->name('ventes.recu');
         Route::get('/garanties', [\App\Http\Controllers\GarantieController::class, 'index'])->name('garanties.index');
+        Route::get('/ordonnances/{ordonnance}/photo', [\App\Http\Controllers\OrdonnanceController::class, 'photo'])->middleware('metier:pharmacie')->name('ordonnances.photo');
         Route::get('/livraisons', [\App\Http\Controllers\LivraisonController::class, 'index'])->name('livraisons.index');
         Route::get('/ventes/{vente}/bon-livraison', [\App\Http\Controllers\LivraisonController::class, 'bon'])->name('livraisons.bon');
         Route::get('/retours/{retour}/bon-avoir', [\App\Http\Controllers\AvoirController::class, 'bonRetour'])->name('retours.bon-avoir');

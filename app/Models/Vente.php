@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Vente extends Model
 {
@@ -66,6 +67,11 @@ class Vente extends Model
     public function lignes(): HasMany
     {
         return $this->hasMany(LigneVente::class);
+    }
+
+    public function ordonnance(): HasOne
+    {
+        return $this->hasOne(Ordonnance::class);
     }
 
     /** Sous-total affiché (somme des lignes, avant remise) : hors taxe, ou TVA comprise pour un document en prix TTC. */

@@ -328,7 +328,7 @@ class VenteController extends Controller
 
     public function show(Vente $vente)
     {
-        $vente->load(['lignes.produit', 'lignes.numerosSerie', 'client', 'vendeur', 'paiements.caissier', 'retours.lignes', 'retours.auteur', 'retours.venteEchange']);
+        $vente->load(['lignes.produit', 'lignes.numerosSerie', 'client', 'vendeur', 'paiements.caissier', 'retours.lignes', 'retours.auteur', 'retours.venteEchange', 'ordonnance']);
 
         return view('ventes.show', compact('vente'));
     }
@@ -369,7 +369,7 @@ class VenteController extends Controller
 
     public function facture(Vente $vente)
     {
-        $vente->load(['lignes.numerosSerie', 'client', 'paiements']);
+        $vente->load(['lignes.numerosSerie', 'client', 'paiements', 'ordonnance']);
 
         return Pdf::loadView('pdf.facture', ['vente' => $vente, 'boutique' => boutique()])
             ->setPaper('a4')->stream("facture-{$vente->numero}.pdf");
@@ -378,7 +378,7 @@ class VenteController extends Controller
     /** Ticket de caisse 80 mm (ancien ETAT_recu_de_commande). */
     public function recu(Vente $vente)
     {
-        $vente->load(['lignes.numerosSerie', 'client', 'paiements', 'vendeur']);
+        $vente->load(['lignes.numerosSerie', 'client', 'paiements', 'vendeur', 'ordonnance']);
 
         return view('ventes.recu', ['vente' => $vente, 'boutique' => boutique()]);
     }
@@ -422,6 +422,7 @@ class VenteController extends Controller
             ->when($request->statut === 'annulee', fn ($q) => $q->where('statut', 'annulee'))
             ->when($request->statut === 'credit', fn ($q) => $q->avecReste())
             ->when($request->statut === 'payee', fn ($q) => $q->validees()->whereColumn('montant_paye', '>=', 'total_ttc'))
+            ->when($request->boolean('ordonnance'), fn ($q) => $q->whereHas('ordonnance'))
             ->when($request->q, fn ($q) => $q->where(fn ($s) => $s->where('numero', 'like', "%{$request->q}%")
                 ->orWhereHas('client', fn ($c) => $c->recherche($request->q))));
     }
