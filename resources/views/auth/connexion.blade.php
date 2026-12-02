@@ -12,7 +12,7 @@
     @if ($afficherAccueil)
         <div class="ecran-accueil" id="ecranAccueil" role="status" aria-live="polite" style="--duree: {{ $duree }}s" data-forcer="{{ $forcerAccueil ? 1 : 0 }}">
             <div class="ecran-accueil-centre">
-                <img src="{{ $marqueAccueil?->logoUrl() ?? logo_plateforme() }}" alt="Logo {{ $marqueAccueil?->nom ?? config('app.name') }}" class="ecran-accueil-logo">
+                <img src="{{ $marqueAccueil?->logoUrl() ?? logo_plateforme() }}" alt="Logo {{ $marqueAccueil?->nom ?? config('app.name') }}" class="ecran-accueil-logo" width="140" height="140" fetchpriority="high" decoding="async">
                 <div class="ecran-accueil-nom">{{ $marqueAccueil?->nom ?? config('app.name') }}</div>
                 @if ($marqueAccueil?->ville)<div class="ecran-accueil-sous">{{ $marqueAccueil->ville }}</div>@endif
                 <div class="ecran-accueil-barre"><span></span></div>

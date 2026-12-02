@@ -103,7 +103,7 @@
                 @forelse ($produits as $p)
                     <tr class="{{ $p->actif ? '' : 'opacity-50' }}">
                         @can('produits.gerer')<td><input type="checkbox" class="form-check-input coche-produit" name="produits[]" value="{{ $p->id }}" form="formActionsGroupees" aria-label="Sélectionner {{ $p->designation }}"></td>@endcan
-                        <td style="width:52px">@if ($p->imageUrl())<img src="{{ $p->imageUrl() }}" alt="" class="vignette">@else<div class="vignette d-grid" style="place-items:center"><i class="bi bi-box text-doux"></i></div>@endif</td>
+                        <td style="width:52px">@if ($p->imageUrl())<img src="{{ $p->imageUrl() }}" alt="" class="vignette" width="40" height="40" loading="lazy" decoding="async">@else<div class="vignette d-grid" style="place-items:center"><i class="bi bi-box text-doux"></i></div>@endif</td>
                         <td class="text-doux small">{{ $p->id }}</td>
                         <td><a href="{{ route('produits.show', $p) }}" class="fw-semibold text-reset">{{ $p->designation }}</a>
                             @unless ($colonne('code_barre'))<div class="small text-doux">{{ $p->code_barre ?: 'Sans code-barres' }}{{ $p->fournisseur ? ' · '.$p->fournisseur->nom : '' }}</div>@endunless</td>

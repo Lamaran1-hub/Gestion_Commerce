@@ -140,7 +140,7 @@
         (nouvelle || $('lignes').lastElementChild)?.scrollIntoView({ block: 'nearest' });
         // Photo en grand : le dernier article ajouté (ou modifié), sinon le dernier du ticket
         const vedette = t.lignes.find(l => !idsAvant.has(l.cle)) || t.lignes[t.lignes.length - 1];
-        $('vedettePhoto').innerHTML = vedette.img ? `<img src="${echapper(vedette.img)}" alt="${echapper(vedette.nom)}">` : '<i class="bi bi-box-seam" aria-hidden="true"></i>';
+        $('vedettePhoto').innerHTML = vedette.img ? `<img src="${echapper(vedette.img)}" alt="${echapper(vedette.nom)}" decoding="async">` : '<i class="bi bi-box-seam" aria-hidden="true"></i>';
         $('vedetteNom').textContent = vedette.nom;
         $('vedettePrix').textContent = vedette.quantite + ' × ' + gnf(vedette.prix);
         idsAvant = new Set(t.lignes.map(l => l.cle));

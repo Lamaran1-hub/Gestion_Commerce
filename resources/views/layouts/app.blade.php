@@ -46,11 +46,11 @@
     <aside class="barre" aria-label="Menu principal">
         <div class="barre-entete">
             @if ($b?->logoUrl())
-                <img src="{{ $b->logoUrl() }}" alt="" class="barre-logo">
+                <img src="{{ $b->logoUrl() }}" alt="" class="barre-logo" width="44" height="44" decoding="async">
             @elseif ($b)
                 <div class="barre-initiales">{{ $b->initiales() }}</div>
             @else
-                <img src="{{ logo_plateforme() }}" alt="" class="barre-logo">
+                <img src="{{ logo_plateforme() }}" alt="" class="barre-logo" width="44" height="44" decoding="async">
             @endif
             <div>
                 <div class="barre-nom">{{ $b?->nom ?? config('app.name') }}</div>
@@ -131,7 +131,7 @@
             @unless ($barreBas)<button class="btn btn-light d-lg-none" data-ouvrir-menu aria-label="Ouvrir le menu"><i class="bi bi-list"></i></button>@endunless
             @if ($barreBas)
                 <a href="{{ $user->aPermission('dashboard.voir') ? route('dashboard') : route('ventes.create') }}" class="marque-haut d-lg-none" aria-label="{{ $b->nom }} : accueil">
-                    @if ($b->logoUrl())<img src="{{ $b->logoUrl() }}" alt="">@else<span>{{ $b->initiales() }}</span>@endif</a>
+                    @if ($b->logoUrl())<img src="{{ $b->logoUrl() }}" alt="" width="38" height="38" decoding="async">@else<span>{{ $b->initiales() }}</span>@endif</a>
             @endif
             {{-- Téléphone : masqué quand la page a déjà son titre (h1), pour laisser la place aux boutons --}}
             <div class="fw-semibold text-truncate titre-haut">@yield('titre')</div>
@@ -187,7 +187,7 @@
             @if ($b)
                 {{-- Visible uniquement à l'impression : logo et coordonnées de l'entreprise --}}
                 <div class="entete-impression">
-                    @if ($b->logoUrl())<img src="{{ $b->logoUrl() }}" alt="">@endif
+                    @if ($b->logoUrl())<img src="{{ $b->logoUrl() }}" alt="" loading="lazy" decoding="async">@endif
                     <div><div class="fw-bold fs-5">{{ $b->nom }}</div><div class="small">{{ implode(' · ', $b->coordonnees()) }}</div></div>
                     <div class="ms-auto small text-end">Imprimé le {{ now()->format('d/m/Y à H:i') }}</div>
                 </div>
