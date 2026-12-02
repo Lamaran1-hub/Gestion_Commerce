@@ -85,6 +85,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profil/appareils', [ProfilController::class, 'deconnecterAutres'])->name('profil.appareils.autres');
     Route::delete('/profil/appareils/{empreinte}', [ProfilController::class, 'deconnecterAppareil'])->where('empreinte', '[0-9a-f]{32}')->name('profil.appareils.deconnecter');
     Route::post('/profil/rappel-mot-de-passe', [ProfilController::class, 'reporterRappel'])->name('profil.rappel-plus-tard');
+    Route::post('/profil/theme', [ProfilController::class, 'theme'])->name('profil.theme');
     Route::post('/notifications/lues', [ProfilController::class, 'notificationsLues'])->name('notifications.lues');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/recherche', \App\Http\Controllers\RechercheController::class)->middleware('throttle:120,1')->name('recherche');

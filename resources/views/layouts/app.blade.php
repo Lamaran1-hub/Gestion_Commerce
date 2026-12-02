@@ -2,6 +2,8 @@
     $user = auth()->user();
     $b = boutique() ?? $user->boutique;
     $estAdmin = $user->est_super_admin;
+    // Thème clair/sombre : préférence personnelle de l'utilisateur, jamais celle de la boutique (voir DESIGN.md § Thème sombre)
+    $theme = $user->preference('apparence', [])['theme'] ?? 'clair';
     $nbAlertes = (! $estAdmin && $user->aPermission('produits.voir'))
         ? \App\Models\Produit::where('actif', true)->enAlerte()->count() : 0;
     $nbCommandesEnLigne = (! $estAdmin && $b && $user->aPermission('ventes.voir')) ? \App\Models\Devis::commandesATraiter()->count() : 0;
@@ -31,7 +33,7 @@
         .($pastille ? '<span class="pastille">'.$pastille.'</span>' : '').'</a>';
 @endphp
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="{{ $theme }}" data-bs-theme="{{ $theme === 'sombre' ? 'dark' : 'light' }}">
 <head>
     @include('layouts.tete')
     <title>@yield('titre', 'Accueil') · {{ $b?->nom ?? config('app.name') }}</title>
@@ -170,6 +172,8 @@
                     @if ($collegues->isNotEmpty())
                         <li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modaleVendeur"><i class="bi bi-arrow-left-right me-2"></i>Changer de vendeur</button></li>
                     @endif
+                    <li><button type="button" class="dropdown-item" id="basculerTheme" data-url="{{ route('profil.theme') }}">
+                        <i class="bi bi-{{ $theme === 'sombre' ? 'sun' : 'moon-stars' }} me-2"></i>{{ $theme === 'sombre' ? 'Thème clair' : 'Thème sombre' }}</button></li>
                     <li><hr class="dropdown-divider"></li>
                     <li>
                         <form method="post" action="{{ route('logout') }}">@csrf
@@ -256,7 +260,7 @@
 {{-- Méga-menus de la barre latérale : hors de <aside class="barre"> car celle-ci passe en
      transform: translateX(...) sur mobile/tablette, ce qui casserait le position: fixed d'une modale imbriquée. --}}
 @stack('modales')
-<script src="{{ asset('js/app.js') }}?v=12"></script>
+<script src="{{ asset('js/app.js') }}?v=13"></script>
 <script src="{{ asset('js/hors-ligne.js') }}?v=1"></script>
 @stack('scripts')
 </body>

@@ -175,4 +175,13 @@ class ProfilController extends Controller
 
         return back();
     }
+
+    /** Thème clair/sombre : préférence personnelle, jamais celle de la boutique (voir DESIGN.md § Thème sombre). */
+    public function theme(Request $request)
+    {
+        $d = $request->validate(['theme' => ['required', Rule::in(['clair', 'sombre'])]]);
+        $request->user()->definirPreference('apparence', ['theme' => $d['theme']]);
+
+        return $request->expectsJson() ? response()->noContent() : back();
+    }
 }

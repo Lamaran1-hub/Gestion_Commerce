@@ -115,6 +115,23 @@ Palette volontairement réduite : un seul accent (celui de la boutique), un fond
 ### Named Rules
 **La Règle de la Teinte Dérivée.** Toute couleur pâle ou foncée liée à la marque se calcule depuis `--marque` (via `color-mix`), jamais en hex fixe : le système doit rester correct quelle que soit la couleur choisie par la boutique.
 
+## Thème sombre (au choix de l'utilisateur)
+
+Le clair reste le défaut de la plateforme, choisi pour rester lisible en plein soleil sur un téléphone Android d'entrée de gamme — ça ne change pas. Mais certains utilisateurs (bureau, usage de nuit) préfèrent un thème sombre : chacun peut l'activer pour lui-même, depuis son menu de profil (`[data-theme="sombre"]` sur `<html>`, préférence personnelle `users.preferences.apparence.theme`, jamais un réglage de boutique). Pensé exprès dans l'esprit « Cahier du Comptoir » — jamais le bleu-nuit froid d'un ERP générique — en réutilisant la même famille de teintes forêt que la barre latérale, déjà sombre en clair comme en sombre.
+
+### Palette sombre
+- **Papier sombre** (`#171C1A`, jeton `--papier`) : fond de page, un charcoal tiède dérivé de la même famille que « Forêt Profonde », pas un gris neutre ni un bleu-nuit.
+- **Surface** (`#1F2622`, jeton `--surface`, nouveau — vaut `#fff` en clair) : fond des cartes (`.bloc`), de l'en-tête, des champs de formulaire, des menus déroulants — légèrement plus clair que le papier sombre pour que les cartes se détachent, sans ombre (la Règle du Plat-par-Défaut continue de s'appliquer).
+- **Ligne sombre** (`#333E38`) : bordures et séparateurs.
+- **Encre claire** (`#EAEFEC`) : texte principal — un blanc cassé tiède, jamais blanc pur.
+- **Mousse claire** (`#93A39B`) : texte secondaire.
+- **Teintes dérivées de la marque** : `--marque-pale` se mélange vers `--surface` (pas vers le blanc) ; `--marque-fonce` se mélange vers le blanc (pas vers le noir) — sur fond sombre, assombrir l'accent le ferait disparaître, il faut l'éclaircir pour le survol/actif.
+- **États sémantiques** : `--succes`/`--ambre`/`--rouge` gardent la même teinte de base ; seuls leurs fonds pâles (mélangés vers `--surface` au lieu d'être des pastels fixes) et leurs textes (`--succes-texte`/`--ambre-texte`/`--rouge-texte`, éclaircis pour rester lisibles sur fond sombre) changent.
+- **Ce qui ne change jamais** : tout ce qui est déjà sombre en clair (barre latérale, cartes KPI, total de caisse, panneau des pages publiques, en-tête du méga-menu) reste tel quel dans les deux thèmes — c'est la même ancre « Forêt Profonde » depuis le début. Les reçus/tickets/étiquettes imprimés ou prévisualisés restent toujours blancs (un papier ne devient pas sombre), verrouillés par `darkreader-lock` et `color-scheme` sur ces pages.
+
+### Named Rules
+**La Règle du Jamais Par Défaut.** Le thème sombre n'est jamais choisi pour l'utilisateur ni pour la boutique : c'est une préférence personnelle, explicitement activée, jamais héritée ni devinée depuis le système d'exploitation.
+
 ## Typography
 
 **Body & Display Font:** Public Sans (auto-hébergée, `vendor/public-sans`), avec repli système `Segoe UI, Roboto, Arial, sans-serif` — jamais de police chargée depuis un CDN externe.
@@ -200,7 +217,9 @@ Grille de tuiles cliquables (`.produit-tuile`) : nom sur deux lignes équilibré
 - **Do** respecter `prefers-reduced-motion: reduce` pour toute animation ajoutée.
 
 ### Don't:
-- **Don't** utiliser un thème sombre ou laisser une extension d'assombrissement s'appliquer (`color-scheme: only light`, verrou `darkreader-lock` déjà en place) — anti-référence confirmée (esthétique fintech occidentale).
+- **Don't** imposer un thème sombre par défaut ou le déduire du système d'exploitation — c'est une préférence personnelle que l'utilisateur active lui-même (voir § Thème sombre) ; le clair reste le défaut de la plateforme et le seul thème des pages publiques et des documents imprimés.
+- **Don't** laisser une extension d'assombrissement générique (Dark Reader) s'appliquer par-dessus notre propre thème sombre (verrou `darkreader-lock` toujours actif) — elle effacerait les couleurs d'état (payée, crédit, annulée) et créerait un double assombrissement.
+- **Don't** coder en dur une couleur de fond/texte « papier » (`#fff`, `#F4F6F3`…) : toujours `var(--surface)`/`var(--papier)`/`var(--texte)` etc., pour que le thème sombre les recalcule correctement — sauf sur les pages publiques et les documents imprimés/prévisualisés (reçus, tickets, étiquettes), volontairement toujours clairs.
 - **Don't** utiliser le glassmorphism, le flou décoratif ou tout effet « tableau de bord financier » froid.
 - **Don't** charger une police, une icône ou un script depuis un CDN externe — tout est auto-hébergé (`public/vendor`).
 - **Don't** coder en dur le bleu Bootstrap par défaut pour une action principale ou un badge — toujours la couleur de marque.

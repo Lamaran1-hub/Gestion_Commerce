@@ -526,3 +526,24 @@ document.querySelectorAll('.contenu [required]:not([type=checkbox]):not([type=ra
   if (!libelle || libelle.querySelector('.requis') || libelle.classList.contains('visually-hidden')) return;
   libelle.insertAdjacentHTML('beforeend', '<span class="requis" title="Obligatoire" aria-hidden="true"> *</span>');
 });
+
+// Thème clair/sombre : préférence personnelle, appliquée tout de suite puis mémorisée côté serveur
+(() => {
+  const bouton = document.getElementById('basculerTheme');
+  if (!bouton) return;
+  bouton.addEventListener('click', async () => {
+    const suivant = document.documentElement.dataset.theme === 'sombre' ? 'clair' : 'sombre';
+    document.documentElement.dataset.theme = suivant;
+    document.documentElement.dataset.bsTheme = suivant === 'sombre' ? 'dark' : 'light';
+    bouton.innerHTML = `<i class="bi bi-${suivant === 'sombre' ? 'sun' : 'moon-stars'} me-2"></i>${suivant === 'sombre' ? 'Thème clair' : 'Thème sombre'}`;
+    try {
+      await fetch(bouton.dataset.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': jetonCsrf() },
+        body: JSON.stringify({ theme: suivant }),
+      });
+    } catch {
+      // Le thème reste appliqué localement sur cette page ; non mémorisé, il sera reproposé à la prochaine visite
+    }
+  });
+})();
