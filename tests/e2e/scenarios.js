@@ -232,9 +232,10 @@ async function confirmer(page) {
     await page.waitForTimeout(400);
     if (await page.evaluate(() => document.body.classList.contains('menu-ouvert'))) throw new Error('Échap ne ferme pas le menu');
     await page.click('[data-ouvrir-menu]');
-    // Menu en rubriques repliables : on ouvre « Clients », puis son lien
-    await menu.locator('summary', { hasText: 'Clients' }).click();
-    await menu.locator('a[href$="/clients"]').click();
+    // Méga-menu : on ouvre « Clients » (modale plein écran, poussée hors de <aside>), puis son lien
+    await menu.locator('button.lien', { hasText: 'Clients' }).click();
+    await page.locator('#rubrique-clients').waitFor({ state: 'visible' });
+    await page.locator('#rubrique-clients a[href$="/clients"]').click();
     await page.waitForURL(/\/clients/);
     // Barre du bas : « Ventes » mène à l'historique et devient l'onglet actif
     await page.locator('.barre-bas a[href$="/ventes"]').click();

@@ -1,6 +1,8 @@
 {{--
-    Menu d'une boutique : rubriques repliables. Seule la rubrique de la page en cours est ouverte ;
-    une rubrique fermée affiche le total de ses alertes. Avec peu de liens (vendeur), tout reste déplié.
+    Menu d'une boutique : chaque rubrique ouvre un méga-menu plein écran (grille de cartes, comme un
+    sommaire) plutôt que de se déplier sur place — la modale est poussée hors de <aside class="barre">
+    via @push('modales') car celle-ci passe en transform: translateX(...) sur mobile/tablette, ce qui
+    casserait le position: fixed d'une modale Bootstrap imbriquée dedans.
     Chaque lien : [route, icône, libellé, motif de route actif, pastille, visible]
 --}}
 @php
@@ -78,7 +80,6 @@
         ]],
     ];
     $rubriques = collect($rubriques)->map(fn ($r) => [$r[0], $r[1], collect($r[2])->filter(fn ($l) => $l[5])->values()])->filter(fn ($r) => $r[2]->isNotEmpty());
-    $deplier = $rubriques->sum(fn ($r) => $r[2]->count()) <= 10;
     $estActif = fn (array $l) => request()->routeIs(...explode('|', $l[3]));
 @endphp
 @can('ventes.creer')
@@ -90,18 +91,41 @@
 {!! $lien('messagerie.index', 'chat-dots', 'Messagerie', 'messagerie.*', $nbMessages ?: null) !!}
 @foreach ($rubriques as [$titre, $icone, $liens])
     @php
+        $slug = \Illuminate\Support\Str::slug($titre);
         $ouverte = $liens->contains($estActif);
         $alertes = $liens->sum(fn ($l) => (int) $l[4]);
     @endphp
-    <details class="rubrique" @if ($ouverte || $deplier) open @endif>
-        <summary class="{{ $ouverte ? 'en-cours' : '' }}"><i class="bi bi-{{ $icone }}"></i><span>{{ $titre }}</span>
+    @if ($liens->count() === 1)
+        {{-- Un seul lien : inutile d'ouvrir un méga-menu pour une seule destination --}}
+        <a class="lien {{ $estActif($liens[0]) ? 'actif' : '' }}" href="{{ route($liens[0][0], $liens[0][6] ?? []) }}" @if ($estActif($liens[0])) aria-current="page" @endif>
+            <i class="bi bi-{{ $liens[0][1] }}"></i><span>{{ $liens[0][2] }}</span>
+            @if ($liens[0][4])<span class="pastille">{{ $liens[0][4] }}</span>@endif</a>
+    @else
+        <button type="button" class="lien {{ $ouverte ? 'actif' : '' }}" data-bs-toggle="modal" data-bs-target="#rubrique-{{ $slug }}">
+            <i class="bi bi-{{ $icone }}"></i><span>{{ $titre }}</span>
             @if ($alertes)<span class="pastille" title="{{ $alertes }} à traiter">{{ $alertes }}</span>@endif
-            <i class="bi bi-chevron-down chevron" aria-hidden="true"></i></summary>
-        <div class="rubrique-liens">
-            @foreach ($liens as $l)
-                <a class="lien {{ $estActif($l) ? 'actif' : '' }}" href="{{ route($l[0], $l[6] ?? []) }}" @if ($estActif($l)) aria-current="page" @endif>{{ $l[2] }}
-                    @if ($l[4])<span class="pastille">{{ $l[4] }}</span>@endif</a>
-            @endforeach
-        </div>
-    </details>
+            <i class="bi bi-chevron-right chevron-ouverture" aria-hidden="true"></i>
+        </button>
+        @push('modales')
+            <div class="modal fade mega-menu" id="rubrique-{{ $slug }}" tabindex="-1" aria-labelledby="megaTitre{{ $slug }}" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down modal-xl">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 class="modal-title d-flex align-items-center gap-2" id="megaTitre{{ $slug }}"><i class="bi bi-{{ $icone }}"></i>{{ $titre }}</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mega-grille">
+                                @foreach ($liens as $l)
+                                    <a class="mega-carte {{ $estActif($l) ? 'actif' : '' }}" href="{{ route($l[0], $l[6] ?? []) }}" @if ($estActif($l)) aria-current="page" @endif>
+                                        <i class="bi bi-{{ $l[1] }}"></i><span>{{ $l[2] }}</span>
+                                        @if ($l[4])<span class="pastille">{{ $l[4] }}</span>@endif</a>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endpush
+    @endif
 @endforeach

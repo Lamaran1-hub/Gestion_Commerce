@@ -253,6 +253,9 @@
         </div>
     </div>
 @endif
+{{-- Méga-menus de la barre latérale : hors de <aside class="barre"> car celle-ci passe en
+     transform: translateX(...) sur mobile/tablette, ce qui casserait le position: fixed d'une modale imbriquée. --}}
+@stack('modales')
 <script src="{{ asset('js/app.js') }}?v=12"></script>
 <script src="{{ asset('js/hors-ligne.js') }}?v=1"></script>
 @stack('scripts')

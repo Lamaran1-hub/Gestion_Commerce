@@ -51,11 +51,13 @@ h2, .h2 { font-size: 1.125rem; font-weight: 700; }
 .barre-sous { font-size: .75rem; color: #9FB3AA; }
 .barre nav { padding: .75rem .5rem 1.5rem; }
 .barre .groupe { font-size: .75rem; color: #8FA59B; padding: 1rem .75rem .35rem; font-weight: 600; }
-.barre a.lien { display: flex; align-items: center; gap: .65rem; padding: .5rem .75rem; border-radius: 8px; color: #D7E2DC;
-  text-decoration: none; }
-.barre a.lien:hover { background: rgba(255,255,255,.06); color: #fff; }
-.barre a.lien.actif { background: rgba(255,255,255,.1); color: #fff; font-weight: 600; }
-.barre a.lien i { font-size: 1.05rem; width: 1.2rem; text-align: center; }
+.barre a.lien, .barre button.lien { display: flex; align-items: center; gap: .65rem; padding: .5rem .75rem; border-radius: 8px; color: #D7E2DC;
+  text-decoration: none; width: 100%; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.barre a.lien:hover, .barre button.lien:hover { background: rgba(255,255,255,.06); color: #fff; }
+.barre a.lien.actif, .barre button.lien.actif { background: rgba(255,255,255,.1); color: #fff; font-weight: 600; }
+.barre a.lien i, .barre button.lien i { font-size: 1.05rem; width: 1.2rem; text-align: center; }
+.barre button.lien .chevron-ouverture { margin-left: auto; font-size: .75rem; color: #8FA59B; }
+.barre button.lien .pastille + .chevron-ouverture { margin-left: .4rem; }
 .barre .caisse { margin: .25rem .25rem .75rem; }
 .pastille { margin-left: auto; background: var(--ambre); color: #fff; font-size: .7rem; border-radius: 99px; padding: .05rem .45rem; }
 .principal { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -183,7 +185,7 @@ a:hover { color: var(--marque); }
 
 /* Charte : la couleur d'accent souligne l'en-tête et le lien actif */
 .haut { box-shadow: inset 0 3px 0 var(--accent); }
-.barre a.lien.actif { box-shadow: inset 3px 0 0 var(--accent); }
+.barre a.lien.actif, .barre button.lien.actif { box-shadow: inset 3px 0 0 var(--accent); }
 
 /* Accès rapide vers les sections liées */
 .raccourcis { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: 1rem; }
@@ -371,23 +373,20 @@ a.kpi:hover { background: var(--marque-pale); }
 .recherche-resultat { display: flex; flex-direction: column; padding: .5rem 1rem; color: var(--texte); text-decoration: none; border-left: 3px solid transparent; }
 .recherche-resultat[aria-selected="true"] { background: var(--marque-pale); border-left-color: var(--marque); }
 
-/* Menu en rubriques repliables : seule la rubrique de la page en cours est ouverte */
-.barre .rubrique { margin-top: .15rem; }
-.barre .rubrique > summary { display: flex; align-items: center; gap: .65rem; padding: .5rem .75rem; border-radius: 8px; color: #D7E2DC;
-  font-weight: 600; cursor: pointer; list-style: none; user-select: none; transition: background-color .15s, color .15s; }
-.barre .rubrique > summary::-webkit-details-marker { display: none; }
-.barre .rubrique > summary:hover { background: rgba(255,255,255,.06); color: #fff; }
-.barre .rubrique > summary.en-cours { color: #fff; }
-.barre .rubrique > summary > i:first-child { font-size: 1.05rem; width: 1.2rem; text-align: center; }
-.barre .rubrique > summary .chevron { margin-left: auto; font-size: .75rem; color: #8FA59B; transition: transform .2s cubic-bezier(.16, 1, .3, 1); }
-.barre .rubrique > summary .pastille + .chevron { margin-left: .4rem; }
-.barre .rubrique[open] > summary .chevron { transform: rotate(180deg); }
-.barre .rubrique[open] > summary .pastille { display: none; }   /* rubrique ouverte : chaque lien montre sa propre alerte */
-.barre .rubrique-liens { margin: .1rem 0 .4rem 1.35rem; padding-left: .65rem; border-left: 1px solid rgba(255,255,255,.12); }
-.barre .rubrique-liens a.lien { padding: .38rem .7rem; font-size: .9rem; color: #B9CBC2; }
-.barre .rubrique-liens a.lien:hover { color: #fff; }
-.barre .rubrique-liens a.lien.actif { color: #fff; font-weight: 600; box-shadow: none; }
-.barre nav > a.lien + .rubrique { margin-top: .5rem; }
+/* Méga-menu : une rubrique ouvre une modale plein écran (grille de cartes) plutôt que de se déplier sur place */
+.mega-menu .modal-content { border-radius: 16px; border: 0; overflow: hidden; }
+.mega-menu .modal-header { background: var(--foret); color: #fff; border-bottom: 0; padding: 1rem 1.25rem; }
+.mega-menu .modal-title { font-size: 1.125rem; }
+.mega-menu .modal-header .btn-close { filter: invert(1) grayscale(1) brightness(2); opacity: .8; }
+.mega-menu .modal-header .btn-close:hover { opacity: 1; }
+.mega-menu .modal-body { background: var(--papier); padding: 1.25rem; }
+.mega-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .75rem; }
+.mega-carte { display: flex; flex-direction: column; align-items: center; gap: .5rem; text-align: center; background: #fff;
+  border: 1px solid var(--ligne); border-radius: 12px; padding: 1.1rem .75rem; color: var(--texte); text-decoration: none; position: relative; }
+.mega-carte:hover { border-color: var(--marque); background: var(--marque-pale); color: var(--texte); }
+.mega-carte i { font-size: 1.4rem; color: var(--marque); }
+.mega-carte.actif { border-color: var(--marque); background: var(--marque-pale); box-shadow: inset 3px 0 0 var(--marque); font-weight: 600; }
+.mega-carte .pastille { position: absolute; top: .5rem; right: .5rem; margin-left: 0; }
 
 /* Téléphone et tablette : barre de navigation fixe en bas, à portée de pouce */
 .barre-bas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;

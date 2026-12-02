@@ -182,9 +182,10 @@ Coins généreusement arrondis plutôt qu'anguleux, cohérents avec le ton « ch
 - **Erreur:** message rouge sous le champ, focus automatique sur le premier champ en erreur après soumission.
 
 ### Navigation
-- **Bureau :** barre latérale sombre (`--foret`), rubriques repliables (`<details>`), lien actif marqué par un filet de 3px de la couleur de marque sur le bord intérieur gauche.
-- **Mobile/Tablette :** barre fixe en bas à 5 onglets, bouton central « Vendre » mis en avant (pastille pleine couleur de marque) ; la barre latérale devient un tiroir plein écran avec voile.
+- **Bureau :** barre latérale sombre (`--foret`) ; une rubrique est un bouton qui ouvre un **méga-menu** (modale Bootstrap plein écran sous le point de rupture tablette, large au-dessus) listant ses liens en grille de cartes (`.mega-grille`/`.mega-carte`), plutôt qu'un dépliage sur place — inspiré d'ERPAG, mais gardé dans la palette claire/chaleureuse de la plateforme (jamais sombre). Une rubrique à un seul lien reste un lien direct, sans méga-menu inutile. Lien actif (bouton de rubrique ou carte) marqué par un filet de 3px de la couleur de marque sur le bord intérieur gauche, plus un fond `--marque-pale` pour la carte.
+- **Mobile/Tablette :** barre fixe en bas à 5 onglets, bouton central « Vendre » mis en avant (pastille pleine couleur de marque) ; la barre latérale devient un tiroir plein écran avec voile, et le méga-menu d'une rubrique s'ouvre par-dessus en plein écran (une seule colonne).
 - **État actif :** toujours signalé par la couleur de marque, jamais par un simple changement de gras seul.
+- **Note d'implémentation :** les modales de méga-menu sont rendues hors de `<aside class="barre">` (via `@push('modales')`, affiché dans `app.blade.php`) car celle-ci passe en `transform: translateX(...)` sous 992px, ce qui casserait le `position: fixed` d'une modale Bootstrap imbriquée dedans.
 
 ### Caisse (tuiles produit) — composant signature
 Grille de tuiles cliquables (`.produit-tuile`) : nom sur deux lignes équilibrées, prix aligné en bas, retour tactile (`scale(.97)` au clic). Produit en rupture : bordure en tirets, fond papier, jamais simplement grisé à faible opacité — reste lisible mais visiblement indisponible.
