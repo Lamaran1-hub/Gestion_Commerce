@@ -44,6 +44,9 @@ use Illuminate\Support\Facades\Route;
 // --- Public ---
 Route::view('/', 'accueil')->name('accueil');
 
+// Référencement (SEO) : sitemap régénéré depuis la base, jamais un fichier à déployer
+Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
+
 // Pages légales (éditeur) : accessibles sans connexion
 Route::get('/mentions-legales', [\App\Http\Controllers\LegalController::class, 'mentions'])->name('legal.mentions');
 Route::get('/conditions-utilisation', [\App\Http\Controllers\LegalController::class, 'conditions'])->name('legal.conditions');

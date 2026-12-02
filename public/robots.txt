@@ -1,2 +1,10 @@
 User-agent: *
-Disallow:
+Disallow: /
+Allow: /$
+Allow: /mentions-legales
+Allow: /conditions-utilisation
+Allow: /confidentialite
+Allow: /creer-ma-boutique
+Allow: /vitrine/
+
+Sitemap: https://gnlogiciels.com/sitemap.xml

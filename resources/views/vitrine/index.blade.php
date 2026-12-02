@@ -1,9 +1,10 @@
+@section('titre', $b->nom.' · Catalogue et commande en ligne')
+@section('description', 'Catalogue de '.$b->nom.($b->ville ? ' à '.$b->ville : '').' : prix, disponibilité et commande par WhatsApp.')
 <!doctype html>
 <html lang="fr">
 <head>
     @include('layouts.tete', ['marque' => $b])
     <title>{{ $b->nom }} · Catalogue et commande en ligne</title>
-    <meta name="description" content="Catalogue de {{ $b->nom }}{{ $b->ville ? ' à '.$b->ville : '' }} : prix, disponibilité et commande par WhatsApp.">
     <style>
         body { background: var(--papier); }
         .vitrine-haut { background: var(--foret); color: #fff; padding: 1rem; }

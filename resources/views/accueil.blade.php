@@ -1,5 +1,20 @@
 @extends('layouts.public')
-@section('titre', 'Bienvenue')
+@section('titre', 'Caisse et gestion commerciale pour votre boutique')
+@section('description', "Logiciel de caisse et de gestion commerciale pour les commerçants : ventes, stock, clients, crédits et dépenses, sur ordinateur comme sur téléphone. ".config('gestion.jours_essai')." jours d'essai gratuit.")
+@push('scripts')
+<script type="application/ld+json">
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'SoftwareApplication',
+    'name' => config('app.name'),
+    'applicationCategory' => 'BusinessApplication',
+    'operatingSystem' => 'Web, Android, iOS',
+    'description' => 'Logiciel de caisse et de gestion commerciale pour les commerçants : ventes, stock, clients, crédits et dépenses.',
+    'url' => url('/'),
+    'offers' => ['@type' => 'Offer', 'priceCurrency' => 'GNF', 'category' => 'SaaS'],
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
+@endpush
 @section('contenu')
     <h2 class="h3 fw-bold mb-2">Gérez votre commerce simplement</h2>
     <p class="text-doux mb-4">Ventes, stock, clients, crédits et dépenses de votre boutique, sur ordinateur comme sur téléphone.</p>

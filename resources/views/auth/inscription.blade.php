@@ -1,5 +1,6 @@
 @extends('layouts.public')
 @section('titre', 'Créer ma boutique')
+@section('description', config('gestion.jours_essai')." jours d'essai gratuit, sans engagement : créez votre boutique en ligne et gérez vos ventes, votre stock et vos clients dès aujourd'hui.")
 @section('contenu')
     <h2 class="h3 fw-bold mb-1">Créer ma boutique</h2>
     <p class="text-doux mb-4">{{ config('gestion.jours_essai') }} jours d'essai gratuit, sans engagement. Vous ajouterez votre logo à l'étape suivante.</p>

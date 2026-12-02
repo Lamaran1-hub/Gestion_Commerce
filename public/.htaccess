@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # Une seule adresse officielle, sans www (évite que Google voie deux sites en double)
+    RewriteCond %{HTTP_HOST} ^www\.gnlogiciels\.com$ [NC]
+    RewriteRule ^(.*)$ https://gnlogiciels.com/$1 [R=301,L]
+
     # Fichiers cachés (.env, .git…) jamais servis ; .well-known reste accessible pour le certificat SSL
     RewriteRule (^|/)\.(?!well-known/) - [F,L]
 
