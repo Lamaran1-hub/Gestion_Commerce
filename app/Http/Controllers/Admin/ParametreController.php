@@ -53,7 +53,7 @@ class ParametreController extends Controller
 
         $ancien = Plateforme::get('logo');
         if ($request->hasFile('logo_logiciel')) {
-            $d['logo'] = $request->file('logo_logiciel')->store('plateforme', 'public');
+            $d['logo'] = \App\Support\ImageOptimise::redimensionner($request->file('logo_logiciel'), 'plateforme', 512);
         } elseif ($request->boolean('retirer_logo')) {
             $d['logo'] = null;
         }

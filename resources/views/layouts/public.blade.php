@@ -9,7 +9,7 @@
 <div class="public">
     <section class="public-visuel">
         <div class="fw-bold fs-5 d-flex align-items-center gap-2">
-            <img src="{{ $marque?->logoUrl() ?? logo_plateforme() }}" alt="" class="public-logo">{{ $marque?->nom ?? config('app.name') }}
+            <img src="{{ $marque?->logoUrl() ?? logo_plateforme() }}" alt="" class="public-logo" width="40" height="40" decoding="async">{{ $marque?->nom ?? config('app.name') }}
         </div>
         <div>
             <h1 class="display-6 fw-bold mb-3" style="max-width: 18ch">Votre boutique, vos ventes, votre stock. Au franc près.</h1>
@@ -31,7 +31,7 @@
     <section class="public-form">
         <div>
             <div class="public-marque-mobile">
-                <img src="{{ $marque?->logoUrl() ?? logo_plateforme() }}" alt="" class="public-logo">
+                <img src="{{ $marque?->logoUrl() ?? logo_plateforme() }}" alt="" class="public-logo" width="40" height="40" decoding="async">
                 <span>{{ $marque?->nom ?? config('app.name') }}</span>
             </div>
             @include('partials.flash')

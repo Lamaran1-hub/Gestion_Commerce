@@ -24,7 +24,7 @@
 <body>
     <header class="vitrine-haut">
         <div class="container d-flex align-items-center gap-3" style="max-width:1100px">
-            @if ($b->logoUrl())<img src="{{ $b->logoUrl() }}" alt="">@else<div class="barre-initiales" style="width:52px;height:52px">{{ $b->initiales() }}</div>@endif
+            @if ($b->logoUrl())<img src="{{ $b->logoUrl() }}" alt="" width="52" height="52" fetchpriority="high" decoding="async">@else<div class="barre-initiales" style="width:52px;height:52px">{{ $b->initiales() }}</div>@endif
             <div class="flex-grow-1 min-w-0">
                 <h1 class="h5 mb-0 text-truncate">{{ $b->nom }}</h1>
                 <div class="small" style="color:#C9D8D0">{{ collect([$b->adresse, $b->ville])->filter()->implode(', ') }}</div>

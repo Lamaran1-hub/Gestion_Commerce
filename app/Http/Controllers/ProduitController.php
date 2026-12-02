@@ -275,7 +275,9 @@ class ProduitController extends Controller
     {
         $this->verifierLimitePlan();
         $d = $this->valider($request);
-        $d['image'] = $request->file('image')?->store('boutiques/'.boutique()->id.'/produits', 'public');
+        $d['image'] = $request->file('image')
+            ? \App\Support\ImageOptimise::versWebp($request->file('image'), 'boutiques/'.boutique()->id.'/produits', 1000)
+            : null;
 
         $produit = DB::transaction(function () use ($d, $stock) {
             $composants = $d['composants'] ?? null;
@@ -321,7 +323,7 @@ class ProduitController extends Controller
             if ($produit->image) {
                 Storage::disk('public')->delete($produit->image);
             }
-            $d['image'] = $request->file('image')->store('boutiques/'.boutique()->id.'/produits', 'public');
+            $d['image'] = \App\Support\ImageOptimise::versWebp($request->file('image'), 'boutiques/'.boutique()->id.'/produits', 1000);
         } else {
             unset($d['image']);
         }

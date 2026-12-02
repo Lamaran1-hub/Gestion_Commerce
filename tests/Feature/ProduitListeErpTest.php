@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\HistoriquePrix;
 use App\Models\Produit;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /** Bloc 1 de docs/PROMPT_FINALISATION.md : liste des produits niveau ERP. */
@@ -136,5 +138,24 @@ class ProduitListeErpTest extends TestCase
         $duree = microtime(true) - $debut;
 
         $this->assertLessThan(3.0, $duree, 'la liste des produits doit rester rapide à 2 500 produits');
+    }
+
+    public function test_la_photo_du_produit_est_reduite_et_convertie_en_webp(): void
+    {
+        // Performance des pages (vitrine en ligne) : les photos de produits téléversées, parfois lourdes,
+        // sont ramenées à une taille raisonnable et au format WebP (jamais exportées en Excel/PDF)
+        Storage::fake('public');
+        [, $admin] = $this->creerBoutique();
+
+        $this->actingAs($admin)->post('/produits', [
+            'designation' => 'Tôle ondulée', 'unite' => 'pièce', 'prix_achat' => '50000', 'prix_vente' => '65000',
+            'image' => UploadedFile::fake()->image('produit.jpg', 2400, 1800),
+        ])->assertSessionHas('succes');
+
+        $produit = Produit::where('designation', 'Tôle ondulée')->first();
+        $this->assertStringEndsWith('.webp', $produit->image);
+        Storage::disk('public')->assertExists($produit->image);
+        [$largeur, $hauteur] = getimagesize(Storage::disk('public')->path($produit->image));
+        $this->assertLessThanOrEqual(1000, max($largeur, $hauteur));
     }
 }

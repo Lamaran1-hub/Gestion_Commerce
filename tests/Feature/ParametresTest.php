@@ -15,14 +15,18 @@ class ParametresTest extends TestCase
 
         $this->actingAs($admin)->put('/parametres', [
             'nom' => 'Quincaillerie Camara', 'telephone' => '+224 620 12 34 56', 'ville' => 'Kindia', 'tva_taux' => 18,
-            'couleur' => '#8A3B12', 'tva_active' => 1, 'logo' => UploadedFile::fake()->image('logo.png', 300, 300),
+            'couleur' => '#8A3B12', 'tva_active' => 1, 'logo' => UploadedFile::fake()->image('logo.png', 2000, 2000),
         ])->assertSessionHas('succes');
 
         $b->refresh();
         $this->assertSame('Quincaillerie Camara', $b->nom);
         $this->assertTrue($b->tva_active);
         $this->assertStringStartsWith("boutiques/{$b->id}/", $b->logo);
+        $this->assertStringEndsWith('.png', $b->logo, 'le format reste compatible avec les exports Excel/PDF');
         Storage::disk('public')->assertExists($b->logo);
+        // Un logo bien plus grand que nécessaire (2000×2000) est réduit avant stockage (poids des pages)
+        [$largeur, $hauteur] = getimagesize(Storage::disk('public')->path($b->logo));
+        $this->assertLessThanOrEqual(512, max($largeur, $hauteur));
 
         $this->get('/tableau-de-bord')->assertSee($b->logoUrl(), false)->assertSee('--marque: #8A3B12', false);
 

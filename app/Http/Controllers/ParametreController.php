@@ -139,7 +139,7 @@ class ParametreController extends Controller
             if ($boutique->logo) {
                 Storage::disk('public')->delete($boutique->logo);
             }
-            $d['logo'] = $request->file('logo')->store('boutiques/'.$boutique->id, 'public');
+            $d['logo'] = \App\Support\ImageOptimise::redimensionner($request->file('logo'), 'boutiques/'.$boutique->id, 512);
         }
 
         // Passage prix hors taxe ⇄ prix TVA comprise (TVA active avant et après) : les prix peuvent être ajustés
